@@ -1,0 +1,86 @@
+{
+  "day": 5,
+  "level": "N5–N2",
+  "series_tag": "KANJICRACK • DAY 05",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_rate": "+17%",
+  "output": "output/day05_en_gate_trio_v4.mp4",
+  "scenes": [
+    {
+      "type": "trio_hook",
+      "bg_top": "#0F172A",
+      "bg_bot": "#1E293B",
+      "accent": "#FFD610",
+      "sfx": "boom",
+      "shake": true,
+      "top_callout": "3 KANJI • 1 GATE!",
+      "sub_callout": "All 3 share the exact same 門!",
+      "shared_badge": "門 = GATE",
+      "teaser": "Ancient Japanese people loved gossip!",
+      "voice_text": "Three Japanese Kanji, ONE gate! Ancient Japanese people loved gossip way more than you think!",
+      "items": [
+        { "kanji": "聞", "label": "LISTEN", "reading": "Kiku", "color": "#18B29E" },
+        { "kanji": "問", "label": "ASK", "reading": "Tou / Mondai", "color": "#8B5CF6" },
+        { "kanji": "閃", "label": "FLASH", "reading": "Hirameku", "color": "#EA384C" }
+      ]
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#0D2B2A",
+      "bg_bot": "#11182C",
+      "accent": "#18B29E",
+      "sfx": "whoosh",
+      "shake": false,
+      "top_callout": "1. GATE + EAR = LISTEN",
+      "kanji": "聞",
+      "equation": "門 + 耳",
+      "meaning": "Kiku (聞く) = Listen / Hear",
+      "vector_art": "gate_ear",
+      "voice_text": "Put an EAR up against your neighbor's gate to eavesdrop... that literally means LISTEN, Kiku!"
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#23153C",
+      "bg_bot": "#11182C",
+      "accent": "#8B5CF6",
+      "sfx": "pop",
+      "shake": false,
+      "top_callout": "2. GATE + MOUTH = ASK",
+      "kanji": "問",
+      "equation": "門 + 口",
+      "meaning": "Mondai (問題) = Question",
+      "vector_art": "gate_mouth",
+      "voice_text": "Now stick your MOUTH through the gate and shout inside... that means ASK, like Mondai for question!"
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#3B1219",
+      "bg_bot": "#11182C",
+      "accent": "#EA384C",
+      "sfx": "boom",
+      "shake": true,
+      "top_callout": "3. GATE + PERSON = FLASH!",
+      "kanji": "閃",
+      "equation": "門 + 人",
+      "meaning": "Hirameku (閃く) = Flash!",
+      "vector_art": "gate_flash",
+      "voice_text": "And a PERSON dashing through a gate in a split second... boom! FLASH, Hirameku!"
+    },
+    {
+      "type": "trio_recap",
+      "bg_top": "#0F172A",
+      "bg_bot": "#172554",
+      "accent": "#FFD610",
+      "sfx": "ding",
+      "shake": false,
+      "top_callout": "SAVE THIS 3-IN-1 HACK!",
+      "cta_main": "FOLLOW KANJICRACK FOR DAY 6!",
+      "voice_text": "Save this three-in-one hack! Listen, Ask, Flash! Follow KanjiCrack for Day six!",
+      "items": [
+        { "kanji": "聞", "reading": "Kiku (きく)", "meaning": "= LISTEN (Gate + Ear)", "color": "#18B29E" },
+        { "kanji": "問", "reading": "Mondai (もんだい)", "meaning": "= ASK / QUESTION (Gate + Mouth)", "color": "#8B5CF6" },
+        { "kanji": "閃", "reading": "Hirameku (ひらめく)", "meaning": "= FLASH (Gate + Person)", "color": "#EA384C" }
+      ]
+    }
+  ]
+}

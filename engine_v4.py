@@ -233,6 +233,58 @@ def draw_vector_art_card(canvas: Image.Image, kind: str, cx: int, cy: int, size:
         draw.polygon([(kx - 48 * u, ky + 38 * u), (kx - 15 * u, ky + 48 * u), (kx - 42 * u, ky + 56 * u)], fill=YELLOW)
         draw.polygon([(kx + 48 * u, ky + 38 * u), (kx + 15 * u, ky + 48 * u), (kx + 42 * u, ky + 56 * u)], fill=YELLOW)
 
+    elif kind in ("gate_ear", "gate_mouth", "gate_flash"):
+        # Shared sleek wooden Japanese Gate (門) frame
+        gx, gy = cx, cy + int(5 * u)
+        # Left & right gate doors
+        draw.rounded_rectangle([gx - 155 * u, gy - 135 * u, gx - 18 * u, gy + 135 * u], radius=14, fill=(215, 165, 105), outline=INK, width=7)
+        draw.rounded_rectangle([gx + 18 * u, gy - 135 * u, gx + 155 * u, gy + 135 * u], radius=14, fill=(215, 165, 105), outline=INK, width=7)
+        # Crossbeams on doors
+        draw.rectangle([gx - 150 * u, gy - 80 * u, gx - 23 * u, gy - 55 * u], fill=(175, 120, 68), outline=INK, width=4)
+        draw.rectangle([gx + 23 * u, gy - 80 * u, gx + 150 * u, gy - 55 * u], fill=(175, 120, 68), outline=INK, width=4)
+        # Top gate beam
+        draw.rounded_rectangle([gx - 175 * u, gy - 158 * u, gx + 175 * u, gy - 122 * u], radius=12, fill=RED, outline=INK, width=7)
+
+        if kind == "gate_ear":
+            # Cute big ear pressed up against the gate + teal sound waves!
+            ex, ey = gx, gy + int(15 * u) + bob
+            draw.ellipse([ex - 62 * u, ey - 80 * u, ex + 62 * u, ey + 80 * u], fill=(255, 210, 170), outline=INK, width=7)
+            draw.arc([ex - 38 * u, ey - 48 * u, ex + 38 * u, ey + 48 * u], 110, 320, fill=INK, width=6)
+            # Animated sound wave arcs
+            for wi in range(2):
+                wr = int((85 + wi * 32) * u)
+                draw.arc([ex - wr, ey - wr, ex + wr, ey + wr], 315, 45, fill=TEAL, width=8)
+                draw.arc([ex - wr, ey - wr, ex + wr, ey + wr], 135, 225, fill=TEAL, width=8)
+
+        elif kind == "gate_mouth":
+            # Comic shouting mouth + bright purple/yellow speech shout lines!
+            mx, my = gx, gy + int(20 * u) + bob
+            draw.ellipse([mx - 76 * u, my - 56 * u, mx + 76 * u, my + 56 * u], fill=RED, outline=INK, width=7)
+            # Teeth & tongue
+            draw.rounded_rectangle([mx - 54 * u, my - 46 * u, mx + 54 * u, my - 18 * u], radius=8, fill=WHITE, outline=INK, width=4)
+            draw.ellipse([mx - 42 * u, my + 12 * u, mx + 42 * u, my + 50 * u], fill=(255, 130, 150), outline=INK, width=4)
+            # Comic exclamation marks shouting out
+            for ang in (-35, 0, 35):
+                rad = math.radians(ang - 90)
+                draw.line(
+                    [(mx + math.cos(rad) * 85 * u, my + math.sin(rad) * 85 * u),
+                     (mx + math.cos(rad) * 125 * u, my + math.sin(rad) * 125 * u)],
+                    fill=YELLOW, width=9,
+                )
+
+        elif kind == "gate_flash":
+            # Glowing golden lightning bolt flashing through the gate!
+            fx, fy = gx, gy + int(5 * u) + bob
+            bolt = [
+                (fx + 22 * u, fy - 125 * u),
+                (fx - 68 * u, fy + 10 * u),
+                (fx - 8 * u, fy + 10 * u),
+                (fx - 32 * u, fy + 125 * u),
+                (fx + 68 * u, fy - 15 * u),
+                (fx + 10 * u, fy - 15 * u),
+            ]
+            draw.polygon(bolt, fill=YELLOW, outline=INK, width=7)
+
 
 def paste_chibi_card(canvas: Image.Image, img_src: Image.Image, cx: int, cy: int, size: int, scale: float, accent_rgb):
     if img_src is None or scale <= 0.08:
