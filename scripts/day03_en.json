@@ -1,0 +1,80 @@
+{
+  "day": 3,
+  "level": "N5",
+  "series_tag": "KANJICRACK • DAY 03",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_rate": "+18%",
+  "output": "output/day03_en_rest_vs_body_v3.mp4",
+  "scenes": [
+    {
+      "type": "split_hook",
+      "sfx": "boom",
+      "shake": true,
+      "voice_text": "One single line turns REST into BODY in Japanese!",
+      "top_callout": "1 TINY LINE CHANGES EVERYTHING!",
+      "left": {
+        "kanji": "休",
+        "label": "REST",
+        "color": "#16988A"
+      },
+      "right": {
+        "kanji": "体",
+        "label": "BODY",
+        "color": "#D93848"
+      }
+    },
+    {
+      "type": "full_art_story",
+      "sfx": "whoosh",
+      "shake": false,
+      "voice_text": "First, a person leaning against a tree... that means REST, Yasumi!",
+      "top_callout": "PERSON + TREE = REST",
+      "kanji": "休",
+      "equation": "亻 + 木",
+      "meaning": "Yasumi (休み) = Rest",
+      "accent": "#5EF2D6",
+      "image": "assets/day3/rest_tree.jpg"
+    },
+    {
+      "type": "full_art_story",
+      "sfx": "boom",
+      "shake": true,
+      "voice_text": "Now add ONE line at the bottom for root! A person's most important root... is their BODY, Karada!",
+      "top_callout": "ADD 1 LINE = ROOT OF PERSON!",
+      "kanji": "体",
+      "equation": "亻 + 本",
+      "meaning": "Karada (体) = Body",
+      "accent": "#FFD60A",
+      "image": "assets/day3/body_root.jpg"
+    },
+    {
+      "type": "split_recap",
+      "sfx": "ding",
+      "shake": false,
+      "voice_text": "Save this! Yasumi is rest, Karada is body. Never mix them up again!",
+      "top_callout": "SAVE THIS 1-SECOND HACK!",
+      "top": {
+        "kanji": "休",
+        "reading": "Yasumi (やすみ)",
+        "meaning": "= REST",
+        "color": "#16988A"
+      },
+      "bottom": {
+        "kanji": "体",
+        "reading": "Karada (からだ)",
+        "meaning": "= BODY",
+        "color": "#D93848"
+      }
+    },
+    {
+      "type": "cta_full",
+      "sfx": "pop",
+      "shake": false,
+      "voice_text": "Follow KanjiCrack for Day four's Samurai Kanji!",
+      "top_callout": "100% MEMORIZED?",
+      "kanji_pair": "休 vs 体",
+      "cta_main": "SAVE & FOLLOW!",
+      "cta_sub": "Next: 侍 Samurai vs 待 Wait!"
+    }
+  ]
+}

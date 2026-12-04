@@ -1,0 +1,111 @@
+{
+  "day": 1,
+  "level": "N3",
+  "series_tag": "KANJICRACK • DAY 01",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_rate": "+12%",
+  "output": "output/day01_en_love_vs_weird.mp4",
+  "scenes": [
+    {
+      "type": "compare_hook",
+      "sfx": "boom",
+      "shake": true,
+      "voice_text": "Did you know LOVE and PERVERT in Japanese are only ONE tiny radical apart?",
+      "hook_teaser": "Don't blink — look at the bottom!",
+      "left": {
+        "kanji": "恋",
+        "label": "LOVE (KOI)",
+        "color": "#2A9D8F"
+      },
+      "right": {
+        "kanji": "変",
+        "label": "WEIRD / HENTAI",
+        "color": "#E63946"
+      },
+      "top_callout": "ONLY 1 RADICAL APART?!"
+    },
+    {
+      "type": "compare_highlight",
+      "sfx": "whoosh",
+      "shake": false,
+      "voice_text": "Look closely at both kanji. The top half is literally identical! Only the bottom changes.",
+      "sim_label": "TOP HALF: 100% IDENTICAL",
+      "diff_label": "ONLY THE BOTTOM CHANGES:",
+      "left": {
+        "kanji": "恋",
+        "card_title": "恋 (Love)",
+        "top_part": "亦",
+        "bottom_part": "心",
+        "color": "#2A9D8F"
+      },
+      "right": {
+        "kanji": "変",
+        "card_title": "変 (Weird)",
+        "top_part": "亦",
+        "bottom_part": "攵",
+        "color": "#E63946"
+      },
+      "top_callout": "SPOT THE DIFFERENCE!"
+    },
+    {
+      "type": "radical_story",
+      "sfx": "ding",
+      "shake": false,
+      "voice_text": "In the kanji for Love, the bottom is Kokoro, which means Heart. Real love needs a heart!",
+      "kanji": "恋",
+      "radical": "心",
+      "radical_meaning": "Radical: HEART",
+      "accent": "#2A9D8F",
+      "image": "assets/day1/love_heart.jpg",
+      "top_callout": "LOVE = HAS A HEART"
+    },
+    {
+      "type": "radical_story",
+      "sfx": "boom",
+      "shake": true,
+      "voice_text": "Now replace that heart with a striking whip, and boom! Love without a heart turns straight into Weird... or Hentai!",
+      "kanji": "変",
+      "radical": "攵",
+      "radical_meaning": "Radical: STRIKE / WHIP",
+      "accent": "#E63946",
+      "image": "assets/day1/plot_twist.jpg",
+      "top_callout": "NO HEART + WHIP = HENTAI?!"
+    },
+    {
+      "type": "vocab_cards",
+      "sfx": "pop",
+      "shake": false,
+      "voice_text": "Save this so you never mix them up! Koibito means lover, and Hentai means pervert. Don't ruin your confession!",
+      "top_callout": "SAVE THIS BEFORE YOU CONFESS!",
+      "tip_title": "1-SECOND MEMORY HACK",
+      "tip_lines": [
+        "恋 has HEART (心) = Love",
+        "変 has WHIP (攵) = Weird / Hentai!"
+      ],
+      "items": [
+        {
+          "jp": "恋人",
+          "reading": "Koibito (こいびと)",
+          "vi": "Lover / Partner",
+          "color": "#2A9D8F"
+        },
+        {
+          "jp": "変態",
+          "reading": "Hentai (へんたい)",
+          "vi": "Pervert / Weirdo",
+          "color": "#E63946"
+        }
+      ]
+    },
+    {
+      "type": "cta_card",
+      "sfx": "ding",
+      "shake": false,
+      "recap_label": "GOT IT MEMORIZED?",
+      "voice_text": "Comment GOT IT if you will never forget these two! Follow for tomorrow's twenty-nine stroke Kanji for Depression!",
+      "kanji_pair": "恋  vs  変",
+      "cta_main": "COMMENT \"GOT IT\"",
+      "cta_sub": "Follow for Day 2: 29-stroke Kanji 鬱!"
+    }
+  ]
+}
