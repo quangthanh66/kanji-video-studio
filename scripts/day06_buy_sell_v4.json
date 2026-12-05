@@ -1,0 +1,69 @@
+{
+  "day": 6,
+  "level": "N5 · N4",
+  "series_tag": "KANJICRACK • DAY 06",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_rate": "+17%",
+  "output": "output/day06_en_buy_sell_v4.mp4",
+  "scenes": [
+    {
+      "type": "duel_hook",
+      "bg_top": "#0F172A",
+      "bg_bot": "#1E293B",
+      "accent": "#FFD610",
+      "sfx": "boom",
+      "shake": true,
+      "question": "WHICH ONE MEANS BUY?",
+      "voice_text": "One means BUY, one means SELL. Can you tell which?",
+      "items": [
+        { "kanji": "買", "color": "#18B29E" },
+        { "kanji": "売", "color": "#EA384C" }
+      ]
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#0D2B2A",
+      "bg_bot": "#11182C",
+      "accent": "#18B29E",
+      "sfx": "whoosh",
+      "shake": false,
+      "beat_punch": true,
+      "top_callout": "BUY = NET + SHELL",
+      "kanji": "買",
+      "equation": "罒 + 貝",
+      "meaning": "Kau (買う) = Buy",
+      "vector_art": "net_shell",
+      "voice_text": "This one has a SHELL at the bottom. Ancient shells were money! Spend it: Kau, BUY!"
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#3B1219",
+      "bg_bot": "#11182C",
+      "accent": "#EA384C",
+      "sfx": "pop",
+      "shake": false,
+      "beat_punch": true,
+      "top_callout": "SELL = OUT + BUY",
+      "kanji": "売",
+      "equation": "出 + 買",
+      "meaning": "Old form 賣 → 売 · Uru (売る)",
+      "vector_art": "sell_out",
+      "voice_text": "SELL's old form was literally OUT plus BUY. What you bought goes back out: Uru, SELL!"
+    },
+    {
+      "type": "trio_recap",
+      "bg_top": "#0F172A",
+      "bg_bot": "#172554",
+      "accent": "#FFD610",
+      "sfx": "ding",
+      "shake": false,
+      "top_callout": "SAVE THIS!",
+      "cta_main": "FOLLOW FOR DAY 7: RIGHT vs LEFT!",
+      "voice_text": "Shell means buy, out means sell. Save it, and follow for Day seven!",
+      "items": [
+        { "kanji": "買", "reading": "Kau (かう)", "meaning": "= BUY (shell = money)", "color": "#18B29E" },
+        { "kanji": "売", "reading": "Uru (うる)", "meaning": "= SELL (old form: out + buy)", "color": "#EA384C" }
+      ]
+    }
+  ]
+}

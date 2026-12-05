@@ -40,7 +40,8 @@
 2. **Visual QA:** Always extract 3–4 preview PNG frames with FFmpeg and visually inspect them after rendering to verify zero tofu boxes (`□`), zero text overlap, and zero white/grid borders.
 3. **No Sensitive Keywords:** Avoid words like *"Depression"*, *"Pervert"*, *"Suicide"* in titles/captions/scripts on new accounts.
 4. **No AI Disclosure Label Needed:** Neither V4 vector motion graphics nor 2D anime POV requires toggling Meta/TikTok's photorealistic AI label.
-5. **GPU Acceleration:** Engines use FFmpeg `h264_nvenc` (NVIDIA GPU). On a machine without an NVIDIA GPU, change `h264_nvenc` to `libx264` (`-preset fast -crf 20`).
+5. **GPU Acceleration (automatic):** `engine_v4.py` and `engine_pov.py` pick `h264_nvenc` when `nvidia-smi` is on PATH, otherwise CPU `libx264` (`-preset fast -crf 20`). No manual edit needed on AMD/Intel machines. FFmpeg stderr goes to a temp log file (a PIPE deadlocks on Windows).
+6. **Hook rule (from real FB retention data, Dec 2026):** the first frame must already show the most interesting visual plus ONE question (max 2 text blocks, no header). Something must move every ~1s. Target ~15–16s total. See section 6.
 
 ---
 
@@ -57,6 +58,37 @@ python -m venv .venv
 
 ---
 
-## 5. Immediate Next Steps
-- **For `KanjiCrack` (V4):** Produce **Day 5 (`聞 Listen vs 問 Ask`)**, **Day 6 (`買 Buy vs 売 Sell`)**, **Day 7 (`右 Right vs 左 Left`)** using `engine_v4.py` (keeping 20–25s pacing, no grid, upgraded Hero Hook).
-- **For `Japan Playbook`:** Produce **Ep 2 (`The Blue Money Tray`)** and **Ep 3 (`Automatic Taxi Doors`)** using `engine_pov.py`.
+## 5. Progress Log & Immediate Next Steps
+
+### Done (as of 2026-12-05)
+| Channel | Episode | Script | Notes |
+|---|---|---|---|
+| KanjiCrack | Day 5 聞・問・閃 (gate trio) | `scripts/day05_gate_trio_v4.json` | Posted FB 5 Dec 08:02. 25.4s, old `trio_hook`. |
+| KanjiCrack | **Day 6 買・売 (buy / sell)** | `scripts/day06_buy_sell_v4.json` | Rendered 16.0s with the NEW `duel_hook`. Not posted yet (user posts manually). |
+| Japan Playbook | Ep 2 The Cash Tray | `scripts/ep02_cash_tray.json` | 26.2s. Images: Google Flow (Nano Banana), watermark removed with `delogo`. |
+
+Day 6 caption (approved draft):
+```
+Buy or sell? 買 vs 売 🛒 Did you guess right?
+買 kau = to buy → a shell (貝) at the bottom. Ancient shells were money 🐚
+売 uru = to sell → its old form 賣 was literally OUT (出) + BUY (買) 📦
+Bonus: 売り切れ (urikire) = sold out
+Save it for your next review 📌
+#kanjicrack #learnjapanese #kanji #japanese #jlpt
+```
+
+### Next
+- **KanjiCrack Day 7 (`右 Right vs 左 Left`)**: copy `day06_buy_sell_v4.json` (`duel_hook` → 2× `v4_story` with `"beat_punch": true` → `trio_recap`). New illustrations need a new `vector_art` kind in `draw_vector_art_card()`.
+- **Check Day 6 retention** in Meta Business Suite → Insights → Content → click the reel → "Tỷ lệ giữ chân đối tượng". Success = more viewers staying past 0:03 than Day 4/5 (see section 6).
+- **Japan Playbook Ep 3 (`Automatic Taxi Doors`)**: ask the user first. The channel direction is being re-planned in a separate project (3D village game + cutscene channel), not in this repo.
+
+## 6. Retention Lesson (FB Reels, KanjiCrack, 28 days to 5 Dec 2026)
+- Every reel got ~195–290 views; 95–96% came from Facebook recommendations to non-followers. Avg watch time only 3–4s.
+- Retention curve (Day 4 and Day 5 identical in shape): 100% to 0:02 → ~50–60% at 0:04 → ~27–37% at 0:06 → flat ~25% until 0:10 → ~5–8% at the end.
+- Cause: the old `trio_hook` shows the SAME static info card for 0–5s (6 text blocks, only subtitles change), and the opening line is a statement, not a question. Viewers who get past 0:06 mostly stay, so the story scenes themselves work.
+- Fix shipped in `engine_v4.py`:
+  - `duel_hook` scene type: both kanji big from frame 0, one question (`question`, auto-fit width), "?" pills, shrinking countdown bar; header hidden.
+  - `"beat_punch": true` on `v4_story`: the illustration punches (+6% scale) at each subtitle chunk.
+  - Vector arts `net_shell` (買) and `sell_out` (売).
+  - `trio_recap` CTA now sits right under the cards (works with 2 items).
+- Keep voice lines short: Day 6 = hook ~2.5s, each story ~5s, recap ~3s → 16s.

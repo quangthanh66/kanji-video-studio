@@ -117,6 +117,27 @@ def draw_centered_text(draw, cx, cy, text, font, fill, stroke=0, stroke_fill=INK
     draw.text((cx - tw // 2 - bb[0], cy - th // 2 - bb[1]), text, font=font, fill=fill, stroke_width=stroke, stroke_fill=stroke_fill)
 
 
+def fit_font(draw, text, path, max_size, max_w, stroke=0, min_size=40):
+    """Largest font size (<= max_size) whose rendered width fits max_w."""
+    size = max_size
+    while size > min_size:
+        f = load_font(path, size)
+        bb = draw.textbbox((0, 0), text, font=f, stroke_width=stroke)
+        if bb[2] - bb[0] <= max_w:
+            return f
+        size -= 4
+    return load_font(path, min_size)
+
+
+def chunk_punch(sub_chunks, t_local, amount=0.06, dur=0.22):
+    """Small scale 'punch' at the start of every subtitle chunk, so something moves every ~1s."""
+    for ch in sub_chunks:
+        if ch["start"] <= t_local <= ch["end"]:
+            d = t_local - ch["start"]
+            return 1.0 + amount * max(0.0, 1.0 - d / dur)
+    return 1.0
+
+
 def make_rich_gradient(top_rgb, bot_rgb) -> Image.Image:
     """Rich full-bleed dark gradient (NO plaid grid, NO pale border margins!)."""
     arr = np.zeros((H, W, 3), dtype=np.uint8)
@@ -233,6 +254,45 @@ def draw_vector_art_card(canvas: Image.Image, kind: str, cx: int, cy: int, size:
         draw.rounded_rectangle([kx - 75 * u, ky + 5 * u, kx + 75 * u, ky + 95 * u], radius=24, fill=(30, 36, 52), outline=INK, width=6)
         draw.polygon([(kx - 48 * u, ky + 38 * u), (kx - 15 * u, ky + 48 * u), (kx - 42 * u, ky + 56 * u)], fill=YELLOW)
         draw.polygon([(kx + 48 * u, ky + 38 * u), (kx + 15 * u, ky + 48 * u), (kx + 42 * u, ky + 56 * u)], fill=YELLOW)
+
+    elif kind == "net_shell":
+        # 買 (BUY) = 罒 net on top + 貝 shell (ancient money) at the bottom
+        nx0, ny0, nx1, ny1 = cx - 150 * u, cy - 165 * u, cx + 150 * u, cy - 70 * u
+        draw.rounded_rectangle([nx0, ny0, nx1, ny1], radius=14, fill=(205, 228, 255), outline=INK, width=7)
+        for k in (1, 2):
+            lx = nx0 + (nx1 - nx0) * k / 3
+            draw.line([(lx, ny0 + 6), (lx, ny1 - 6)], fill=INK, width=6)
+        # coins dropping from the net onto the shell (loops every 0.9s)
+        for ci in range(2):
+            ph = ((t_local + ci * 0.45) % 0.9) / 0.9
+            ccx = cx + (-55 + ci * 110) * u
+            ccy = ny1 + (10 + ph * 70) * u
+            cr = 20 * u
+            draw.ellipse([ccx - cr, ccy - cr, ccx + cr, ccy + cr], fill=YELLOW, outline=INK, width=4)
+        # scallop shell (money)
+        sx, sy = cx, cy + int(70 * u) + bob
+        draw.pieslice([sx - 125 * u, sy - 95 * u, sx + 125 * u, sy + 155 * u], 180, 360, fill=(255, 196, 150), outline=INK, width=7)
+        for ang in range(200, 341, 28):
+            rad = math.radians(ang)
+            draw.line([(sx, sy + 30 * u), (sx + math.cos(rad) * 118 * u, sy + 30 * u + math.sin(rad) * 118 * u)], fill=INK, width=4)
+        draw.rounded_rectangle([sx - 34 * u, sy + 22 * u, sx + 34 * u, sy + 58 * u], radius=8, fill=(240, 170, 120), outline=INK, width=5)
+
+    elif kind == "sell_out":
+        # 売 (SELL): old form 賣 = 出 (OUT) + 買 (BUY) -> the goods you bought go back OUT
+        bx0, by0, bx1, by1 = cx - 175 * u, cy - 40 * u, cx - 15 * u, cy + 130 * u
+        draw.rounded_rectangle([bx0, by0, bx1, by1], radius=12, fill=(215, 165, 105), outline=INK, width=7)
+        draw.rectangle([bx0 + 6, by0 + 40 * u, bx1 - 6, by0 + 62 * u], fill=(175, 120, 68))
+        # big arrow pointing OUT
+        ay = cy - 95 * u
+        draw.polygon([(cx - 120 * u, ay - 24 * u), (cx + 95 * u, ay - 24 * u), (cx + 95 * u, ay - 58 * u),
+                      (cx + 175 * u, ay), (cx + 95 * u, ay + 58 * u), (cx + 95 * u, ay + 24 * u),
+                      (cx - 120 * u, ay + 24 * u)], fill=YELLOW, outline=INK, width=6)
+        # gift box sliding OUT of the crate (loops every 1.0s)
+        off = ease_out_cubic(t_local % 1.0) * 150 * u
+        gx0 = cx - 85 * u + off
+        gy0 = cy + 10 * u + bob
+        draw.rounded_rectangle([gx0, gy0, gx0 + 95 * u, gy0 + 85 * u], radius=10, fill=RED, outline=INK, width=6)
+        draw.rectangle([gx0 + 40 * u, gy0, gx0 + 55 * u, gy0 + 85 * u], fill=YELLOW)
 
     elif kind in ("gate_ear", "gate_mouth", "gate_flash"):
         # Shared sleek wooden Japanese Gate (門) frame
@@ -400,20 +460,46 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
     accent = hex_to_rgb(scene.get("accent", "#FFD610"))
     draw_ambient_motion(draw, t_global, accent)
 
-    # Clean floating top header (NO edge bar, NO white border!)
-    draw_centered_text(draw, W // 2, 118, f"{meta['series_tag']}  •  JLPT {meta['level']}", fonts["vi_sm"], WHITE, stroke=5, stroke_fill=INK)
+    stype = scene["type"]
+    # Clean floating top header (NO edge bar, NO white border!). Hidden on the hook: max 2 text blocks there.
+    if stype != "duel_hook":
+        draw_centered_text(draw, W // 2, 118, f"{meta['series_tag']}  •  JLPT {meta['level']}", fonts["vi_sm"], WHITE, stroke=5, stroke_fill=INK)
     # Sleek glowing progress bar inside safe zone
     prog = min(1.0, max(0.0, t_global / max(total_dur, 0.1)))
     draw.rounded_rectangle([120, 158, 960, 170], radius=6, fill=(40, 52, 78))
     if prog > 0.02:
         draw.rounded_rectangle([120, 158, 120 + int(840 * prog), 170], radius=6, fill=YELLOW)
 
-    stype = scene["type"]
     p_in = ease_out_back(t_local / 0.28)
     p_in2 = ease_out_back(max(0.0, (t_local - 0.15) / 0.28))
     pulse = 1.0 + 0.025 * math.sin(t_local * 6.0)
 
-    if stype == "trio_hook":
+    if stype == "duel_hook":
+        # RETENTION HOOK (Day 6+): the two kanji are fully visible from FRAME 0 with one question.
+        # Only 2 text blocks (question + cards); a shrinking countdown bar promises the answer.
+        q_font = fit_font(draw, scene["question"], FONT_EN_BOLD, 96, 980, stroke=10)
+        draw_centered_text(draw, W // 2, 330, scene["question"], q_font, YELLOW, stroke=10, stroke_fill=INK)
+        s0 = 0.9 + 0.1 * min(1.05, ease_out_back(t_local / 0.30))  # never starts empty
+        card_w, card_h = 440, 600
+        xs = [W // 2 - 250, W // 2 + 250]
+        cy = 900
+        for idx, item in enumerate(scene["items"]):
+            ic = hex_to_rgb(item["color"])
+            bob = int(math.sin(t_local * 5.0 + idx * math.pi) * 14)
+            cw, ch = int(card_w * s0 * pulse), int(card_h * s0 * pulse)
+            ccx, ccy = xs[idx], cy + bob
+            draw_sleek_card(draw, [ccx - cw // 2, ccy - ch // 2, ccx + cw // 2, ccy + ch // 2], fill=WHITE, radius=40, border_col=ic, border_w=8, shadow=16)
+            draw_sleek_card(draw, [ccx - 70, ccy - ch // 2 + 26, ccx + 70, ccy - ch // 2 + 116], fill=ic, radius=24, shadow=0)
+            draw_centered_text(draw, ccx, ccy - ch // 2 + 71, "?", fonts["vi_lg"], WHITE)
+            draw_centered_text(draw, ccx, ccy + 50, item["kanji"], fonts["jp_xl"], INK)
+        # countdown bar
+        rem = max(0.0, 1.0 - t_local / max(scene_dur, 0.1))
+        draw.rounded_rectangle([190, 1262, 890, 1290], radius=14, fill=(40, 52, 78))
+        if rem > 0.02:
+            bw = int(700 * rem)
+            draw.rounded_rectangle([W // 2 - bw // 2, 1262, W // 2 + bw // 2, 1290], radius=14, fill=YELLOW)
+
+    elif stype == "trio_hook":
         # GORGEOUS HERO HOOK: Glowing shared radical badge + 3 vibrant staggered Kanji cards!
         draw_centered_text(draw, W // 2, 265, scene["top_callout"], fonts["vi_lg"], YELLOW, stroke=8, stroke_fill=INK)
         draw_centered_mixed(draw, W // 2, 355, scene["sub_callout"], fonts["vi_md"], fonts["jp_sm"], WHITE, stroke=6, stroke_fill=INK)
@@ -468,10 +554,11 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
         # Chibi comic sticker or Crisp Vector Comic Illustration below!
         img_rel = scene.get("image")
         kb = 1.0 + 0.05 * ease_out_cubic(t_local / max(scene_dur, 0.1))
+        punch = chunk_punch(sub_chunks, t_local) if scene.get("beat_punch") else 1.0
         if img_rel and img_rel in loaded_images:
-            paste_chibi_card(canvas, loaded_images[img_rel], W // 2, 1015, size=560, scale=min(1.05, p_in) * kb, accent_rgb=accent)
+            paste_chibi_card(canvas, loaded_images[img_rel], W // 2, 1015, size=560, scale=min(1.05, p_in) * kb * punch, accent_rgb=accent)
         elif scene.get("vector_art"):
-            draw_vector_art_card(canvas, scene["vector_art"], W // 2, 1015, size=560, scale=min(1.04, p_in) * kb, accent_rgb=accent, t_local=t_local)
+            draw_vector_art_card(canvas, scene["vector_art"], W // 2, 1015, size=560, scale=min(1.04, p_in) * kb * punch, accent_rgb=accent, t_local=t_local)
 
     elif stype == "trio_recap":
         # Ultra-clean High-Save 3-in-1 Summary Card
@@ -492,8 +579,9 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
         # Crisp Yellow CTA pill
         btn_s = 1.0 + 0.03 * math.sin(t_local * 7.0)
         bw, bh = int(860 * btn_s), int(135 * btn_s)
-        draw_sleek_card(draw, [W // 2 - bw // 2, 1210 - bh // 2, W // 2 + bw // 2, 1210 + bh // 2], fill=YELLOW, radius=32, shadow=12)
-        draw_centered_text(draw, W // 2, 1210, scene["cta_main"], fonts["vi_md"], INK)
+        cta_y = min(1210, y_cur + 110)  # sits right under the cards (2-item recaps leave no gap)
+        draw_sleek_card(draw, [W // 2 - bw // 2, cta_y - bh // 2, W // 2 + bw // 2, cta_y + bh // 2], fill=YELLOW, radius=32, shadow=12)
+        draw_centered_text(draw, W // 2, cta_y, scene["cta_main"], fonts["vi_md"], INK)
 
     draw_hormozi_subs(draw, sub_chunks, t_local, fonts["sub"])
 
