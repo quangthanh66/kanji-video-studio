@@ -46,6 +46,11 @@
 ---
 
 ## 4. Quick Setup on a New Machine
+One command does everything (installs Python/FFmpeg via winget if missing, venv, packages, fonts check, SFX, test render). See `AGENTS.md` section 1.
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File setup.ps1
+```
+Manual equivalent:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\pip.exe install -r requirements.txt
