@@ -1,6 +1,6 @@
 {
   "day": 5,
-  "level": "N5–N2",
+  "level": "N5 · N4 + BONUS",
   "series_tag": "KANJICRACK • DAY 05",
   "voice": "en-US-AndrewMultilingualNeural",
   "voice_rate": "+17%",
@@ -20,7 +20,7 @@
       "voice_text": "Three Japanese Kanji, ONE gate! Ancient Japanese people loved gossip way more than you think!",
       "items": [
         { "kanji": "聞", "label": "LISTEN", "reading": "Kiku", "color": "#18B29E" },
-        { "kanji": "問", "label": "ASK", "reading": "Tou / Mondai", "color": "#8B5CF6" },
+        { "kanji": "問", "label": "ASK", "reading": "Tou", "color": "#8B5CF6" },
         { "kanji": "閃", "label": "FLASH", "reading": "Hirameku", "color": "#EA384C" }
       ]
     },
@@ -48,9 +48,9 @@
       "top_callout": "2. GATE + MOUTH = ASK",
       "kanji": "問",
       "equation": "門 + 口",
-      "meaning": "Mondai (問題) = Question",
+      "meaning": "Mondai (問題) = Problem",
       "vector_art": "gate_mouth",
-      "voice_text": "Now stick your MOUTH through the gate and shout inside... that means ASK, like Mondai for question!"
+      "voice_text": "Now stick your MOUTH through the gate and shout inside... that means ASK! You'll also see it in Mondai, problem!"
     },
     {
       "type": "v4_story",
@@ -78,7 +78,7 @@
       "voice_text": "Save this three-in-one hack! Listen, Ask, Flash! Follow KanjiCrack for Day six!",
       "items": [
         { "kanji": "聞", "reading": "Kiku (きく)", "meaning": "= LISTEN (Gate + Ear)", "color": "#18B29E" },
-        { "kanji": "問", "reading": "Mondai (もんだい)", "meaning": "= ASK / QUESTION (Gate + Mouth)", "color": "#8B5CF6" },
+        { "kanji": "問", "reading": "Tou (とう)", "meaning": "= ASK (Gate + Mouth)", "color": "#8B5CF6" },
         { "kanji": "閃", "reading": "Hirameku (ひらめく)", "meaning": "= FLASH (Gate + Person)", "color": "#EA384C" }
       ]
     }
