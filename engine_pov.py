@@ -2,6 +2,7 @@ import asyncio
 import json
 import math
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -287,12 +288,15 @@ def build_pov_video(script_path: str):
                     out_mp3=raw_mp3,
                 )
             )
-            dur = raw_dur + 0.08
-            scene_infos.append({"scene": sc, "audio_path": raw_mp3, "start": t_cursor, "dur": dur, "chunks": build_chunks(words, 3)})
+            # Last scene gets a +0.55s clean tail so speech is never cut off (HANDOFF QA rule 1).
+            pad = 0.55 if idx == len(meta["scenes"]) - 1 else 0.08
+            dur = raw_dur + pad
+            scene_infos.append({"scene": sc, "audio_path": raw_mp3, "start": t_cursor, "dur": dur, "raw_dur": raw_dur, "chunks": build_chunks(words, 3)})
             t_cursor += dur
 
         total_dur = t_cursor
-        print(f"Total POV video duration: {total_dur:.2f}s across {len(scene_infos)} scenes.")
+        speech_end = scene_infos[-1]["start"] + scene_infos[-1]["raw_dur"]
+        print(f"Speech ends at {speech_end:.2f}s -> Total POV video duration: {total_dur:.2f}s across {len(scene_infos)} scenes.")
 
         print("2/3 Mixing voice, SFX, and upbeat BGM...")
         mixed_audio = str(tmpdir / "mixed.m4a")
@@ -321,17 +325,26 @@ def build_pov_video(script_path: str):
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
 
-        print("3/3 Rendering Full-Screen 9:16 Anime POV on RTX 3050 (h264_nvenc)...")
+        # NVIDIA GPU (nvidia-smi on PATH) -> h264_nvenc; otherwise (e.g. AMD Radeon) -> CPU libx264.
+        if shutil.which("nvidia-smi"):
+            video_codec = ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20"]
+        else:
+            video_codec = ["-c:v", "libx264", "-preset", "fast", "-crf", "20"]
+        print(f"3/3 Rendering Full-Screen 9:16 Anime POV ({video_codec[1]})...")
         total_frames = int(math.ceil(total_dur * FPS))
         cmd = [
-            "ffmpeg", "-y",
+            "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
             "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-",
             "-i", mixed_audio,
-            "-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-pix_fmt", "yuv420p",
-            "-c:a", "copy", "-shortest", "-movflags", "+faststart",
+            *video_codec, "-pix_fmt", "yuv420p",
+            "-c:a", "copy", "-t", f"{total_dur:.3f}", "-movflags", "+faststart",
             str(out_path),
         ]
-        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        # stderr goes to a file, not a PIPE: on Windows the pipe buffer is tiny (~4KB), so a chatty
+        # FFmpeg blocks writing its log while we block writing frames -> deadlock.
+        ffmpeg_log_path = tmpdir / "ffmpeg_render.log"
+        ffmpeg_log = open(ffmpeg_log_path, "wb")
+        proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=ffmpeg_log)
         try:
             for f_idx in range(total_frames):
                 t_global = f_idx / FPS
@@ -378,11 +391,21 @@ def build_pov_video(script_path: str):
         finally:
             if proc.stdin:
                 proc.stdin.close()
-            err = proc.stderr.read().decode("utf-8", errors="ignore")
             ret = proc.wait()
+            ffmpeg_log.close()
+            err = ffmpeg_log_path.read_text(encoding="utf-8", errors="ignore")
             if ret != 0:
                 raise RuntimeError(f"FFmpeg failed ({ret}):\n{err}")
 
+    # Mandatory automated QA: final MP4 must outlast the last spoken word by >= 0.35s.
+    res = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(out_path)],
+        capture_output=True, text=True, check=True,
+    )
+    final_dur = float(res.stdout.strip())
+    if final_dur < speech_end + 0.35:
+        raise RuntimeError(f"QA FAILED: Video ({final_dur:.2f}s) cut off speech ({speech_end:.2f}s)!")
+    print(f"QA PASSED! SpeechEnd={speech_end:.2f}s | FinalVideo={final_dur:.2f}s (+{final_dur - speech_end:.2f}s clean tail)")
     print(f"DONE POV! Saved to: {out_path}")
 
 
