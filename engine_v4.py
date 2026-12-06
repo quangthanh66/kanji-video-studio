@@ -346,6 +346,96 @@ def draw_vector_art_card(canvas: Image.Image, kind: str, cx: int, cy: int, size:
             ]
             draw.polygon(bolt, fill=YELLOW, outline=INK, width=7)
 
+    elif kind == "right_mouth":
+        # 右 (RIGHT): Right arrow + chopsticks bringing a cute rice ball to a smiling MOUTH (口)
+        # Bold right-pointing arrow at top
+        ay = cy - 115 * u
+        draw.polygon([
+            (cx - 125 * u, ay - 22 * u), (cx + 70 * u, ay - 22 * u), (cx + 70 * u, ay - 52 * u),
+            (cx + 150 * u, ay), (cx + 70 * u, ay + 52 * u), (cx + 70 * u, ay + 22 * u),
+            (cx - 125 * u, ay + 22 * u),
+        ], fill=TEAL, outline=INK, width=6)
+        # Cute open mouth (口) on left-bottom
+        mx, my = cx - 65 * u, cy + 58 * u
+        draw.ellipse([mx - 86 * u, my - 66 * u, mx + 86 * u, my + 66 * u], fill=RED, outline=INK, width=7)
+        draw.rounded_rectangle([mx - 58 * u, my - 54 * u, mx + 58 * u, my - 22 * u], radius=8, fill=WHITE, outline=INK, width=4)
+        draw.ellipse([mx - 46 * u, my + 16 * u, mx + 46 * u, my + 56 * u], fill=(255, 130, 150), outline=INK, width=4)
+        # Animated chopsticks + rice ball moving gently toward the mouth
+        slide = int(math.sin(t_local * 5.5) * 18 * u)
+        rx, ry = cx + 82 * u - slide, cy + 45 * u + bob // 2
+        # Chopsticks from right
+        draw.line([(rx - 15 * u, ry - 12 * u), (cx + 178 * u, ry - 75 * u)], fill=(175, 110, 55), width=max(5, int(11 * u)))
+        draw.line([(rx - 10 * u, ry + 18 * u), (cx + 178 * u, ry - 25 * u)], fill=(175, 110, 55), width=max(5, int(11 * u)))
+        # Cute onigiri rice ball held by chopsticks
+        onigiri = [(rx, ry - 48 * u), (rx - 46 * u, ry + 34 * u), (rx + 46 * u, ry + 34 * u)]
+        draw.polygon(onigiri, fill=WHITE, outline=INK, width=6)
+        draw.rounded_rectangle([rx - 20 * u, ry + 6 * u, rx + 20 * u, ry + 34 * u], radius=5, fill=INK)
+
+    elif kind == "left_tool":
+        # 左 (LEFT): Left arrow + bold 工 craft tool / carpenter square & wrench
+        ay = cy - 115 * u
+        draw.polygon([
+            (cx + 125 * u, ay - 22 * u), (cx - 70 * u, ay - 22 * u), (cx - 70 * u, ay - 52 * u),
+            (cx - 150 * u, ay), (cx - 70 * u, ay + 52 * u), (cx - 70 * u, ay + 22 * u),
+            (cx + 125 * u, ay + 22 * u),
+        ], fill=RED, outline=INK, width=6)
+        # Bold golden-steel I-beam / craft tool shaped unmistakably like 工
+        tx, ty = cx - 45 * u, cy + 52 * u + bob // 2
+        draw.rounded_rectangle([tx - 95 * u, ty - 82 * u, tx + 95 * u, ty - 42 * u], radius=10, fill=YELLOW, outline=INK, width=7)
+        draw.rectangle([tx - 24 * u, ty - 44 * u, tx + 24 * u, ty + 44 * u], fill=(235, 175, 20), outline=INK, width=7)
+        draw.rounded_rectangle([tx - 105 * u, ty + 42 * u, tx + 105 * u, ty + 84 * u], radius=10, fill=YELLOW, outline=INK, width=7)
+        # Cute animated wrench / hammer badge popping on the right
+        wx, wy = cx + 108 * u, cy + 46 * u - bob
+        draw.rounded_rectangle([wx - 22 * u, wy - 62 * u, wx + 22 * u, wy + 78 * u], radius=12, fill=(140, 155, 175), outline=INK, width=6)
+        draw.ellipse([wx - 44 * u, wy - 92 * u, wx + 44 * u, wy - 18 * u], fill=(175, 190, 210), outline=INK, width=6)
+        draw.rectangle([wx - 16 * u, wy - 96 * u, wx + 16 * u, wy - 56 * u], fill=(248, 250, 255))
+
+    elif kind == "drink_thirsty":
+        # 飲 (DRINK): Iced Japanese drink cup with straw + cute thirsty open mouth (欠) + animated droplets
+        cx_cup, cy_cup = cx + 65 * u, cy + 25 * u + bob // 2
+        # Straw
+        draw.line([(cx_cup + 10 * u, cy_cup - 85 * u), (cx_cup + 48 * u, cy_cup - 165 * u)], fill=RED, width=max(6, int(14 * u)))
+        # Cup body (trapezoid)
+        cup = [
+            (cx_cup - 78 * u, cy_cup - 88 * u), (cx_cup + 78 * u, cy_cup - 88 * u),
+            (cx_cup + 56 * u, cy_cup + 105 * u), (cx_cup - 56 * u, cy_cup + 105 * u),
+        ]
+        draw.polygon(cup, fill=(90, 205, 245), outline=INK, width=7)
+        # Ice cubes floating inside
+        draw.rounded_rectangle([cx_cup - 42 * u, cy_cup - 62 * u, cx_cup - 4 * u, cy_cup - 24 * u], radius=6, fill=WHITE, outline=INK, width=4)
+        draw.rounded_rectangle([cx_cup + 8 * u, cy_cup - 46 * u, cx_cup + 44 * u, cy_cup - 10 * u], radius=6, fill=WHITE, outline=INK, width=4)
+        # Cup rim
+        draw.rounded_rectangle([cx_cup - 90 * u, cy_cup - 104 * u, cx_cup + 90 * u, cy_cup - 78 * u], radius=10, fill=WHITE, outline=INK, width=6)
+        # Wide-open thirsty mouth (欠) on the left
+        mx, my = cx - 95 * u, cy + 35 * u - bob // 2
+        draw.ellipse([mx - 68 * u, my - 56 * u, mx + 68 * u, my + 56 * u], fill=RED, outline=INK, width=7)
+        draw.rounded_rectangle([mx - 44 * u, my - 44 * u, mx + 44 * u, my - 18 * u], radius=6, fill=WHITE, outline=INK, width=4)
+        draw.ellipse([mx - 36 * u, my + 14 * u, mx + 36 * u, my + 46 * u], fill=(255, 135, 155), outline=INK, width=4)
+        # Sparkling water drops
+        for di, (dx, dy) in enumerate([(-125, -85), (-55, -110), (145, -95)]):
+            dy_anim = int(math.sin(t_local * 7.0 + di * 2.0) * 12 * u)
+            draw.ellipse([cx + dx * u - 14 * u, cy + dy * u + dy_anim - 14 * u,
+                          cx + dx * u + 14 * u, cy + dy * u + dy_anim + 14 * u], fill=TEAL, outline=INK, width=4)
+
+    elif kind == "rice_bowl":
+        # 飯 (RICE / MEAL): Classic Japanese rice bowl (ご飯) with fluffy rice mound + rising steam
+        bx, by = cx, cy + 45 * u + bob // 2
+        # Fluffy white rice mound on top
+        draw.ellipse([bx - 120 * u, by - 105 * u, bx + 120 * u, by + 35 * u], fill=WHITE, outline=INK, width=7)
+        # Subtle rice grain texture dots
+        for gx, gy in [(-55, -55), (0, -72), (52, -50), (-24, -30), (32, -28)]:
+            draw.ellipse([bx + gx * u - 7 * u, by + gy * u - 4 * u, bx + gx * u + 7 * u, by + gy * u + 4 * u], fill=(210, 218, 232))
+        # Crimson ceramic bowl body
+        draw.chord([bx - 145 * u, by - 125 * u, bx + 145 * u, by + 115 * u], 0, 180, fill=RED, outline=INK, width=7)
+        draw.rectangle([bx - 145 * u, by - 18 * u, bx + 145 * u, by + 8 * u], fill=YELLOW, outline=INK, width=6)
+        # Bowl base foot
+        draw.rounded_rectangle([bx - 62 * u, by + 102 * u, bx + 62 * u, by + 132 * u], radius=8, fill=RED, outline=INK, width=6)
+        # Animated rising steam lines
+        for si, sx in enumerate([-68, 0, 68]):
+            sy_off = int(math.sin(t_local * 5.0 + si * 1.5) * 12 * u)
+            draw.arc([bx + sx * u - 18 * u, by - 188 * u + sy_off, bx + sx * u + 18 * u, by - 118 * u + sy_off],
+                     240, 100, fill=(140, 155, 175), width=max(4, int(7 * u)))
+
 
 def paste_chibi_card(canvas: Image.Image, img_src: Image.Image, cx: int, cy: int, size: int, scale: float, accent_rgb):
     if img_src is None or scale <= 0.08:
@@ -475,29 +565,44 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
     pulse = 1.0 + 0.025 * math.sin(t_local * 6.0)
 
     if stype == "duel_hook":
-        # RETENTION HOOK (Day 6+): the two kanji are fully visible from FRAME 0 with one question.
-        # Only 2 text blocks (question + cards); a shrinking countdown bar promises the answer.
+        # RETENTION HOOK (Day 6+ / Upgraded Day 8+):
+        # Both kanji visible from FRAME 0 + optional real-world context pill + pulsing 3-2-1 countdown.
+        ctx_pill = scene.get("context_pill")
+        if ctx_pill:
+            pill_f = fit_font(draw, ctx_pill, FONT_EN_BOLD, 42, 680)
+            draw_sleek_card(draw, [W // 2 - 320, 195, W // 2 + 320, 272], fill=RED, radius=36, border_col=YELLOW, border_w=4, shadow=8)
+            draw_centered_text(draw, W // 2, 233, ctx_pill, pill_f, WHITE)
+            q_y = 355
+        else:
+            q_y = 330
         q_font = fit_font(draw, scene["question"], FONT_EN_BOLD, 96, 980, stroke=10)
-        draw_centered_text(draw, W // 2, 330, scene["question"], q_font, YELLOW, stroke=10, stroke_fill=INK)
+        draw_centered_text(draw, W // 2, q_y, scene["question"], q_font, YELLOW, stroke=10, stroke_fill=INK)
         s0 = 0.9 + 0.1 * min(1.05, ease_out_back(t_local / 0.30))  # never starts empty
-        card_w, card_h = 440, 600
+        card_w, card_h = 440, 585
         xs = [W // 2 - 250, W // 2 + 250]
         cy = 900
         for idx, item in enumerate(scene["items"]):
             ic = hex_to_rgb(item["color"])
-            bob = int(math.sin(t_local * 5.0 + idx * math.pi) * 14)
-            cw, ch = int(card_w * s0 * pulse), int(card_h * s0 * pulse)
+            bob = int(math.sin(t_local * 5.5 + idx * math.pi) * 16)
+            alt_pulse = 1.0 + 0.03 * math.sin(t_local * 6.5 + idx * math.pi)
+            cw, ch = int(card_w * s0 * pulse * alt_pulse), int(card_h * s0 * pulse * alt_pulse)
             ccx, ccy = xs[idx], cy + bob
             draw_sleek_card(draw, [ccx - cw // 2, ccy - ch // 2, ccx + cw // 2, ccy + ch // 2], fill=WHITE, radius=40, border_col=ic, border_w=8, shadow=16)
             draw_sleek_card(draw, [ccx - 70, ccy - ch // 2 + 26, ccx + 70, ccy - ch // 2 + 116], fill=ic, radius=24, shadow=0)
             draw_centered_text(draw, ccx, ccy - ch // 2 + 71, "?", fonts["vi_lg"], WHITE)
             draw_centered_text(draw, ccx, ccy + 50, item["kanji"], fonts["jp_xl"], INK)
-        # countdown bar
+        # countdown bar + optional pulsing 3-2-1 badge
         rem = max(0.0, 1.0 - t_local / max(scene_dur, 0.1))
-        draw.rounded_rectangle([190, 1262, 890, 1290], radius=14, fill=(40, 52, 78))
+        draw.rounded_rectangle([190, 1256, 890, 1284], radius=14, fill=(40, 52, 78))
         if rem > 0.02:
             bw = int(700 * rem)
-            draw.rounded_rectangle([W // 2 - bw // 2, 1262, W // 2 + bw // 2, 1290], radius=14, fill=YELLOW)
+            draw.rounded_rectangle([W // 2 - bw // 2, 1256, W // 2 + bw // 2, 1284], radius=14, fill=YELLOW)
+        if scene.get("countdown_321"):
+            step = max(1, min(3, int(math.ceil(rem * 3.0))))
+            frac = (rem * 3.0) % 1.0
+            cr = int(56 * (1.0 + 0.14 * max(0.0, frac - 0.5) * 2.0))
+            draw.ellipse([W // 2 - cr, 1270 - cr, W // 2 + cr, 1270 + cr], fill=RED, outline=YELLOW, width=6)
+            draw_centered_text(draw, W // 2, 1267, str(step), fonts["vi_lg"], WHITE, stroke=4, stroke_fill=INK)
 
     elif stype == "trio_hook":
         # GORGEOUS HERO HOOK: Glowing shared radical badge + 3 vibrant staggered Kanji cards!
@@ -576,12 +681,21 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
                 draw.text((330 + x_off, y_cur + 118), item["meaning"], font=fonts["vi_sm"], fill=ic)
             y_cur += 255
 
-        # Crisp Yellow CTA pill
+        # Crisp Yellow CTA pill (auto-fit width for comment-bait CTAs)
         btn_s = 1.0 + 0.03 * math.sin(t_local * 7.0)
-        bw, bh = int(860 * btn_s), int(135 * btn_s)
-        cta_y = min(1210, y_cur + 110)  # sits right under the cards (2-item recaps leave no gap)
+        bw, bh = int(900 * btn_s), int(130 * btn_s)
+        cta_y = min(1180, y_cur + 105)  # sits right under the cards (2-item recaps leave no gap)
         draw_sleek_card(draw, [W // 2 - bw // 2, cta_y - bh // 2, W // 2 + bw // 2, cta_y + bh // 2], fill=YELLOW, radius=32, shadow=12)
-        draw_centered_text(draw, W // 2, cta_y, scene["cta_main"], fonts["vi_md"], INK)
+        cta_font = fit_font(draw, scene["cta_main"], FONT_EN_BOLD, 48, 840)
+        draw_centered_text(draw, W // 2, cta_y, scene["cta_main"], cta_font, INK)
+
+        # Optional Bonus Flash in final 1.6s to trigger subconscious Rewatch (>100% Watch Time!)
+        bonus_flash = scene.get("bonus_flash")
+        if bonus_flash and t_local >= max(0.8, scene_dur - 1.65):
+            bp = ease_out_back((t_local - max(0.8, scene_dur - 1.65)) / 0.25)
+            by = cta_y + 128 + int(20 * (1.0 - bp))
+            draw_sleek_card(draw, [W // 2 - 410, by - 46, W // 2 + 410, by + 46], fill=(30, 41, 68), radius=24, border_col=TEAL, border_w=4, shadow=8)
+            draw_centered_mixed(draw, W // 2, by, bonus_flash, fonts["vi_sm"], fonts["jp_sm"], WHITE)
 
     draw_hormozi_subs(draw, sub_chunks, t_local, fonts["sub"])
 

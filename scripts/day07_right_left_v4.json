@@ -1,0 +1,69 @@
+{
+  "day": 7,
+  "level": "N5",
+  "series_tag": "KANJICRACK • DAY 07",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_rate": "+17%",
+  "output": "output/day07_en_right_left_v4.mp4",
+  "scenes": [
+    {
+      "type": "duel_hook",
+      "bg_top": "#0F172A",
+      "bg_bot": "#1E293B",
+      "accent": "#FFD610",
+      "sfx": "boom",
+      "shake": true,
+      "question": "WHICH ONE MEANS RIGHT?",
+      "voice_text": "One means RIGHT, one means LEFT. Can you spot RIGHT?",
+      "items": [
+        { "kanji": "右", "color": "#18B29E" },
+        { "kanji": "左", "color": "#EA384C" }
+      ]
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#0D2B2A",
+      "bg_bot": "#11182C",
+      "accent": "#18B29E",
+      "sfx": "whoosh",
+      "shake": false,
+      "beat_punch": true,
+      "top_callout": "RIGHT = HAND + MOUTH",
+      "kanji": "右",
+      "equation": "ナ + 口",
+      "meaning": "Migi (右) = Right",
+      "vector_art": "right_mouth",
+      "voice_text": "This one has a MOUTH at the bottom. Your right hand feeds your mouth: Migi, RIGHT!"
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#3B1219",
+      "bg_bot": "#11182C",
+      "accent": "#EA384C",
+      "sfx": "pop",
+      "shake": false,
+      "beat_punch": true,
+      "top_callout": "LEFT = HAND + TOOL",
+      "kanji": "左",
+      "equation": "ナ + 工",
+      "meaning": "Hidari (左) = Left",
+      "vector_art": "left_tool",
+      "voice_text": "This one has a TOOL at the bottom. Your left hand holds the tool: Hidari, LEFT!"
+    },
+    {
+      "type": "trio_recap",
+      "bg_top": "#0F172A",
+      "bg_bot": "#172554",
+      "accent": "#FFD610",
+      "sfx": "ding",
+      "shake": false,
+      "top_callout": "SAVE THIS!",
+      "cta_main": "FOLLOW FOR DAY 8: DRINK vs RICE!",
+      "voice_text": "Mouth is right, tool is left. Save it, and follow for Day eight!",
+      "items": [
+        { "kanji": "右", "reading": "Migi (みぎ)", "meaning": "= RIGHT (hand + mouth)", "color": "#18B29E" },
+        { "kanji": "左", "reading": "Hidari (ひだり)", "meaning": "= LEFT (hand + tool)", "color": "#EA384C" }
+      ]
+    }
+  ]
+}
