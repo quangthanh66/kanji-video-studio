@@ -65,13 +65,13 @@ python -m venv .venv
 
 ## 5. Progress Log & Immediate Next Steps
 
-### Done (as of 2026-12-06)
+### Done (as of 2026-12-07)
 | Channel | Episode | Script | Notes |
 |---|---|---|---|
-| KanjiCrack | Day 5 聞・問・閃 (gate trio) | `scripts/day05_gate_trio_v4.json` | Posted FB 5 Dec 08:02. 25.4s, old `trio_hook`. IG: 1,278 views. |
-| KanjiCrack | Day 6 買・売 (buy / sell) | `scripts/day06_buy_sell_v4.json` | 16.0s, new `duel_hook`. IG: 1,076 views. |
-| KanjiCrack | **Day 7 右・左 (right / left)** | `scripts/day07_right_left_v4.json` | 14.68s, `duel_hook` + `right_mouth` & `left_tool` vector arts. **IG spiked to 1,576 views (channel record!)**. |
-| KanjiCrack | **Day 8 飲・飯 (drink / rice)** | `scripts/day08_drink_rice_v4.json` | 18.40s, upgraded `duel_hook` (`context_pill: TOKYO MENU TRAP`, `countdown_321: true`, alternating bounce) + `drink_thirsty` & `rice_bowl` vector arts + `COMMENT 1/2` CTA + `BONUS: 飲食` rewatch flash. Ready for 20:30 VN prime-time drop. |
+| KanjiCrack | Day 5 聞・問・閃 (gate trio) | `scripts/day05_gate_trio_v4.json` | Posted FB 5 Dec 08:02. 25.4s, old `trio_hook`. Views: see the cross-platform table below. |
+| KanjiCrack | Day 6 買・売 (buy / sell) | `scripts/day06_buy_sell_v4.json` | 16.0s, new `duel_hook`. Posted FB 5 Dec 18:49. |
+| KanjiCrack | **Day 7 右・左 (right / left)** | `scripts/day07_right_left_v4.json` | 14.68s, `duel_hook` + `right_mouth` & `left_tool` vector arts. Posted FB 6 Dec 09:38. **IG 1,597 views (channel record)**. |
+| KanjiCrack | **Day 8 飲・飯 (drink / rice)** | `scripts/day08_drink_rice_v4.json` | 18.40s, upgraded `duel_hook` (`context_pill: TOKYO MENU TRAP`, `countdown_321: true`, alternating bounce) + `drink_thirsty` & `rice_bowl` vector arts + `COMMENT 1/2` CTA + `BONUS: 飲食` rewatch flash. Posted FB 6 Dec 18:30. Best FB avg watch so far (5s). |
 | Japan Playbook | Ep 2 The Cash Tray | `scripts/ep02_cash_tray.json` | 26.2s. Images: Google Flow (Nano Banana), watermark removed with `delogo`. |
 
 Day 6 caption (approved draft):
@@ -84,9 +84,38 @@ Save it for your next review 📌
 #kanjicrack #learnjapanese #kanji #japanese #jlpt
 ```
 
+### KanjiCrack cross-platform views (snapshot 2026-12-07)
+Accounts:
+- Instagram `@kanji.crack` (30 followers)
+- TikTok `@kanji.crack` (3 followers, 87 likes)
+- Facebook Page "Kanji Crack", read in Meta Business Suite → Insights → Content (`asset_id=1428146443724616`)
+
+Where to read the numbers:
+- IG and TikTok: the view counts on the public profile grid.
+- FB: views, average watch time and the retention chart per reel.
+- The TikTok account logged in on the Chrome of the main machine is a personal one, NOT `@kanji.crack`, so use the public profile.
+
+| Day | Kanji | Hook | IG views | TikTok views | FB views | FB avg watch | FB retention at 0:03 |
+|---|---|---|---|---|---|---|---|
+| 1 | 恋・変 | old | 1,289 | 470 | 233 | 4s | – |
+| 2 | 鬱 | old | 1,332 | 465 | 238 | 3s | – |
+| 3 | 休・体 | old | 1,257 | 417 | 198 | 4s | – |
+| 4 | 待・持・侍 | `trio_hook` | 291 | 314 | 299 (11 shares) | 4s | ~80% |
+| 5 | 聞・問・閃 | `trio_hook` | 1,279 | 461 | 238 | 3s | ~70% |
+| 6 | 買・売 | `duel_hook` | 1,107 | 409 | 246 (3 shares) | 4s | ~38% |
+| 7 | 右・左 | `duel_hook` | **1,597** | 401 | 184 | 4s | ~35% |
+| 8 | 飲・飯 | `duel_hook` + pill + 3-2-1 | 392 (posted 6 Dec 18:30, still growing) | 268 | 259 | **5s** | ~55% |
+| **Total** | | | **8,544** | **3,205** | **1,895** | | |
+
+What the numbers say:
+- Instagram is the main channel, at about 1.1–1.6K views per reel; TikTok gives about 300–470 and FB about 200–300.
+- On FB, the plain `duel_hook` (Day 6–7) loses viewers EARLIER than the old hook: most leave at 0:02, and only ~35–38% remain at 0:03, against 70–80% before. A likely cause is that viewers guess the answer and scroll away.
+- Day 8 (context pill plus 3-2-1 countdown) recovers to ~55% at 0:03 and has the best FB average watch time (5s). Keep `context_pill` and `countdown_321` on every hook.
+- The IG outliers Day 4 (291) and Day 8 (392, under one day old) need a recheck before drawing conclusions.
+
 ### Next
 - **KanjiCrack Day 9 (`晴 Sunny · 清 Clean · 静 Quiet` or `入口 Entrance vs 出口 Exit`)**: continue the upgraded `duel_hook` (`context_pill` + `countdown_321` + `COMMENT 1/2` CTA + `bonus_flash`) once Day 8's cross-platform numbers (IG, TikTok, FB Reels) come in.
-- **Check Day 8 cross-platform breakout** (IG Reels + TikTok Top Territories + FB Reels comments) vs Day 7's 1,576 IG record.
+- **Recheck Day 8 around 9 Dec**: IG views (to compare with Day 7's 1,597), FB retention at 0:03, and whether the `COMMENT 1/2` CTA got comments. Then refresh the table above.
 - **New Sister Channel (`Aoi-senpai • kanji60s.com`)**: 60-episode 30-day script plan written to Google Sheet tab `Aoi Kanji60s` (`gid=1293097925`); Ep. 1 V3 rendered in `../kanji60s-aoi-ep1/`.
 - **Japan Playbook Ep 3 (`Automatic Taxi Doors`)**: ask the user first. The channel direction is being re-planned in a separate project (3D village game + cutscene channel), not in this repo.
 
