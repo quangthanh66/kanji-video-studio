@@ -1,0 +1,112 @@
+{
+  "day": 9,
+  "level": "N5",
+  "series_tag": "KANJICRACK • DAY 09",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_rate": "+17%",
+  "output": "output/day09_en_exit_entrance_v4.mp4",
+  "safe_layout": true,
+  "sub_y": 1330,
+  "sub_size": 64,
+  "loop_tail": true,
+  "loop_tail_t": 1.6,
+  "cover": {
+    "kanji": "出口",
+    "diff": 0,
+    "diff_color": "#18B29E",
+    "question": "EXIT or ENTRANCE?",
+    "badge": "DAY 9",
+    "pill": "TOKYO TRAP #2"
+  },
+  "scenes": [
+    {
+      "type": "duel_hook",
+      "layout": "stacked",
+      "bg_top": "#FFE45C",
+      "bg_bot": "#FFC928",
+      "bokeh": false,
+      "bar_color": "#10141F",
+      "accent": "#10141F",
+      "sfx": "boom",
+      "shake": true,
+      "context_pill": "TOKYO TRAP #2 · STATION",
+      "countdown_321": true,
+      "question": "WHICH ONE GETS YOU OUT?",
+      "q_color": "#10141F",
+      "helper_pill": "口 = opening",
+      "voice_text": "Tokyo Station. Only one of these gets you OUT. Pick fast! Three, two, one.",
+      "items": [
+        { "kanji": "入口", "diff": 0, "color": "#EA384C", "tag": "IRIGUCHI = ENTRANCE" },
+        { "kanji": "出口", "diff": 0, "color": "#18B29E", "tag": "DEGUCHI = EXIT" }
+      ]
+    },
+    {
+      "type": "duel_hook",
+      "layout": "stacked",
+      "reveal_idx": 1,
+      "bg_top": "#FFE45C",
+      "bg_bot": "#FFC928",
+      "bokeh": false,
+      "bar_color": "#10141F",
+      "accent": "#10141F",
+      "sfx": "ding",
+      "shake": false,
+      "context_pill": "TOKYO TRAP #2 · STATION",
+      "question": "THIS ONE GETS YOU OUT!",
+      "q_color": "#10141F",
+      "voice_text": "This one! Deguchi means EXIT.",
+      "items": [
+        { "kanji": "入口", "diff": 0, "color": "#EA384C", "tag": "IRIGUCHI = ENTRANCE" },
+        { "kanji": "出口", "diff": 0, "color": "#18B29E", "tag": "DEGUCHI = EXIT" }
+      ]
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#0D2B2A",
+      "bg_bot": "#11182C",
+      "accent": "#18B29E",
+      "sfx": "whoosh",
+      "shake": false,
+      "beat_punch": true,
+      "top_callout": "出 = A FOOT STEPPING OUT",
+      "kanji": "出",
+      "equation": "出 + 口",
+      "meaning": "Deguchi = EXIT",
+      "vector_art": "exit_foot",
+      "voice_text": "A foot stepping OUT of a box. Out plus opening: Deguchi, EXIT!"
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#3B1219",
+      "bg_bot": "#11182C",
+      "accent": "#EA384C",
+      "sfx": "pop",
+      "shake": false,
+      "beat_punch": true,
+      "top_callout": "入 = TWO LEGS WALKING IN",
+      "kanji": "入",
+      "equation": "入 + 口",
+      "meaning": "Iriguchi = ENTRANCE",
+      "vector_art": "enter_door",
+      "trick_label": "MEMORY TRICK",
+      "voice_text": "Two legs walking IN. In plus opening: Iriguchi, ENTRANCE!"
+    },
+    {
+      "type": "trio_recap",
+      "bg_top": "#0F172A",
+      "bg_bot": "#172554",
+      "accent": "#FFD610",
+      "sfx": "ding",
+      "shake": false,
+      "top_callout": "SAVE THIS FOR YOUR TRIP!",
+      "cta_main": "SEND THIS TO YOUR JAPAN TRIP BUDDY",
+      "bonus_flash": "BONUS: 非常口 = Emergency Exit",
+      "bonus_at_frac": 0.02,
+      "voice_text": "Bonus: Hijoguchi is the emergency exit. Send this to your Japan trip buddy!",
+      "items": [
+        { "kanji": "出口", "reading": "Deguchi (でぐち)", "meaning": "= EXIT (go out)", "color": "#18B29E" },
+        { "kanji": "入口", "reading": "Iriguchi (いりぐち)", "meaning": "= ENTRANCE (go in)", "color": "#EA384C" }
+      ]
+    }
+  ]
+}

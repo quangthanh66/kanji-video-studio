@@ -67,6 +67,16 @@ def gen_whoosh(path: str):
     save_wav(path, sig)
 
 
+def gen_tick(path: str):
+    """Bright woodblock-style clock tick (energy at 2-4 kHz so phone speakers play it)."""
+    dur = 0.09
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    env = np.exp(-t * 70.0) * np.minimum(1.0, t / 0.0015)
+    sig = (0.6 * np.sin(2 * np.pi * 2400 * t) + 0.35 * np.sin(2 * np.pi * 3700 * t)
+           + 0.25 * np.random.uniform(-1, 1, len(t)) * np.exp(-t * 160.0)) * env
+    save_wav(path, sig)
+
+
 def gen_bgm(path: str, duration: float = 45.0):
     """Generates a light, bouncy, copyright-free lo-fi pluck/marimba beat."""
     n = int(SR * duration)
@@ -119,6 +129,7 @@ def ensure_all_sfx(sfx_dir: str):
         "ding.wav": gen_ding,
         "boom.wav": gen_boom,
         "whoosh.wav": gen_whoosh,
+        "tick.wav": gen_tick,
         "bgm.wav": gen_bgm,
     }
     for fname, fn in gens.items():

@@ -436,6 +436,74 @@ def draw_vector_art_card(canvas: Image.Image, kind: str, cx: int, cy: int, size:
             draw.arc([bx + sx * u - 18 * u, by - 188 * u + sy_off, bx + sx * u + 18 * u, by - 118 * u + sy_off],
                      240, 100, fill=(140, 155, 175), width=max(4, int(7 * u)))
 
+    elif kind == "exit_foot":
+        # 出 (OUT): an open box (凵) at the bottom + a foot stepping UP and OUT of it, with an up arrow
+        rise = int((0.5 + 0.5 * math.sin(t_local * 4.0)) * 34 * u)
+        lw = max(8, int(22 * u))
+        bx, by = cx, cy + 95 * u
+        # Open box 凵 (thick U shape)
+        draw.line([(bx - 150 * u, by - 95 * u), (bx - 150 * u, by + 70 * u)], fill=INK, width=lw)
+        draw.line([(bx - 150 * u, by + 70 * u), (bx + 150 * u, by + 70 * u)], fill=INK, width=lw)
+        draw.line([(bx + 150 * u, by + 70 * u), (bx + 150 * u, by - 95 * u)], fill=INK, width=lw)
+        # Side-view leg + sneaker stepping UP over the rim of the box (reads as a foot, not a thumb)
+        # Shoe sole sits just above the rim; leg goes up out of frame-top of the card
+        fx, fy = bx - 110 * u, by - 110 * u - rise
+        draw.rounded_rectangle([fx + 8 * u, fy - 250 * u, fx + 72 * u, fy - 70 * u], radius=int(22 * u), fill=(255, 205, 170), outline=INK, width=6)
+        shoe = [(fx, fy - 95 * u), (fx + 80 * u, fy - 95 * u), (fx + 105 * u, fy - 55 * u), (fx + 190 * u, fy - 40 * u),
+                (fx + 225 * u, fy - 12 * u), (fx + 225 * u, fy), (fx, fy)]
+        draw.polygon([(int(x), int(y)) for x, y in shoe], fill=TEAL, outline=INK, width=7)
+        draw.rounded_rectangle([fx - 6 * u, fy - 4 * u, fx + 231 * u, fy + 26 * u], radius=int(12 * u), fill=WHITE, outline=INK, width=6)
+        for lx in (95, 125, 155):
+            draw.line([(fx + lx * u, fy - 50 * u), (fx + (lx + 14) * u, fy - 30 * u)], fill=WHITE, width=max(3, int(7 * u)))
+        # Big UP / OUT arrow
+        ax, ay = bx + 120 * u, cy - 150 * u - rise // 2
+        draw.polygon([
+            (ax - 20 * u, ay + 95 * u), (ax - 20 * u, ay + 5 * u), (ax - 50 * u, ay + 5 * u),
+            (ax, ay - 55 * u), (ax + 50 * u, ay + 5 * u), (ax + 20 * u, ay + 5 * u), (ax + 20 * u, ay + 95 * u),
+        ], fill=YELLOW, outline=INK, width=6)
+
+    elif kind == "enter_wedge":
+        # 入 (IN): the glyph's own shape as an arrowhead/wedge pushing INTO a doorway (口 drawn as an opening)
+        push = ease_out_cubic(min(1.0, (t_local % 1.6) / 1.1))
+        dx0, dy0 = cx, cy + 40 * u
+        # Doorway: a 口-shaped frame with a dark opening
+        draw.rounded_rectangle([dx0 - 130 * u, dy0 - 60 * u, dx0 + 130 * u, dy0 + 170 * u], radius=int(12 * u), fill=(30, 36, 52), outline=INK, width=8)
+        draw.rectangle([dx0 - 130 * u, dy0 - 60 * u, dx0 + 130 * u, dy0 - 30 * u], fill=(120, 80, 50))
+        # 入-shaped wedge (long left stroke crossing over the short right one), sliding down into the opening
+        wy = dy0 - 175 * u + push * 120 * u
+        lw = max(12, int(34 * u))
+        draw.line([(dx0 + 20 * u, wy - 70 * u), (dx0 - 95 * u, wy + 95 * u)], fill=RED, width=lw)
+        draw.line([(dx0 - 25 * u, wy - 30 * u), (dx0 + 100 * u, wy + 95 * u)], fill=RED, width=lw)
+        draw.line([(dx0 - 20 * u, wy - 105 * u), (dx0 + 20 * u, wy - 70 * u)], fill=RED, width=lw)
+        # Down/IN arrow on the side
+        ax, ay = dx0 + 185 * u, dy0 - 70 * u
+        draw.polygon([
+            (ax - 20 * u, ay - 95 * u), (ax + 20 * u, ay - 95 * u), (ax + 20 * u, ay - 5 * u), (ax + 50 * u, ay - 5 * u),
+            (ax, ay + 55 * u), (ax - 50 * u, ay - 5 * u), (ax - 20 * u, ay - 5 * u),
+        ], fill=YELLOW, outline=INK, width=6)
+
+    elif kind == "enter_door":
+        # 入 (IN): two legs walking INTO an open doorway, with an arrow pointing in
+        walk = (t_local * 0.9) % 1.0
+        dx0, dy0 = cx + 70 * u, cy + 10 * u
+        # Door frame + dark inside
+        draw.rounded_rectangle([dx0 - 95 * u, dy0 - 160 * u, dx0 + 95 * u, dy0 + 150 * u], radius=int(14 * u), fill=(120, 80, 50), outline=INK, width=7)
+        draw.rectangle([dx0 - 70 * u, dy0 - 135 * u, dx0 + 70 * u, dy0 + 150 * u], fill=(30, 36, 52))
+        # Walker: head + body + two legs shaped like 入
+        px = cx - 150 * u + walk * 120 * u
+        py = cy + 20 * u
+        step = math.sin(t_local * 10.0) * 18 * u
+        draw.ellipse([px - 30 * u, py - 150 * u, px + 30 * u, py - 90 * u], fill=(255, 205, 170), outline=INK, width=6)
+        draw.line([(px, py - 90 * u), (px, py - 5 * u)], fill=RED, width=max(10, int(26 * u)))
+        draw.line([(px, py - 5 * u), (px - 45 * u - step, py + 110 * u)], fill=INK, width=max(8, int(20 * u)))
+        draw.line([(px, py - 5 * u), (px + 45 * u + step, py + 110 * u)], fill=INK, width=max(8, int(20 * u)))
+        # Arrow pointing INTO the door
+        ay = cy - 185 * u
+        draw.polygon([
+            (cx - 170 * u, ay - 18 * u), (cx - 10 * u, ay - 18 * u), (cx - 10 * u, ay - 44 * u),
+            (cx + 60 * u, ay), (cx - 10 * u, ay + 44 * u), (cx - 10 * u, ay + 18 * u), (cx - 170 * u, ay + 18 * u),
+        ], fill=RED, outline=INK, width=6)
+
 
 def paste_chibi_card(canvas: Image.Image, img_src: Image.Image, cx: int, cy: int, size: int, scale: float, accent_rgb):
     if img_src is None or scale <= 0.08:
@@ -453,7 +521,167 @@ def paste_chibi_card(canvas: Image.Image, img_src: Image.Image, cx: int, cy: int
     canvas.paste(im, (x0, y0))
 
 
-def draw_hormozi_subs(draw, chunks, t_local, font_sub):
+def ease_in_out(t: float) -> float:
+    t = max(0.0, min(1.0, t))
+    return t * t * (3 - 2 * t)
+
+
+_STICKER_CACHE = {}
+
+
+def paste_sticker(canvas, im, cx, base_y, h, scale=1.0, rot=0, flip=False, dx=0, dy=0, sx=1.0, sy=1.0):
+    """Alpha-paste an RGBA sprite with its feet at base_y. Sizes/rotations are quantized and cached."""
+    hh = int(round(h * scale * sy / 4.0)) * 4
+    if im is None or hh < 8:
+        return
+    ww = int(round(im.width * (h * scale * sx) / im.height / 4.0)) * 4
+    key = (id(im), ww, hh, flip, int(rot))
+    spr = _STICKER_CACHE.get(key)
+    if spr is None:
+        spr = im.resize((max(4, ww), hh), Image.Resampling.LANCZOS)
+        if flip:
+            spr = spr.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        if int(rot):
+            spr = spr.rotate(int(rot), resample=Image.Resampling.BICUBIC, expand=True)
+        if len(_STICKER_CACHE) > 600:
+            _STICKER_CACHE.clear()
+        _STICKER_CACHE[key] = spr
+    canvas.paste(spr, (int(cx - spr.width / 2 + dx), int(base_y - spr.height + dy)), spr)
+
+
+def render_stickers(canvas, scene, t_local, loaded_images):
+    """Mascot / prop sprites. Every motion is a pure function of t_local so the loop frame equals frame 0."""
+    for st in scene.get("stickers", []):
+        im = loaded_images.get(st["img"])
+        if im is None:
+            continue
+        t = t_local - st.get("t_in", 0.0)
+        if t < 0:
+            continue
+        anim = st.get("anim", "bob")
+        scale, rot, dx, dy, sx, sy = 1.0, 0, 0, 0, 1.0, 1.0
+        if st.get("pop"):
+            scale = min(1.06, ease_out_back(t / 0.28))
+            if scale < 0.1:
+                continue
+        if anim == "bob":
+            dy = int(math.sin(t * 5.0) * 10)
+            rot = int(round(math.sin(t * 5.0) * 3))
+        elif anim == "shiver":
+            dx = int(math.sin(t * 70.0) * 6)
+            sy = 1.0 + 0.03 * math.sin(t * 9.0)
+        elif anim == "hop":
+            ph = (t * 2.4) % 1.0
+            dy = -int(math.sin(ph * math.pi) * st.get("hop_px", 90))
+            if ph < 0.12 or ph > 0.92:  # squash on landing
+                sx, sy = 1.08, 0.92
+        paste_sticker(canvas, im, st["x"], st["y"], st["h"], scale=scale, rot=rot, flip=st.get("flip", False),
+                      dx=dx, dy=dy, sx=sx, sy=sy)
+
+
+_BG_CACHE = {}
+
+
+def render_bg_image(scene, cam_t, loaded_images):
+    """Illustrated background with a slow camera push-in + horizontal drift (parallax: the foreground stays put)."""
+    src = loaded_images.get(scene["bg_image"])
+    cam = scene.get("cam", {})
+    z0, z1, cd = cam.get("z0", 1.0), cam.get("z1", 1.0), max(0.05, cam.get("dur", 1.0))
+    p = ease_in_out(cam_t / cd)
+    z = z0 + (z1 - z0) * p
+    pan = cam.get("pan0", 0.0) + (cam.get("pan1", 0.0) - cam.get("pan0", 0.0)) * p
+    key = (scene["bg_image"], scene.get("bg_blur", 0), json.dumps(scene.get("bg_tint")), round(z, 4), int(pan))
+    hit = _BG_CACHE.get(key)
+    if hit is not None:
+        return hit.copy()
+    base_key = (scene["bg_image"], scene.get("bg_blur", 0), json.dumps(scene.get("bg_tint")))
+    base = _BG_CACHE.get(base_key)
+    if base is None:
+        base = src
+        if scene.get("bg_blur"):
+            from PIL import ImageFilter
+            base = base.filter(ImageFilter.GaussianBlur(scene["bg_blur"]))
+        if scene.get("bg_tint"):
+            tint = scene["bg_tint"]
+            base = Image.blend(base, Image.new("RGB", base.size, hex_to_rgb(tint["color"])), tint.get("alpha", 0.3))
+        _BG_CACHE[base_key] = base
+    bw, bh = base.size
+    # Visible window in source pixels: cover the 1080x1920 frame, then shrink by the zoom
+    s = max(W / bw, H / bh)
+    vw, vh = W / s / z, H / s / z
+    cx = bw / 2 + pan / s
+    cy = bh / 2 + cam.get("y_focus", 0.0) * (bh - vh) / 2
+    x0 = min(max(0.0, cx - vw / 2), bw - vw)
+    y0 = min(max(0.0, cy - vh / 2), bh - vh)
+    frame = base.resize((W, H), Image.Resampling.BILINEAR, box=(x0, y0, x0 + vw, y0 + vh))
+    if len(_BG_CACHE) > 400:
+        _BG_CACHE.clear()
+    _BG_CACHE[key] = frame
+    return frame.copy()
+
+
+def draw_confetti(draw, t, origin, seed=9, n=80):
+    """Seeded confetti burst: fixed per-piece params, position is a pure function of t."""
+    if t < 0 or t > 1.4:
+        return
+    rng = np.random.default_rng(seed)
+    cols = [(255, 212, 0), (20, 184, 166), (255, 255, 255), (244, 63, 94), (99, 102, 241)]
+    ang = rng.uniform(-math.pi * 0.95, -math.pi * 0.05, n)
+    spd = rng.uniform(900, 1600, n)
+    life = rng.uniform(0.9, 1.3, n)
+    spin = rng.uniform(-14, 14, n)
+    ci = rng.integers(0, len(cols), n)
+    ox = rng.uniform(-60, 60, n)
+    for i in range(n):
+        if t > life[i]:
+            continue
+        x = origin[0] + ox[i] + math.cos(ang[i]) * spd[i] * t
+        y = origin[1] + math.sin(ang[i]) * spd[i] * t + 0.5 * 2400 * t * t
+        a = spin[i] * t + i
+        hw, hh = 5 * abs(math.cos(a * 0.7)) + 2, 10
+        ca, sa = math.cos(a), math.sin(a)
+        pts = [(x + ca * px - sa * py, y + sa * px + ca * py) for px, py in ((-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh))]
+        draw.polygon(pts, fill=cols[ci[i]], outline=INK)
+
+
+_STAMP = {}
+
+
+def paste_stamp(canvas, text, cx, cy, t, color=(225, 29, 72)):
+    """Rubber 'CORRECT!' stamp: slams from 300% at -18deg to 90% at -8deg by frame 5, settles 100% by frame 9."""
+    if t < 0:
+        return
+    if "base" not in _STAMP:
+        f = load_font(FONT_EN_BOLD, 96)
+        tmp = ImageDraw.Draw(Image.new("RGBA", (10, 10)))
+        bb = tmp.textbbox((0, 0), text, font=f)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        pad = 34
+        im = Image.new("RGBA", (tw + pad * 2 + 20, th + pad * 2 + 20), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        d.rounded_rectangle([10, 10, im.width - 10, im.height - 10], radius=26, fill=(255, 255, 255, 235), outline=color + (255,), width=12)
+        d.text((im.width // 2 - tw // 2 - bb[0], im.height // 2 - th // 2 - bb[1]), text, font=f, fill=color + (255,))
+        _STAMP["base"] = im
+    fr = t * FPS
+    if fr < 5:
+        k = ease_out_cubic(fr / 5.0)
+        sc, rot = 2.4 + (0.9 - 2.4) * k, -18 + 10 * k
+    elif fr < 9:
+        k = ease_out_cubic((fr - 5) / 4.0)
+        sc, rot = 0.9 + 0.1 * k, -8
+    else:
+        sc, rot = 1.0, -8
+    key = (round(sc, 2), int(round(rot)))
+    spr = _STAMP.get(key)
+    if spr is None:
+        b = _STAMP["base"]
+        spr = b.resize((max(4, int(b.width * sc)), max(4, int(b.height * sc))), Image.Resampling.BILINEAR)
+        spr = spr.rotate(-int(round(rot)), resample=Image.Resampling.BICUBIC, expand=True)
+        _STAMP[key] = spr
+    canvas.paste(spr, (int(cx - spr.width / 2), int(cy - spr.height / 2)), spr)
+
+
+def draw_hormozi_subs(draw, chunks, t_local, font_sub, cy=1520):
     active = None
     for ch in chunks:
         if ch["start"] <= t_local <= ch["end"]:
@@ -474,7 +702,6 @@ def draw_hormozi_subs(draw, chunks, t_local, font_sub):
         total_w += ww + space_w
     total_w -= space_w
 
-    cy = 1520
     x = W // 2 - total_w // 2
     for txt, ww, wh, is_act, top_off in metrics:
         col = YELLOW if is_act else WHITE
@@ -492,12 +719,23 @@ def get_dur(path: str) -> float:
     return float(res.stdout.strip())
 
 
-async def synthesize_scene_audio(text: str, voice: str, rate: str, out_mp3: str):
+async def synthesize_scene_audio(text: str, voice: str, rate: str, out_mp3: str, say_map=None):
+    # Captions use `text`; the TTS gets respellings (e.g. Deguchi -> Deh-goo-chee) so the voice says them right.
+    tts_text = text
+    for k, v in (say_map or {}).items():
+        tts_text = tts_text.replace(k, v)
     last_err = None
+    bounds = []
     for attempt in range(4):
         try:
-            comm = edge_tts.Communicate(text, voice=voice, rate=rate)
-            await comm.save(out_mp3)
+            bounds = []
+            comm = edge_tts.Communicate(tts_text, voice=voice, rate=rate, boundary="WordBoundary")
+            with open(out_mp3, "wb") as fh:
+                async for chunk in comm.stream():
+                    if chunk["type"] == "audio":
+                        fh.write(chunk["data"])
+                    elif chunk["type"] == "WordBoundary":
+                        bounds.append((chunk["offset"] / 1e7, (chunk["offset"] + chunk["duration"]) / 1e7))
             last_err = None
             break
         except Exception as e:
@@ -519,6 +757,14 @@ async def synthesize_scene_audio(text: str, voice: str, rate: str, out_mp3: str)
 
     dur = get_dur(out_mp3)
     raw_words = text.split()
+    # Real word timings from the TTS (shifted by the trimmed lead-in) when they map 1:1 onto the caption words
+    if bounds and len(bounds) == len(raw_words):
+        shift = bounds[0][0] - 0.03
+        words = []
+        for i, (w, (b0, b1)) in enumerate(zip(raw_words, bounds)):
+            nxt = bounds[i + 1][0] - shift if i + 1 < len(bounds) else dur
+            words.append({"text": w, "start": max(0.0, b0 - shift), "end": max(b1 - shift, min(nxt, dur) - 0.02)})
+        return words, dur
     weights = [max(2, len(w)) + (2 if w[-1:] in ".,!?…" else 0) for w in raw_words]
     total_w = sum(weights) or 1
     words = []
@@ -531,24 +777,300 @@ async def synthesize_scene_audio(text: str, voice: str, rate: str, out_mp3: str)
 
 
 def build_chunks(words, max_words=3):
-    chunks = []
-    for i in range(0, len(words), max_words):
-        grp = words[i : i + max_words]
-        chunks.append({"words": grp, "start": grp[0]["start"], "end": grp[-1]["end"] + 0.12})
-    return chunks
+    """Phrase captions: a chunk ends at sentence punctuation or after max_words, never across a sentence."""
+    chunks, grp = [], []
+    for w in words:
+        grp.append(w)
+        if len(grp) >= max_words or w["text"][-1:] in ".,!?:;…":
+            chunks.append(grp)
+            grp = []
+    if grp:
+        chunks.append(grp)
+    out = []
+    for i, g in enumerate(chunks):
+        # A chunk hands over exactly when the next one starts (never overlaps it -> no 0.1s stale caption)
+        end = chunks[i + 1][0]["start"] - 0.01 if i + 1 < len(chunks) else g[-1]["end"] + 0.12
+        out.append({"words": g, "start": g[0]["start"], "end": end})
+    return out
 
 
-def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded_images, grad_cache, fonts, sub_chunks):
-    bg_top = hex_to_rgb(scene.get("bg_top", "#11182C"))
-    bg_bot = hex_to_rgb(scene.get("bg_bot", "#1D3557"))
-    gkey = (bg_top, bg_bot)
-    if gkey not in grad_cache:
-        grad_cache[gkey] = make_rich_gradient(bg_top, bg_bot)
+SIGN_GREY = (150, 160, 180)
 
-    canvas = grad_cache[gkey].copy()
+
+def draw_sign_word(draw, cx, cy, word, diff_idx, diff_col, font, other_col=SIGN_GREY):
+    """Draw a kanji word centred at (cx, cy); the differing character gets its own colour.
+    Returns the (x0, x1) span of the differing character for underline effects."""
+    widths = []
+    for ch in word:
+        bb = draw.textbbox((0, 0), ch, font=font)
+        widths.append((bb[2] - bb[0], bb))
+    gap = 16
+    total = sum(w for w, _ in widths) + gap * (len(word) - 1)
+    x = cx - total // 2
+    span = (cx, cx)
+    for i, ch in enumerate(word):
+        w, bb = widths[i]
+        th = bb[3] - bb[1]
+        draw.text((x - bb[0], cy - th // 2 - bb[1]), ch, font=font, fill=diff_col if i == diff_idx else other_col)
+        if i == diff_idx:
+            span = (x, x + w)
+        x += w + gap
+    return span
+
+
+def render_stacked_signs(canvas, draw, scene, t_local, scene_dur, fonts):
+    """Duel hook as two real-looking Japanese station sign plates (black plate, white/colour kanji).
+    Optional reveal_idx turns it into the answer beat (winner glows, loser greys out)."""
+    ys = scene.get("plate_ys", [610, 960])
+    pw, ph = 900, 330
+    reveal = scene.get("reveal_idx")
+    rp = ease_out_back(t_local / 0.25) if reveal is not None else 0.0
+    for idx, item in enumerate(scene["items"]):
+        ic = hex_to_rgb(item["color"])
+        cy = ys[idx]
+        win = reveal is not None and idx == reveal
+        lose = reveal is not None and idx != reveal
+        sc = 1.0 + (0.05 * min(1.0, rp) if win else 0.0)
+        w2, h2 = int(pw * sc) // 2, int(ph * sc) // 2
+        plate = (70, 76, 92) if lose else INK
+        border = TEAL if win else ((110, 118, 136) if lose else (60, 66, 84))
+        draw_sleek_card(draw, [W // 2 - w2, cy - h2, W // 2 + w2, cy + h2], fill=plate, radius=30,
+                        border_col=border, border_w=12 if win else 6, shadow=14)
+        dcol = (125, 132, 150) if lose else ic
+        ocol = (110, 118, 136) if lose else SIGN_GREY
+        span = draw_sign_word(draw, W // 2, cy - 6, item["kanji"], item.get("diff", 0), dcol, fonts["jp_sign"], ocol)
+        # Underline wipe under the differing character (0.35s -> 0.8s) on the question beat
+        if reveal is None and t_local >= 0.35:
+            wp = ease_out_cubic((t_local - 0.35) / 0.45)
+            ux0, ux1 = span
+            draw.rounded_rectangle([ux0, cy + 118, ux0 + int((ux1 - ux0) * wp), cy + 130], radius=6, fill=ic)
+        # Answer tags on the reveal beat
+        if reveal is not None and item.get("tag"):
+            tw = 560
+            tcol = TEAL if win else (110, 118, 136)
+            ty = cy + h2 - 6
+            draw_sleek_card(draw, [W // 2 - tw // 2, ty - 36, W // 2 + tw // 2, ty + 36], fill=tcol, radius=36, shadow=6)
+            tag_f = fit_font(draw, item["tag"], FONT_EN_BOLD, 44, tw - 60)
+            draw_centered_text(draw, W // 2, ty, item["tag"], tag_f, WHITE)
+    # "口 = opening" helper pill pops between the plates (0.8s -> 1.5s)
+    helper = scene.get("helper_pill")
+    if helper and reveal is None and t_local >= 0.8:
+        hp = min(1.05, ease_out_back((t_local - 0.8) / 0.3))
+        hw, hh = int(400 * hp), int(76 * hp)
+        hy = (ys[0] + ys[1]) // 2
+        draw_sleek_card(draw, [W // 2 - hw // 2, hy - hh // 2, W // 2 + hw // 2, hy + hh // 2], fill=WHITE, radius=38, border_col=INK, border_w=5, shadow=6)
+        if hp > 0.6:
+            draw_centered_mixed(draw, W // 2, hy + 2, helper, fonts["vi_md"], fonts["jp_sm"], INK)
+    # Countdown bar + 3-2-1 badge (question beat only)
+    if reveal is None:
+        rem = max(0.0, 1.0 - t_local / max(scene_dur, 0.1))
+        by = scene.get("timer_y", 1190)
+        draw.rounded_rectangle([190, by - 14, 890, by + 14], radius=14, fill=(40, 52, 78))
+        if rem > 0.02:
+            bw = int(700 * rem)
+            draw.rounded_rectangle([W // 2 - bw // 2, by - 14, W // 2 + bw // 2, by + 14], radius=14, fill=RED)
+        if scene.get("countdown_321"):
+            step = max(1, min(3, int(math.ceil(rem * 3.0))))
+            frac = (rem * 3.0) % 1.0
+            cr = int(54 * (1.0 + 0.14 * max(0.0, frac - 0.5) * 2.0))
+            draw.ellipse([W // 2 - cr, by - cr, W // 2 + cr, by + cr], fill=RED, outline=INK, width=6)
+            draw_centered_text(draw, W // 2, by - 3, str(step), fonts["vi_lg"], WHITE, stroke=4, stroke_fill=INK)
+
+
+SIGN_YELLOW = (255, 212, 0)
+CHECK_GREEN = (22, 163, 74)
+
+
+def draw_paving(draw, y0=1450, y1=1620):
+    """Japanese tactile paving strip: grey band with yellow dot rows (real station-floor anchor)."""
+    draw.rectangle([0, y0, W, y1], fill=(75, 85, 99))
+    draw.rectangle([0, y0, W, y0 + 8], fill=(55, 65, 81))
+    for ry in range(y0 + 40, y1 - 20, 60):
+        for rx in range(30, W, 60):
+            draw.ellipse([rx - 14, ry - 14, rx + 14, ry + 14], fill=SIGN_YELLOW, outline=(180, 150, 0), width=2)
+
+
+_FONT_CACHE = {}
+
+
+def font_cached(path, size):
+    key = (path, int(size))
+    f = _FONT_CACHE.get(key)
+    if f is None:
+        f = _FONT_CACHE[key] = load_font(path, int(size))
+    return f
+
+
+def _draw_plate(d, x0, y0, x1, y1, item, state, fonts, sign_font, ring=False, mark=None, neutral=False):
+    """One yellow station plate drawn into draw context d. state = normal | win | lose."""
+    cy = (y0 + y1) // 2
+    lose, win = state == "lose", state == "win"
+    plate = (190, 190, 190) if lose else SIGN_YELLOW
+    draw_sleek_card(d, [x0, y0, x1, y1], fill=plate, radius=18,
+                    border_col=CHECK_GREEN if win else INK, border_w=14 if win else 8, shadow=14)
+    lx = x0 + 95
+    if ring:
+        d.ellipse([lx - 76, cy - 76, lx + 76, cy + 76], fill=WHITE, outline=INK, width=6)
+    d.ellipse([lx - 58, cy - 58, lx + 58, cy + 58], fill=INK)
+    draw_centered_text(d, lx, cy - 3, item["letter"], fonts["vi_lg"], plate)
+    if lose:
+        dcol = ocol = (120, 120, 120)
+    elif neutral and not win:
+        dcol = ocol = INK  # no colour hint before the reveal
+    else:
+        dcol, ocol = hex_to_rgb(item.get("sign_color", item["color"])), INK
+    draw_sign_word(d, (x0 + x1) // 2 + 10, cy - 4, item["kanji"], item.get("diff", 0), dcol, sign_font, ocol)
+    ax, ay = x1 - 100, cy
+    d.polygon([(ax - 50, ay - 16), (ax + 4, ay - 16), (ax + 4, ay - 46), (ax + 56, ay),
+               (ax + 4, ay + 46), (ax + 4, ay + 16), (ax - 50, ay + 16)], fill=ocol)
+    if mark:
+        mx, my = x1 - 20, y0 + 10
+        d.ellipse([mx - 52, my - 52, mx + 52, my + 52], fill=CHECK_GREEN if mark == "ok" else RED, outline=WHITE, width=6)
+        if mark == "ok":
+            d.line([(mx - 24, my + 2), (mx - 6, my + 22), (mx + 26, my - 20)], fill=WHITE, width=12)
+        else:
+            d.line([(mx - 20, my - 20), (mx + 20, my + 20)], fill=WHITE, width=12)
+            d.line([(mx - 20, my + 20), (mx + 20, my - 20)], fill=WHITE, width=12)
+
+
+def draw_giant_number(draw, cx, cy, txt, size):
+    f = font_cached(FONT_EN_BOLD, max(20, int(size / 8) * 8))
+    draw_centered_text(draw, cx + 8, cy + 12, txt, f, INK, stroke=24, stroke_fill=INK)
+    draw_centered_text(draw, cx, cy, txt, f, INK, stroke=24, stroke_fill=INK)
+    draw_centered_text(draw, cx, cy, txt, f, RED, stroke=13, stroke_fill=WHITE)
+
+
+def render_station_signs(canvas, draw, scene, t_local, scene_dur, fonts, sub_chunks):
+    """Two ceiling-hung yellow/black station sign plates labelled A/B.
+    beat = question | countdown (number synced to the spoken 3-2-1 words) | reveal (loser drops, CORRECT stamp)."""
+    beat = scene.get("beat", "question")
+    ys = scene.get("plate_ys", [690, 1030])
+    pw, ph = scene.get("plate_w", 900), scene.get("plate_h", 290)
+    rod = scene.get("rod_len", 60)
+    sign_font = font_cached(FONT_JP_BOLD, scene["sign_size"]) if scene.get("sign_size") else fonts["jp_sign"]
+    neutral = scene.get("neutral_glyphs", False)
+    reveal = scene.get("reveal_idx") if beat == "reveal" else None
+    rp = min(1.0, ease_out_back(t_local / 0.25)) if reveal is not None else 0.0
+    drop = reveal is not None and scene.get("drop_loser")
+    falling = [(i, it, ys[i]) for i, it in enumerate(scene["items"]) if drop and i != reveal]
+    # Loser plate: squash, snap off its rods, tilt and fall out of frame (drawn first: it falls behind the winner)
+    for idx, item, cy in falling:
+        tf = t_local - 0.10
+        dy = 0.5 * 2600 * max(0.0, tf) ** 2
+        if cy - ph // 2 + dy > H:
+            continue
+        pad = 120
+        layer = Image.new("RGBA", (pw + pad * 2, ph + pad * 2), (0, 0, 0, 0))
+        _draw_plate(ImageDraw.Draw(layer), pad, pad, pad + pw, pad + ph, item, "lose", fonts, sign_font, mark="no")
+        if tf < 0:
+            k = math.sin(math.pi * min(1.0, t_local / 0.10))
+            layer = layer.resize((int(layer.width * (1 + 0.10 * k)), int(layer.height * (1 - 0.15 * k))), Image.Resampling.BILINEAR)
+            rot = 0.0
+        else:
+            rot = -12 * min(1.0, tf / 0.2) - 30 * max(0.0, tf - 0.2)
+        if rot:
+            layer = layer.rotate(rot, resample=Image.Resampling.BILINEAR, expand=True)
+        canvas.paste(layer, (int(W // 2 - layer.width / 2), int(cy + dy - layer.height / 2)), layer)
+    for idx, item in enumerate(scene["items"]):
+        cy = ys[idx]
+        win = reveal is not None and idx == reveal
+        lose = reveal is not None and idx != reveal
+        sc = 1.0 + (0.05 * rp if win else 0.0)
+        w2, h2 = int(pw * sc) // 2, int(ph * sc) // 2
+        x0, x1, y0, y1 = W // 2 - w2, W // 2 + w2, cy - h2, cy + h2
+        for rx in (W // 2 - pw // 2 + 140, W // 2 + pw // 2 - 140):  # rods stay even when the plate drops
+            draw.rectangle([rx - 7, cy - ph // 2 - rod, rx + 7, cy - ph // 2], fill=(120, 128, 140))
+        state = "win" if win else ("lose" if lose else "normal")
+        ring = beat == "question" and t_local >= 1.0 and int((t_local - 1.0) / 0.55) % 2 == idx
+        if lose and drop:
+            continue
+        _draw_plate(draw, x0, y0, x1, y1, item, state, fonts, sign_font, ring=ring,
+                    mark=("ok" if win else "no") if (reveal is not None and not scene.get("stamp")) else None, neutral=neutral)
+        if reveal is not None and item.get("tag") and (win or not drop):
+            tw = scene.get("tag_w", 640)
+            tcx = scene.get("tag_cx", W // 2)
+            ty = y1 - 6
+            draw_sleek_card(draw, [tcx - tw // 2, ty - 38, tcx + tw // 2, ty + 38],
+                            fill=CHECK_GREEN if win else (75, 85, 99), radius=38, shadow=6)
+            draw_centered_text(draw, tcx, ty, item["tag"], fit_font(draw, item["tag"], FONT_EN_BOLD, 46, tw - 60), WHITE)
+        if win and scene.get("stamp"):
+            paste_stamp(canvas, scene["stamp"], scene.get("stamp_xy", [x1 - 200, y0 - 20])[0],
+                        scene.get("stamp_xy", [x1 - 200, y0 - 20])[1], t_local - scene.get("stamp_t", 0.12))
+    # Comment ask (question beat; also countdown unless a giant countdown takes its place)
+    giant = scene.get("giant_count")
+    if scene.get("ask_pill") and (beat == "question" or (beat == "countdown" and not giant)):
+        ask = scene["ask_pill"]
+        aw = scene.get("ask_w", 560)
+        acx, ay = scene.get("ask_xy", [W // 2 - (110 if beat == "countdown" else 0), ys[1] + ph // 2 + 70])
+        draw_sleek_card(draw, [acx - aw // 2, ay - 40, acx + aw // 2, ay + 40], fill=WHITE, radius=40, border_col=INK, border_w=5, shadow=8)
+        draw_centered_text(draw, acx, ay, ask, fit_font(draw, ask, FONT_EN_BOLD, 48, aw - 60), INK)
+    if beat == "countdown":
+        # Number follows the spoken words: before word 1 -> 3, after "two" starts -> 2, etc.
+        words = [w for ch in sub_chunks for w in ch["words"]]
+        idx = -1
+        for i, w in enumerate(words):
+            if t_local >= w["start"] - 0.02:
+                idx = i
+        step = max(1, 3 - max(0, idx))
+        since = t_local - (words[idx]["start"] if idx >= 0 and words else 0.0)
+        if giant:
+            gx, gy = scene.get("count_xy", [W // 2, (ys[0] + ys[1]) // 2])
+            gs = scene.get("count_size", 300)
+            if since < 0.12:
+                s = 1.25 * ease_out_cubic(since / 0.12)
+            elif since < 0.20:
+                s = 1.25 - 0.25 * ease_out_cubic((since - 0.12) / 0.08)
+            else:
+                s = 1.0
+            if idx < 0:
+                s = 1.0
+            if s > 0.15:
+                draw_giant_number(draw, gx, gy, str(step), gs * s)
+        else:
+            cr = int(72 * (1.0 + 0.22 * max(0.0, 1.0 - since / 0.18)))
+            bx_, by_ = W // 2 + 290, ys[1] + ph // 2 + 70
+            draw.ellipse([bx_ - cr, by_ - cr, bx_ + cr, by_ + cr], fill=RED, outline=WHITE, width=8)
+            draw_centered_text(draw, bx_, by_ - 5, str(step), font_cached(FONT_EN_BOLD, 104), WHITE, stroke=4, stroke_fill=INK)
+    if reveal is not None and scene.get("confetti"):
+        cxy = scene.get("confetti_xy", [W // 2, ys[reveal] - ph // 2])
+        draw_confetti(draw, t_local - 0.08, cxy, seed=scene.get("confetti_seed", 9))
+
+
+def render_cover(meta, out_png):
+    """Grid cover: same yellow sign look every day, kanji in the same spot, inside the 3:4 crop."""
+    cv = meta["cover"]
+    canvas = make_rich_gradient(hex_to_rgb(cv.get("bg_top", "#FFE45C")), hex_to_rgb(cv.get("bg_bot", "#FFC928")))
+    draw = ImageDraw.Draw(canvas)
+    if cv.get("badge"):
+        f_b = load_font(FONT_EN_BOLD, 52)
+        draw_sleek_card(draw, [120, 300 - 44, 120 + 260, 300 + 44], fill=INK, radius=30, shadow=0)
+        draw_centered_text(draw, 250, 298, cv["badge"], f_b, YELLOW)
+    if cv.get("pill"):
+        f_p = fit_font(draw, cv["pill"], FONT_EN_BOLD, 50, 560)
+        draw_sleek_card(draw, [W - 120 - 600, 300 - 44, W - 120, 300 + 44], fill=RED, radius=40, shadow=0)
+        draw_centered_text(draw, W - 120 - 300, 298, cv["pill"], f_p, WHITE)
+    draw_sleek_card(draw, [W // 2 - 420, 900 - 230, W // 2 + 420, 900 + 230], fill=INK, radius=40, shadow=16)
+    draw_sign_word(draw, W // 2, 892, cv["kanji"], cv.get("diff", 0), hex_to_rgb(cv.get("diff_color", "#18B29E")),
+                   load_font(FONT_JP_BOLD, 300), WHITE)
+    f_q = load_font(FONT_EN_BOLD, 96)
+    draw_centered_text(draw, W // 2, 1250, cv["question"], f_q, INK)
+    canvas.save(out_png)
+
+
+def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded_images, grad_cache, fonts, sub_chunks, cam_t=None):
+    if scene.get("bg_image") and scene["bg_image"] in loaded_images:
+        canvas = render_bg_image(scene, t_local if cam_t is None else cam_t, loaded_images)
+    else:
+        bg_top = hex_to_rgb(scene.get("bg_top", "#11182C"))
+        bg_bot = hex_to_rgb(scene.get("bg_bot", "#1D3557"))
+        gkey = (bg_top, bg_bot)
+        if gkey not in grad_cache:
+            grad_cache[gkey] = make_rich_gradient(bg_top, bg_bot)
+        canvas = grad_cache[gkey].copy()
     draw = ImageDraw.Draw(canvas)
     accent = hex_to_rgb(scene.get("accent", "#FFD610"))
-    draw_ambient_motion(draw, t_global, accent)
+    if scene.get("bokeh", True):
+        draw_ambient_motion(draw, t_global, accent)
 
     stype = scene["type"]
     # Clean floating top header (NO edge bar, NO white border!). Hidden on the hook: max 2 text blocks there.
@@ -556,9 +1078,15 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
         draw_centered_text(draw, W // 2, 118, f"{meta['series_tag']}  •  JLPT {meta['level']}", fonts["vi_sm"], WHITE, stroke=5, stroke_fill=INK)
     # Sleek glowing progress bar inside safe zone
     prog = min(1.0, max(0.0, t_global / max(total_dur, 0.1)))
-    draw.rounded_rectangle([120, 158, 960, 170], radius=6, fill=(40, 52, 78))
-    if prog > 0.02:
-        draw.rounded_rectangle([120, 158, 120 + int(840 * prog), 170], radius=6, fill=YELLOW)
+    bar_fill = hex_to_rgb(scene["bar_color"]) if scene.get("bar_color") else YELLOW
+    # Station-sign hook beats skip the progress bar so the loop-tail frame is identical to frame 0
+    if scene.get("sign_style") != "station":
+        draw.rounded_rectangle([120, 158, 960, 170], radius=6, fill=(40, 52, 78))
+        if prog > 0.02:
+            draw.rounded_rectangle([120, 158, 120 + int(840 * prog), 170], radius=6, fill=bar_fill)
+    if scene.get("paving"):
+        draw_paving(draw)
+    safe = bool(meta.get("safe_layout"))
 
     p_in = ease_out_back(t_local / 0.28)
     p_in2 = ease_out_back(max(0.0, (t_local - 0.15) / 0.28))
@@ -568,15 +1096,34 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
         # RETENTION HOOK (Day 6+ / Upgraded Day 8+):
         # Both kanji visible from FRAME 0 + optional real-world context pill + pulsing 3-2-1 countdown.
         ctx_pill = scene.get("context_pill")
+        station = scene.get("sign_style") == "station"
         if ctx_pill:
-            pill_f = fit_font(draw, ctx_pill, FONT_EN_BOLD, 42, 680)
-            draw_sleek_card(draw, [W // 2 - 320, 195, W // 2 + 320, 272], fill=RED, radius=36, border_col=YELLOW, border_w=4, shadow=8)
-            draw_centered_text(draw, W // 2, 233, ctx_pill, pill_f, WHITE)
-            q_y = 355
+            # Station layout keeps all text below the platform top tabs (y >= 300)
+            py = scene.get("pill_y", 330 if station else 233)
+            pw2 = 380 if station else 320
+            pill_f = fit_font(draw, ctx_pill, FONT_EN_BOLD, 44 if station else 42, pw2 * 2 - 60)
+            draw_sleek_card(draw, [W // 2 - pw2, py - 39, W // 2 + pw2, py + 39], fill=RED, radius=36, border_col=YELLOW, border_w=4, shadow=8)
+            draw_centered_text(draw, W // 2, py, ctx_pill, pill_f, WHITE)
+            q_y = 440 if station else 355
         else:
             q_y = 330
-        q_font = fit_font(draw, scene["question"], FONT_EN_BOLD, 96, 980, stroke=10)
-        draw_centered_text(draw, W // 2, q_y, scene["question"], q_font, YELLOW, stroke=10, stroke_fill=INK)
+        q_col = hex_to_rgb(scene["q_color"]) if scene.get("q_color") else YELLOW
+        if scene.get("q_color"):
+            # Dark question on a bright background: no heavy stroke needed
+            qs = 8 if scene.get("q_stroke") else 0
+            q_font = fit_font(draw, scene["question"], FONT_EN_BOLD, 96, 960, stroke=qs)
+            draw_centered_text(draw, W // 2, scene.get("q_y", q_y), scene["question"], q_font, q_col, stroke=qs,
+                               stroke_fill=hex_to_rgb(scene["q_stroke"]) if qs else INK)
+        else:
+            q_font = fit_font(draw, scene["question"], FONT_EN_BOLD, 96, 980, stroke=10)
+            draw_centered_text(draw, W // 2, q_y, scene["question"], q_font, YELLOW, stroke=10, stroke_fill=INK)
+        if station:
+            render_station_signs(canvas, draw, scene, t_local, scene_dur, fonts, sub_chunks)
+            stype = "_done"
+        elif scene.get("layout") == "stacked":
+            render_stacked_signs(canvas, draw, scene, t_local, scene_dur, fonts)
+            stype = "_done"
+    if stype == "duel_hook":
         s0 = 0.9 + 0.1 * min(1.05, ease_out_back(t_local / 0.30))  # never starts empty
         card_w, card_h = 440, 585
         xs = [W // 2 - 250, W // 2 + 250]
@@ -641,34 +1188,61 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
 
     elif stype == "v4_story":
         # Clean Video-1 style Radical Breakdown Card + Cute Chibi Illustration on Rich Gradient!
-        draw_sleek_card(draw, [70, 210, 1010, 296], fill=accent, radius=26, shadow=10)
-        draw_centered_text(draw, W // 2, 253, scene["top_callout"], fonts["vi_md"], WHITE if accent != YELLOW else INK)
+        oy = scene.get("y_offset", 0)
+        draw_sleek_card(draw, [70, 210 + oy, 1010, 296 + oy], fill=accent, radius=26, shadow=10)
+        # Mixed EN/JP renderer: a kanji inside the callout must never fall back to the EN font (tofu).
+        draw_centered_mixed(draw, W // 2, 257 + oy, scene["top_callout"], fonts["vi_md"], fonts["jp_sm"], WHITE if accent != YELLOW else INK)
 
         # Crisp White Breakdown Card
-        draw_sleek_card(draw, [65, 330, 1015, 650], fill=WHITE, radius=38, border_col=accent, border_w=6, shadow=14)
-        draw_centered_text(draw, 240, 490, scene["kanji"], fonts["jp_xl"], INK)
-        draw_centered_text(draw, 415, 490, "=", fonts["vi_xl"], accent)
+        draw_sleek_card(draw, [65, 330 + oy, 1015, 650 + oy], fill=WHITE, radius=38, border_col=accent, border_w=6, shadow=14)
+        if scene.get("eq_full"):
+            # Whole-word equation (出口 = 出 + 口) + meaning on a dark pill (white text passes 4.5:1)
+            draw_centered_mixed(draw, W // 2, 440 + oy, scene["equation"], fonts["vi_xl"], fonts["jp_eq"], INK)
+            if p_in2 > 0.15:
+                mw = int(800 * min(1.04, p_in2))
+                mbg = hex_to_rgb(scene.get("meaning_bg", "#0F172A"))
+                draw_sleek_card(draw, [W // 2 - mw // 2, 548 + oy, W // 2 + mw // 2, 628 + oy], fill=mbg, radius=40, shadow=0)
+                if p_in2 > 0.6:
+                    draw_centered_mixed(draw, W // 2, 588 + oy, scene["meaning"], fonts["vi_lg"], fonts["jp_sm"], WHITE)
+        else:
+            draw_centered_text(draw, 225 if safe else 240, 490, scene["kanji"], fonts["jp_xl"], INK)
+            draw_centered_text(draw, 395 if safe else 415, 490, "=", fonts["vi_xl"], accent)
 
-        # Right side equation pill inside card
-        rw, rh = int(475 * min(1.04, p_in2) * pulse), int(235 * min(1.04, p_in2) * pulse)
-        rcx, rcy = 720, 490
-        draw_sleek_card(draw, [rcx - rw // 2, rcy - rh // 2, rcx + rw // 2, rcy + rh // 2], fill=accent, radius=28, shadow=8)
-        draw_centered_mixed(draw, rcx, rcy - 36, scene["equation"], fonts["vi_lg"], fonts["jp_md"], WHITE)
-        draw_centered_mixed(draw, rcx, rcy + 68, scene["meaning"], fonts["vi_xs"], fonts["jp_xs"], YELLOW)
+        # Right side equation pill inside card (safe layout: parts >=140px, meaning 44px)
+        base_w = 540 if safe else 475
+        rw, rh = int(base_w * min(1.04, p_in2) * pulse), int(250 * min(1.04, p_in2) * pulse)
+        rcx, rcy = (720, 490)
+        if not scene.get("eq_full"):
+            draw_sleek_card(draw, [rcx - rw // 2, rcy - rh // 2, rcx + rw // 2, rcy + rh // 2], fill=accent, radius=28, shadow=8)
+        if scene.get("eq_full"):
+            pass
+        elif safe:
+            draw_centered_mixed(draw, rcx, rcy - 30, scene["equation"], fonts["vi_xl"], fonts["jp_eq"], WHITE)
+            draw_centered_mixed(draw, rcx, rcy + 84, scene["meaning"], fonts["vi_md"], fonts["jp_sm"], YELLOW if accent != YELLOW else INK)
+        else:
+            draw_centered_mixed(draw, rcx, rcy - 36, scene["equation"], fonts["vi_lg"], fonts["jp_md"], WHITE)
+            draw_centered_mixed(draw, rcx, rcy + 68, scene["meaning"], fonts["vi_xs"], fonts["jp_xs"], YELLOW)
 
         # Chibi comic sticker or Crisp Vector Comic Illustration below!
         img_rel = scene.get("image")
         kb = 1.0 + 0.05 * ease_out_cubic(t_local / max(scene_dur, 0.1))
         punch = chunk_punch(sub_chunks, t_local) if scene.get("beat_punch") else 1.0
+        art_y, art_s = (975, 500) if safe else (1015, 560)
+        art_y += oy
+        art_s = scene.get("art_size", art_s)
         if img_rel and img_rel in loaded_images:
-            paste_chibi_card(canvas, loaded_images[img_rel], W // 2, 1015, size=560, scale=min(1.05, p_in) * kb * punch, accent_rgb=accent)
+            paste_chibi_card(canvas, loaded_images[img_rel], W // 2, art_y, size=art_s, scale=min(1.05, p_in) * kb * punch, accent_rgb=accent)
         elif scene.get("vector_art"):
-            draw_vector_art_card(canvas, scene["vector_art"], W // 2, 1015, size=560, scale=min(1.04, p_in) * kb * punch, accent_rgb=accent, t_local=t_local)
+            draw_vector_art_card(canvas, scene["vector_art"], W // 2, art_y, size=art_s, scale=min(1.04, p_in) * kb * punch, accent_rgb=accent, t_local=t_local)
+        if scene.get("trick_label"):
+            draw_sleek_card(draw, [W // 2 - 190, art_y + art_s // 2 - 24, W // 2 + 190, art_y + art_s // 2 + 30], fill=INK, radius=26, shadow=0)
+            draw_centered_text(draw, W // 2, art_y + art_s // 2 + 3, scene["trick_label"], fonts["vi_sm"], WHITE)
 
     elif stype == "trio_recap":
         # Ultra-clean High-Save 3-in-1 Summary Card
-        draw_centered_text(draw, W // 2, 255, scene["top_callout"], fonts["vi_lg"], YELLOW, stroke=8, stroke_fill=INK)
-        y_cur = 340
+        roy = scene.get("y_offset", 0)
+        draw_centered_text(draw, W // 2, 255 + roy, scene["top_callout"], fonts["vi_lg"], YELLOW, stroke=8, stroke_fill=INK)
+        y_cur = 340 + roy
         for idx, item in enumerate(scene["items"]):
             sp = ease_out_back(max(0.0, (t_local - idx * 0.16) / 0.28))
             if sp > 0.1:
@@ -678,31 +1252,40 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
                 draw_sleek_card(draw, [95 + x_off, y_cur + 25, 290 + x_off, y_cur + 200], fill=ic, radius=24, shadow=0)
                 draw_centered_text(draw, 192 + x_off, y_cur + 112, item["kanji"], fonts["jp_md"], WHITE)
                 draw_mixed_left(draw, 330 + x_off, y_cur + 38, item["reading"], fonts["vi_md"], fonts["jp_sm"], INK)
-                draw.text((330 + x_off, y_cur + 118), item["meaning"], font=fonts["vi_sm"], fill=ic)
+                mcol = hex_to_rgb(item["meaning_color"]) if item.get("meaning_color") else ic
+                draw.text((330 + x_off, y_cur + 118), item["meaning"], font=fonts["vi_md"] if item.get("meaning_color") else fonts["vi_sm"], fill=mcol)
             y_cur += 255
 
         # Crisp Yellow CTA pill (auto-fit width for comment-bait CTAs)
         btn_s = 1.0 + 0.03 * math.sin(t_local * 7.0)
         bw, bh = int(900 * btn_s), int(130 * btn_s)
-        cta_y = min(1180, y_cur + 105)  # sits right under the cards (2-item recaps leave no gap)
+        cta_y = min(1180 + roy, y_cur + 105)  # sits right under the cards (2-item recaps leave no gap)
         draw_sleek_card(draw, [W // 2 - bw // 2, cta_y - bh // 2, W // 2 + bw // 2, cta_y + bh // 2], fill=YELLOW, radius=32, shadow=12)
         cta_font = fit_font(draw, scene["cta_main"], FONT_EN_BOLD, 48, 840)
         draw_centered_text(draw, W // 2, cta_y, scene["cta_main"], cta_font, INK)
 
         # Optional Bonus Flash in final 1.6s to trigger subconscious Rewatch (>100% Watch Time!)
         bonus_flash = scene.get("bonus_flash")
-        if bonus_flash and t_local >= max(0.8, scene_dur - 1.65):
-            bp = ease_out_back((t_local - max(0.8, scene_dur - 1.65)) / 0.25)
+        b_start = scene_dur * scene["bonus_at_frac"] if scene.get("bonus_at_frac") else max(0.8, scene_dur - 1.65)
+        if bonus_flash and t_local >= b_start:
+            bp = ease_out_back((t_local - b_start) / 0.25)
             by = cta_y + 128 + int(20 * (1.0 - bp))
             draw_sleek_card(draw, [W // 2 - 410, by - 46, W // 2 + 410, by + 46], fill=(30, 41, 68), radius=24, border_col=TEAL, border_w=4, shadow=8)
-            draw_centered_mixed(draw, W // 2, by, bonus_flash, fonts["vi_sm"], fonts["jp_sm"], WHITE)
+            draw_centered_mixed(draw, W // 2, by, bonus_flash, fonts["vi_md"], fonts["jp_sm"], WHITE)
 
-    draw_hormozi_subs(draw, sub_chunks, t_local, fonts["sub"])
+    render_stickers(canvas, scene, t_local, loaded_images)
+    draw_hormozi_subs(draw, sub_chunks, t_local, fonts["sub"], cy=scene.get("sub_y", meta.get("sub_y", 1520)))
 
-    if scene.get("shake") and t_local < 0.28:
-        decay = 1.0 - (t_local / 0.28)
-        dx = int(math.sin(t_local * 90.0) * 16 * decay)
-        dy = int(math.cos(t_local * 75.0) * 12 * decay)
+    if scene.get("flash") and t_local < 0.18:
+        a = scene.get("flash_alpha", 0.75) * (1.0 - t_local / 0.18)
+        canvas = Image.blend(canvas, Image.new("RGB", (W, H), hex_to_rgb(scene["flash"])), a)
+
+    sh_dur = 6 / FPS
+    if scene.get("shake") and t_local < sh_dur:
+        decay = 1.0 - (t_local / sh_dur)
+        amp = scene.get("shake_px", 18)
+        dx = int(math.sin(t_local * 90.0) * amp * decay)
+        dy = int(math.cos(t_local * 75.0) * amp * 0.75 * decay)
         zoomed = canvas.resize((W + 40, H + 40), Image.Resampling.BILINEAR)
         canvas = zoomed.crop((20 - dx, 20 - dy, 20 - dx + W, 20 - dy + H))
 
@@ -731,16 +1314,19 @@ def build_v4_video(script_path: str):
         "vi_md": load_font(FONT_EN_BOLD, 44),
         "vi_sm": load_font(FONT_EN_BOLD, 34),
         "vi_xs": load_font(FONT_EN_BOLD, 28),
-        "sub": load_font(FONT_EN_BOLD, 58),
+        "sub": load_font(FONT_EN_BOLD, meta.get("sub_size", 58)),
+        "jp_eq": load_font(FONT_JP_BOLD, 140),
+        "jp_sign": load_font(FONT_JP_BOLD, 220),
     }
 
     loaded_images = {}
     for sc in meta["scenes"]:
-        img_rel = sc.get("image")
-        if img_rel:
-            p = base_dir / img_rel
-            if p.exists():
-                loaded_images[img_rel] = Image.open(p).convert("RGB")
+        for img_rel, mode in [(sc.get("image"), "RGB"), (sc.get("bg_image"), "RGB")] + [(st["img"], "RGBA") for st in sc.get("stickers", [])]:
+            if img_rel and img_rel not in loaded_images:
+                p = base_dir / img_rel
+                if not p.exists():
+                    raise FileNotFoundError(f"Missing asset: {p}")
+                loaded_images[img_rel] = Image.open(p).convert(mode)
 
     grad_cache = {}
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -757,22 +1343,31 @@ def build_v4_video(script_path: str):
                     voice=meta.get("voice", "en-US-AndrewMultilingualNeural"),
                     rate=meta.get("voice_rate", "+16%"),
                     out_mp3=mp3,
+                    say_map=meta.get("say"),
                 )
             )
             # Last scene gets +0.55s breathing tail so speech is NEVER cut off!
             pad = 0.55 if idx == len(meta["scenes"]) - 1 else 0.10
             dur = raw_dur + pad
-            scene_infos.append({"scene": sc, "audio_path": mp3, "start": t_cursor, "dur": dur, "raw_dur": raw_dur, "chunks": build_chunks(words, 3)})
+            scene_infos.append({"scene": sc, "audio_path": mp3, "start": t_cursor, "dur": dur, "raw_dur": raw_dur,
+                                "words": words, "chunks": build_chunks(words, 3)})
             t_cursor += dur
 
         total_dur = t_cursor
+        # Camera groups: scenes sharing cam.group keep one continuous camera clock (push-in across hook + countdown)
+        grp_start = {}
+        for info in scene_infos:
+            g = info["scene"].get("cam", {}).get("group")
+            if g and g not in grp_start:
+                grp_start[g] = info["start"]
+            info["cam_off"] = (info["start"] - grp_start[g]) if g else 0.0
         speech_end = scene_infos[-1]["start"] + scene_infos[-1]["raw_dur"]
         print(f"Speech ends at {speech_end:.2f}s -> Total V4 video duration: {total_dur:.2f}s")
 
         print("2/3 Mixing voice, SFX, and upbeat BGM...")
         mixed_audio = str(tmpdir / "mixed.m4a")
         ffmpeg_inputs = ["-stream_loop", "-1", "-i", str(sfx_dir / "bgm.wav")]
-        filter_parts = [f"[0:a]atrim=0:{total_dur:.3f},volume=0.14[bgm]"]
+        filter_parts = [f"[0:a]atrim=0:{total_dur:.3f},volume={meta.get('bgm_volume', 0.14)}[bgm]"]
         mix_labels = ["[bgm]"]
         inp_idx = 1
 
@@ -786,11 +1381,22 @@ def build_v4_video(script_path: str):
             sfx = info["scene"].get("sfx")
             if sfx and (sfx_dir / f"{sfx}.wav").exists():
                 ffmpeg_inputs += ["-i", str(sfx_dir / f"{sfx}.wav")]
-                filter_parts.append(f"[{inp_idx}:a]adelay={delay_ms}|{delay_ms},volume=0.45[s{inp_idx}]")
+                filter_parts.append(f"[{inp_idx}:a]adelay={delay_ms}|{delay_ms},volume={info['scene'].get('sfx_volume', 0.45)}[s{inp_idx}]")
                 mix_labels.append(f"[s{inp_idx}]")
                 inp_idx += 1
 
-        filter_parts.append(f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=0:normalize=0,alimiter=limit=0.95[aout]")
+            # One SFX on every spoken word of the scene (e.g. clock ticks on "Three! Two! One!")
+            wsfx = info["scene"].get("word_sfx")
+            if wsfx and (sfx_dir / f"{wsfx}.wav").exists():
+                for w in info["words"]:
+                    wd = int((info["start"] + w["start"]) * 1000)
+                    ffmpeg_inputs += ["-i", str(sfx_dir / f"{wsfx}.wav")]
+                    filter_parts.append(f"[{inp_idx}:a]adelay={wd}|{wd},volume=0.5[w{inp_idx}]")
+                    mix_labels.append(f"[w{inp_idx}]")
+                    inp_idx += 1
+
+        master = "loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000" if meta.get("loudnorm") else "alimiter=limit=0.95"
+        filter_parts.append(f"{''.join(mix_labels)}amix=inputs={len(mix_labels)}:duration=first:dropout_transition=0:normalize=0,{master}[aout]")
         subprocess.run(
             ["ffmpeg", "-y", *ffmpeg_inputs, "-filter_complex", ";".join(filter_parts), "-map", "[aout]", "-c:a", "aac", "-b:a", "192k", "-t", f"{total_dur:.3f}", mixed_audio],
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -825,6 +1431,14 @@ def build_v4_video(script_path: str):
                         cur = info
                         break
                 t_local = max(0.0, t_global - cur["start"])
+                chunks = cur["chunks"]
+                cam_t = cur["cam_off"] + t_local
+                # Seamless loop: after the last word, cut back to the hook frame so the replay feels continuous
+                if meta.get("loop_tail") and t_global >= speech_end + 0.15:
+                    cur = scene_infos[0]
+                    t_local = meta.get("loop_tail_t", 1.6)
+                    chunks = []
+                    cam_t = t_local
                 frame = render_v4_frame(
                     scene=cur["scene"],
                     t_local=t_local,
@@ -835,7 +1449,8 @@ def build_v4_video(script_path: str):
                     loaded_images=loaded_images,
                     grad_cache=grad_cache,
                     fonts=fonts,
-                    sub_chunks=cur["chunks"],
+                    sub_chunks=chunks,
+                    cam_t=cam_t,
                 )
                 proc.stdin.write(frame.tobytes())
         finally:
@@ -853,6 +1468,15 @@ def build_v4_video(script_path: str):
         raise RuntimeError(f"QA FAILED: Video ({final_dur:.2f}s) cut off speech ({speech_end:.2f}s)!")
     print(f"QA PASSED! SpeechEnd={speech_end:.2f}s | FinalVideo={final_dur:.2f}s (+{final_dur - speech_end:.2f}s clean tail)")
     print(f"DONE V4! Saved to: {out_path}")
+    if meta.get("cover"):
+        cover_png = out_path.with_name(out_path.stem + "_cover.png")
+        if meta["cover"] == "frame0":
+            # Cover = the exact hook frame (no captions) so grid, first frame and loop seam all match
+            render_v4_frame(scene_infos[0]["scene"], 0.0, scene_infos[0]["dur"], 0.0, total_dur, meta,
+                            loaded_images, grad_cache, fonts, []).save(str(cover_png))
+        else:
+            render_cover(meta, str(cover_png))
+        print(f"Cover saved to: {cover_png}")
 
 
 if __name__ == "__main__":
