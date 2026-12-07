@@ -1,0 +1,327 @@
+{
+  "day": 10,
+  "level": "N4",
+  "series_tag": "KANJICRACK • DAY 10",
+  "output": "output/day10_en_free_paid_v6.mp4",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_rate": "+17%",
+  "safe_layout": true,
+  "sub_y": 1340,
+  "sub_size": 64,
+  "loop_tail": true,
+  "loop_tail_t": 0.0,
+  "bgm_volume": 0.45,
+  "loudnorm": true,
+  "cover": "frame0",
+  "say": {
+    "Muryo": "Moo-ryoh",
+    "Yuryo": "Yoo-ryoh"
+  },
+  "scenes": [
+    {
+      "type": "duel_hook",
+      "sign_style": "station",
+      "bg_image": "assets/bg/station_concourse.png",
+      "bokeh": false,
+      "context_pill": "TOKYO STATION · MONEY TRAP",
+      "pill_y": 320,
+      "q_y": 420,
+      "q_color": "#111318",
+      "q_stroke": "#FFFFFF",
+      "plate_ys": [
+        625,
+        895
+      ],
+      "plate_h": 240,
+      "rod_len": 34,
+      "sign_size": 196,
+      "neutral_glyphs": true,
+      "items": [
+        {
+          "letter": "A",
+          "kanji": "無料",
+          "diff": 0,
+          "color": "#18B29E",
+          "sign_color": "#0B7A6E",
+          "tag": "MURYO = FREE (¥0)"
+        },
+        {
+          "letter": "B",
+          "kanji": "有料",
+          "diff": 0,
+          "color": "#EA384C",
+          "sign_color": "#C1121F",
+          "tag": "YURYO = PAID"
+        }
+      ],
+      "beat": "question",
+      "sfx": "whoosh",
+      "question": "WHICH ONE IS FREE?",
+      "cam": {
+        "group": "hook",
+        "z0": 1.0,
+        "z1": 1.08,
+        "dur": 3.6,
+        "pan0": 0,
+        "pan1": -40
+      },
+      "voice_text": "One is FREE, one charges you! Which one is FREE?",
+      "stickers": [
+        {
+          "img": "assets/kracky/kracky_point.png",
+          "x": 175,
+          "y": 1300,
+          "h": 320,
+          "anim": "bob"
+        }
+      ]
+    },
+    {
+      "type": "duel_hook",
+      "sign_style": "station",
+      "bg_image": "assets/bg/station_concourse.png",
+      "bokeh": false,
+      "context_pill": "TOKYO STATION · MONEY TRAP",
+      "pill_y": 320,
+      "q_y": 420,
+      "q_color": "#111318",
+      "q_stroke": "#FFFFFF",
+      "plate_ys": [
+        625,
+        895
+      ],
+      "plate_h": 240,
+      "rod_len": 34,
+      "sign_size": 196,
+      "neutral_glyphs": true,
+      "items": [
+        {
+          "letter": "A",
+          "kanji": "無料",
+          "diff": 0,
+          "color": "#18B29E",
+          "sign_color": "#0B7A6E",
+          "tag": "MURYO = FREE (¥0)"
+        },
+        {
+          "letter": "B",
+          "kanji": "有料",
+          "diff": 0,
+          "color": "#EA384C",
+          "sign_color": "#C1121F",
+          "tag": "YURYO = PAID"
+        }
+      ],
+      "beat": "countdown",
+      "word_sfx": "tick",
+      "question": "WHICH ONE IS FREE?",
+      "cam": {
+        "group": "hook",
+        "z0": 1.0,
+        "z1": 1.08,
+        "dur": 3.6,
+        "pan0": 0,
+        "pan1": -40
+      },
+      "giant_count": true,
+      "count_xy": [
+        660,
+        1115
+      ],
+      "count_size": 270,
+      "voice_text": "Three! Two! One!",
+      "stickers": [
+        {
+          "img": "assets/kracky/kracky_shock.png",
+          "x": 175,
+          "y": 1300,
+          "h": 320,
+          "anim": "shiver"
+        }
+      ]
+    },
+    {
+      "type": "duel_hook",
+      "sign_style": "station",
+      "bg_image": "assets/bg/station_concourse.png",
+      "bokeh": false,
+      "context_pill": "TOKYO STATION · MONEY TRAP",
+      "pill_y": 320,
+      "q_y": 420,
+      "q_color": "#111318",
+      "q_stroke": "#FFFFFF",
+      "plate_ys": [
+        625,
+        895
+      ],
+      "plate_h": 240,
+      "rod_len": 34,
+      "sign_size": 196,
+      "neutral_glyphs": true,
+      "items": [
+        {
+          "letter": "A",
+          "kanji": "無料",
+          "diff": 0,
+          "color": "#18B29E",
+          "sign_color": "#0B7A6E",
+          "tag": "MURYO = FREE (¥0)"
+        },
+        {
+          "letter": "B",
+          "kanji": "有料",
+          "diff": 0,
+          "color": "#EA384C",
+          "sign_color": "#C1121F",
+          "tag": "YURYO = PAID"
+        }
+      ],
+      "beat": "reveal",
+      "reveal_idx": 0,
+      "drop_loser": true,
+      "stamp": "FREE! ¥0",
+      "stamp_xy": [
+        660,
+        865
+      ],
+      "stamp_t": 0.15,
+      "confetti": true,
+      "confetti_xy": [
+        540,
+        625
+      ],
+      "shake": true,
+      "shake_px": 18,
+      "flash": "#FFFFFF",
+      "flash_alpha": 0.6,
+      "sfx": "ding",
+      "sfx_volume": 0.9,
+      "question": "A IS FREE!",
+      "tag_cx": 610,
+      "tag_w": 540,
+      "cam": {
+        "z0": 1.14,
+        "z1": 1.04,
+        "dur": 0.4,
+        "pan0": -40,
+        "pan1": -20
+      },
+      "voice_text": "A! Muryo means FREE.",
+      "stickers": [
+        {
+          "img": "assets/kracky/kracky_cheer.png",
+          "x": 175,
+          "y": 1300,
+          "h": 300,
+          "anim": "hop",
+          "hop_px": 40
+        }
+      ]
+    },
+    {
+      "type": "v4_story",
+      "accent": "#18B29E",
+      "bar_color": "#18B29E",
+      "y_offset": 70,
+      "eq_full": true,
+      "art_size": 440,
+      "beat_punch": true,
+      "sfx": "pop",
+      "top_callout": "無 = FIRE BURNS IT TO ZERO",
+      "kanji": "無",
+      "equation": "無料 = 無 + 料",
+      "meaning": "Muryo = FREE (¥0)",
+      "meaning_bg": "#0F766E",
+      "vector_art": "free_fire",
+      "voice_text": "Four fire dots burn the price to zero. Muryo, FREE!",
+      "bg_image": "assets/bg/station_concourse.png",
+      "bg_blur": 10,
+      "bg_tint": {
+        "color": "#FFF6E0",
+        "alpha": 0.35
+      },
+      "bokeh": false,
+      "cam": {
+        "z0": 1.0,
+        "z1": 1.04,
+        "dur": 2.5
+      }
+    },
+    {
+      "type": "v4_story",
+      "accent": "#EA384C",
+      "bar_color": "#EA384C",
+      "y_offset": 70,
+      "eq_full": true,
+      "art_size": 440,
+      "beat_punch": true,
+      "sfx": "pop",
+      "top_callout": "有 = HAND HOLDING A FEE",
+      "kanji": "有",
+      "equation": "有料 = 有 + 料",
+      "meaning": "Yuryo = PAID (¥¥¥)",
+      "meaning_bg": "#BE123C",
+      "vector_art": "paid_hand",
+      "trick_label": "MEMORY TRICK",
+      "voice_text": "A hand holding a fee means you pay. Yuryo, PAID!",
+      "bg_image": "assets/bg/station_concourse.png",
+      "bg_blur": 10,
+      "bg_tint": {
+        "color": "#FFF6E0",
+        "alpha": 0.35
+      },
+      "bokeh": false,
+      "cam": {
+        "z0": 1.0,
+        "z1": 1.04,
+        "dur": 2.5
+      }
+    },
+    {
+      "type": "trio_recap",
+      "y_offset": 70,
+      "sfx": "pop",
+      "top_callout": "QUICK TEST!",
+      "cta_main": "無料 Wi-Fi = ?  COMMENT!",
+      "voice_text": "Quick test: what does Muryo Wi-Fi mean? Comment below!",
+      "items": [
+        {
+          "kanji": "無料",
+          "reading": "Muryo (むりょう)",
+          "meaning": "= FREE (¥0)",
+          "color": "#18B29E",
+          "meaning_color": "#0F766E"
+        },
+        {
+          "kanji": "有料",
+          "reading": "Yuryo (ゆうりょう)",
+          "meaning": "= PAID (costs ¥)",
+          "color": "#EA384C",
+          "meaning_color": "#BE123C"
+        }
+      ],
+      "bg_image": "assets/bg/station_concourse.png",
+      "bg_blur": 10,
+      "bg_tint": {
+        "color": "#FFF6E0",
+        "alpha": 0.35
+      },
+      "bokeh": false,
+      "cam": {
+        "z0": 1.0,
+        "z1": 1.04,
+        "dur": 2.5
+      },
+      "stickers": [
+        {
+          "img": "assets/kracky/kracky_point.png",
+          "x": 175,
+          "y": 1630,
+          "h": 240,
+          "anim": "bob",
+          "pop": true
+        }
+      ]
+    }
+  ]
+}

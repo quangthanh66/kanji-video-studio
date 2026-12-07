@@ -17,8 +17,24 @@ from sfx_gen import ensure_all_sfx
 W, H = 1080, 1920
 FPS = 30
 
-FONT_JP_BOLD = r"C:\Windows\Fonts\YuGothB.ttc"
-FONT_EN_BOLD = r"C:\Windows\Fonts\segoeuib.ttf"
+def _pick_font(candidates):
+    for p in candidates:
+        if os.path.exists(p):
+            return p
+    return candidates[0]
+
+
+FONT_JP_BOLD = _pick_font([
+    r"C:\Windows\Fonts\YuGothB.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Bold.ttc",
+])
+FONT_EN_BOLD = _pick_font([
+    r"C:\Windows\Fonts\segoeuib.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+])
 
 WHITE = (255, 255, 255)
 INK = (16, 20, 32)
@@ -503,6 +519,68 @@ def draw_vector_art_card(canvas: Image.Image, kind: str, cx: int, cy: int, size:
             (cx - 170 * u, ay - 18 * u), (cx - 10 * u, ay - 18 * u), (cx - 10 * u, ay - 44 * u),
             (cx + 60 * u, ay), (cx - 10 * u, ay + 44 * u), (cx - 10 * u, ay + 18 * u), (cx - 170 * u, ay + 18 * u),
         ], fill=RED, outline=INK, width=6)
+
+    elif kind == "free_fire":
+        # 無 (ZERO / FREE): Big ¥0 price tag above 4 glowing flame drops (echoing the 灬 radical at bottom of 無)
+        tag_y = cy - 55 * u + bob // 2
+        # Big ¥0 badge card
+        draw.rounded_rectangle(
+            [cx - 145 * u, tag_y - 105 * u, cx + 145 * u, tag_y + 75 * u],
+            radius=int(28 * u), fill=TEAL, outline=INK, width=7,
+        )
+        # Inner white ticket highlight + punch hole
+        draw.rounded_rectangle(
+            [cx - 125 * u, tag_y - 85 * u, cx + 125 * u, tag_y + 55 * u],
+            radius=int(18 * u), fill=WHITE, outline=INK, width=4,
+        )
+        f_zero = font_cached(FONT_EN_BOLD, max(36, int(112 * u)))
+        draw_centered_text(draw, cx, tag_y - 18 * u, "¥0", f_zero, TEAL, stroke=4, stroke_fill=INK)
+        # 4 glowing fire drops at bottom (灬 = fire burns price to zero)
+        for fi, fx_off in enumerate([-135, -45, 45, 135]):
+            fx = cx + fx_off * u
+            flicker = math.sin(t_local * 9.0 + fi * 1.4) * 14 * u
+            fy = cy + 120 * u - flicker * 0.5
+            # Outer orange-red flame
+            flame = [
+                (fx, fy - 72 * u - flicker * 0.4),
+                (fx + 32 * u, fy - 5 * u),
+                (fx + 22 * u, fy + 44 * u),
+                (fx, fy + 56 * u),
+                (fx - 22 * u, fy + 44 * u),
+                (fx - 32 * u, fy - 5 * u),
+            ]
+            draw.polygon([(int(x), int(y)) for x, y in flame], fill=(249, 115, 22), outline=INK, width=6)
+            # Inner yellow flame core
+            core = [
+                (fx, fy - 34 * u - flicker * 0.2),
+                (fx + 14 * u, fy + 8 * u),
+                (fx, fy + 34 * u),
+                (fx - 14 * u, fy + 8 * u),
+            ]
+            draw.polygon([(int(x), int(y)) for x, y in core], fill=YELLOW)
+
+    elif kind == "paid_hand":
+        # 有 (HAVE / PAID): Comic hand (ナ) holding a golden ¥ coin + red price tag (肉/月 = having value)
+        gy = cy + bob // 2
+        # Big golden ¥ coin
+        cx_c, cy_c = cx - 45 * u, gy - 45 * u
+        draw.ellipse([cx_c - 108 * u, cy_c - 108 * u, cx_c + 108 * u, cy_c + 108 * u], fill=YELLOW, outline=INK, width=7)
+        draw.ellipse([cx_c - 82 * u, cy_c - 82 * u, cx_c + 82 * u, cy_c + 82 * u], fill=(255, 232, 102), outline=INK, width=4)
+        f_yen = font_cached(FONT_EN_BOLD, max(36, int(116 * u)))
+        draw_centered_text(draw, cx_c, cy_c - 4 * u, "¥", f_yen, INK)
+        # Red price tag leaning on the right
+        tx, ty = cx + 105 * u, gy - 65 * u
+        draw.rounded_rectangle([tx - 68 * u, ty - 78 * u, tx + 68 * u, ty + 78 * u], radius=int(18 * u), fill=RED, outline=INK, width=6)
+        draw.ellipse([tx - 12 * u, ty - 56 * u, tx + 12 * u, ty - 32 * u], fill=WHITE, outline=INK, width=4)
+        f_tag = font_cached(FONT_EN_BOLD, max(24, int(44 * u)))
+        draw_centered_text(draw, tx, ty + 16 * u, "PAY", f_tag, WHITE)
+        # Open cartoon hand underneath holding them up
+        hx, hy = cx - 10 * u, gy + 105 * u
+        draw.rounded_rectangle([hx - 125 * u, hy - 34 * u, hx + 115 * u, hy + 46 * u], radius=int(26 * u), fill=(255, 205, 170), outline=INK, width=7)
+        # Thumb curling up on the left
+        draw.rounded_rectangle([hx - 145 * u, hy - 86 * u, hx - 78 * u, hy - 8 * u], radius=int(22 * u), fill=(255, 205, 170), outline=INK, width=6)
+        # Cuff on the right
+        draw.rounded_rectangle([hx + 88 * u, hy - 42 * u, hx + 165 * u, hy + 54 * u], radius=int(14 * u), fill=(30, 41, 68), outline=INK, width=6)
 
 
 def paste_chibi_card(canvas: Image.Image, img_src: Image.Image, cx: int, cy: int, size: int, scale: float, accent_rgb):
@@ -1261,8 +1339,20 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
         bw, bh = int(900 * btn_s), int(130 * btn_s)
         cta_y = min(1180 + roy, y_cur + 105)  # sits right under the cards (2-item recaps leave no gap)
         draw_sleek_card(draw, [W // 2 - bw // 2, cta_y - bh // 2, W // 2 + bw // 2, cta_y + bh // 2], fill=YELLOW, radius=32, shadow=12)
-        cta_font = fit_font(draw, scene["cta_main"], FONT_EN_BOLD, 48, 840)
-        draw_centered_text(draw, W // 2, cta_y, scene["cta_main"], cta_font, INK)
+        cta_txt = scene["cta_main"]
+        if any(is_jp_char(c) for c in cta_txt):
+            # Auto-fit mixed EN + JP CTA inside yellow pill
+            sz = 46
+            while sz > 28:
+                f_e = font_cached(FONT_EN_BOLD, sz)
+                f_j = font_cached(FONT_JP_BOLD, sz)
+                if measure_mixed(draw, cta_txt, f_e, f_j)[0] <= 840:
+                    break
+                sz -= 2
+            draw_centered_mixed(draw, W // 2, cta_y, cta_txt, font_cached(FONT_EN_BOLD, sz), font_cached(FONT_JP_BOLD, sz), INK)
+        else:
+            cta_font = fit_font(draw, cta_txt, FONT_EN_BOLD, 48, 840)
+            draw_centered_text(draw, W // 2, cta_y, cta_txt, cta_font, INK)
 
         # Optional Bonus Flash in final 1.6s to trigger subconscious Rewatch (>100% Watch Time!)
         bonus_flash = scene.get("bonus_flash")
