@@ -582,6 +582,66 @@ def draw_vector_art_card(canvas: Image.Image, kind: str, cx: int, cy: int, size:
         # Cuff on the right
         draw.rounded_rectangle([hx + 88 * u, hy - 42 * u, hx + 165 * u, hy + 54 * u], radius=int(14 * u), fill=(30, 41, 68), outline=INK, width=6)
 
+    elif kind == "busy_heart":
+        # 忙 (BUSY = 忄 heart + 亡 gone): Fading/vanishing heart next to a frantic ticking clock
+        gy = cy + bob // 2
+        # Left: Heart fading out into rising sparkles (heart = gone)
+        hx, hy = cx - 82 * u, gy + 10 * u
+        fade = 0.5 + 0.5 * math.sin(t_local * 5.0)
+        heart_col = (244, 114, 152) if fade > 0.5 else (255, 165, 190)
+        draw.ellipse([hx - 78 * u, hy - 72 * u, hx + 6 * u, hy + 12 * u], fill=heart_col, outline=INK, width=6)
+        draw.ellipse([hx - 6 * u, hy - 72 * u, hx + 78 * u, hy + 12 * u], fill=heart_col, outline=INK, width=6)
+        draw.polygon([(hx - 74 * u, hy - 18 * u), (hx + 74 * u, hy - 18 * u), (hx, hy + 88 * u)], fill=heart_col, outline=INK, width=6)
+        # Cover inner seam of heart
+        draw.ellipse([hx - 72 * u, hy - 66 * u, hx + 2 * u, hy + 6 * u], fill=heart_col)
+        draw.ellipse([hx - 2 * u, hy - 66 * u, hx + 72 * u, hy + 6 * u], fill=heart_col)
+        # Floating vanishing pixels drifting upward from heart
+        for pi, (pdx, pdy) in enumerate([(-38, -110), (10, -135), (52, -98), (-12, -165)]):
+            drift = int(((t_local * 45 + pi * 18) % 36) * u)
+            ps = max(6, int(14 * u))
+            draw.rounded_rectangle([hx + pdx * u - ps, hy + pdy * u - drift - ps,
+                                    hx + pdx * u + ps, hy + pdy * u - drift + ps],
+                                   radius=4, fill=(255, 180, 200), outline=INK, width=3)
+        # Right: Frantic spinning clock (too busy!)
+        kx, ky = cx + 108 * u, gy + 16 * u
+        draw.ellipse([kx - 82 * u, ky - 82 * u, kx + 82 * u, ky + 82 * u], fill=WHITE, outline=TEAL, width=9)
+        draw.ellipse([kx - 86 * u, ky - 86 * u, kx + 86 * u, ky + 86 * u], outline=INK, width=5)
+        ang_fast = t_local * 8.0
+        ang_slow = t_local * 1.4
+        draw.line([(kx, ky), (kx + math.cos(ang_fast) * 56 * u, ky + math.sin(ang_fast) * 56 * u)], fill=RED, width=max(5, int(9 * u)))
+        draw.line([(kx, ky), (kx + math.cos(ang_slow) * 38 * u, ky + math.sin(ang_slow) * 38 * u)], fill=INK, width=max(6, int(11 * u)))
+        draw.ellipse([kx - 10 * u, ky - 10 * u, kx + 10 * u, ky + 10 * u], fill=INK)
+        # Alarm bells on top of clock
+        draw.ellipse([kx - 82 * u, ky - 108 * u, kx - 30 * u, ky - 56 * u], fill=YELLOW, outline=INK, width=5)
+        draw.ellipse([kx + 30 * u, ky - 108 * u, kx + 82 * u, ky - 56 * u], fill=YELLOW, outline=INK, width=5)
+
+    elif kind == "forget_heart":
+        # 忘 (FORGET = 亡 gone OVER 心 heart): Heart at bottom + thought bubble "?" drifting away above
+        gy = cy + bob // 2
+        # Bottom: Warm red heart (心)
+        hx, hy = cx, gy + 82 * u
+        draw.ellipse([hx - 82 * u, hy - 68 * u, hx + 6 * u, hy + 20 * u], fill=RED, outline=INK, width=6)
+        draw.ellipse([hx - 6 * u, hy - 68 * u, hx + 82 * u, hy + 20 * u], fill=RED, outline=INK, width=6)
+        draw.polygon([(hx - 78 * u, hy - 14 * u), (hx + 78 * u, hy - 14 * u), (hx, hy + 88 * u)], fill=RED, outline=INK, width=6)
+        draw.ellipse([hx - 76 * u, hy - 62 * u, hx + 2 * u, hy + 14 * u], fill=RED)
+        draw.ellipse([hx - 2 * u, hy - 62 * u, hx + 76 * u, hy + 14 * u], fill=RED)
+        # Rising trail dots from heart to cloud
+        for di, (ddx, ddy, dr) in enumerate([(-12, -16, 12), (8, -48, 16)]):
+            draw.ellipse([cx + ddx * u - dr * u, gy + ddy * u - dr * u,
+                          cx + ddx * u + dr * u, gy + ddy * u + dr * u], fill=(226, 232, 240), outline=INK, width=4)
+        # Top: Drifting thought cloud with "?" slipping away (亡 = gone)
+        drift_x = math.sin(t_local * 3.5) * 18 * u
+        drift_y = -abs(math.sin(t_local * 2.5)) * 14 * u
+        qx, qy = cx + drift_x, gy - 118 * u + drift_y
+        for ox, oy, r in [(-58, 12, 46), (58, 12, 46), (-22, -18, 52), (24, -14, 50), (0, 14, 52)]:
+            draw.ellipse([qx + ox * u - r * u, qy + oy * u - r * u,
+                          qx + ox * u + r * u, qy + oy * u + r * u], fill=(241, 245, 249), outline=INK, width=5)
+        for ox, oy, r in [(-54, 12, 41), (54, 12, 41), (-20, -16, 47), (22, -12, 45), (0, 14, 47)]:
+            draw.ellipse([qx + ox * u - r * u, qy + oy * u - r * u,
+                          qx + ox * u + r * u, qy + oy * u + r * u], fill=(241, 245, 249))
+        f_q = font_cached(FONT_EN_BOLD, max(36, int(92 * u)))
+        draw_centered_text(draw, qx, qy + 2 * u, "?", f_q, PURPLE, stroke=4, stroke_fill=INK)
+
 
 def paste_chibi_card(canvas: Image.Image, img_src: Image.Image, cx: int, cy: int, size: int, scale: float, accent_rgb):
     if img_src is None or scale <= 0.08:
@@ -1213,21 +1273,30 @@ def render_v4_frame(scene, t_local, scene_dur, t_global, total_dur, meta, loaded
             cw, ch = int(card_w * s0 * pulse * alt_pulse), int(card_h * s0 * pulse * alt_pulse)
             ccx, ccy = xs[idx], cy + bob
             draw_sleek_card(draw, [ccx - cw // 2, ccy - ch // 2, ccx + cw // 2, ccy + ch // 2], fill=WHITE, radius=40, border_col=ic, border_w=8, shadow=16)
-            draw_sleek_card(draw, [ccx - 70, ccy - ch // 2 + 26, ccx + 70, ccy - ch // 2 + 116], fill=ic, radius=24, shadow=0)
-            draw_centered_text(draw, ccx, ccy - ch // 2 + 71, "?", fonts["vi_lg"], WHITE)
+            lbl = item.get("label", "?")
+            bw_lbl = 165 if len(lbl) > 2 else 70
+            draw_sleek_card(draw, [ccx - bw_lbl, ccy - ch // 2 + 26, ccx + bw_lbl, ccy - ch // 2 + 116], fill=ic, radius=24, shadow=0)
+            lbl_font = fit_font(draw, lbl, FONT_EN_BOLD, 56 if len(lbl) > 2 else 68, bw_lbl * 2 - 36)
+            draw_centered_text(draw, ccx, ccy - ch // 2 + 71, lbl, lbl_font, WHITE)
             draw_centered_text(draw, ccx, ccy + 50, item["kanji"], fonts["jp_xl"], INK)
+        if scene.get("center_badge"):
+            cb = scene["center_badge"]
+            cr = int(62 * pulse)
+            draw.ellipse([W // 2 - cr, cy - cr, W // 2 + cr, cy + cr], fill=YELLOW, outline=INK, width=7)
+            draw_centered_text(draw, W // 2, cy - 2, cb, fit_font(draw, cb, FONT_EN_BOLD, 74, 96), INK)
         # countdown bar + optional pulsing 3-2-1 badge
-        rem = max(0.0, 1.0 - t_local / max(scene_dur, 0.1))
-        draw.rounded_rectangle([190, 1256, 890, 1284], radius=14, fill=(40, 52, 78))
-        if rem > 0.02:
-            bw = int(700 * rem)
-            draw.rounded_rectangle([W // 2 - bw // 2, 1256, W // 2 + bw // 2, 1284], radius=14, fill=YELLOW)
-        if scene.get("countdown_321"):
-            step = max(1, min(3, int(math.ceil(rem * 3.0))))
-            frac = (rem * 3.0) % 1.0
-            cr = int(56 * (1.0 + 0.14 * max(0.0, frac - 0.5) * 2.0))
-            draw.ellipse([W // 2 - cr, 1270 - cr, W // 2 + cr, 1270 + cr], fill=RED, outline=YELLOW, width=6)
-            draw_centered_text(draw, W // 2, 1267, str(step), fonts["vi_lg"], WHITE, stroke=4, stroke_fill=INK)
+        if not scene.get("hide_countdown"):
+            rem = max(0.0, 1.0 - t_local / max(scene_dur, 0.1))
+            draw.rounded_rectangle([190, 1256, 890, 1284], radius=14, fill=(40, 52, 78))
+            if rem > 0.02:
+                bw = int(700 * rem)
+                draw.rounded_rectangle([W // 2 - bw // 2, 1256, W // 2 + bw // 2, 1284], radius=14, fill=YELLOW)
+            if scene.get("countdown_321"):
+                step = max(1, min(3, int(math.ceil(rem * 3.0))))
+                frac = (rem * 3.0) % 1.0
+                cr = int(56 * (1.0 + 0.14 * max(0.0, frac - 0.5) * 2.0))
+                draw.ellipse([W // 2 - cr, 1270 - cr, W // 2 + cr, 1270 + cr], fill=RED, outline=YELLOW, width=6)
+                draw_centered_text(draw, W // 2, 1267, str(step), fonts["vi_lg"], WHITE, stroke=4, stroke_fill=INK)
 
     elif stype == "trio_hook":
         # GORGEOUS HERO HOOK: Glowing shared radical badge + 3 vibrant staggered Kanji cards!
@@ -1431,7 +1500,7 @@ def build_v4_video(script_path: str):
                 synthesize_scene_audio(
                     sc["voice_text"],
                     voice=meta.get("voice", "en-US-AndrewMultilingualNeural"),
-                    rate=meta.get("voice_rate", "+16%"),
+                    rate=sc.get("voice_rate", meta.get("voice_rate", "+16%")),
                     out_mp3=mp3,
                     say_map=meta.get("say"),
                 )
@@ -1457,7 +1526,16 @@ def build_v4_video(script_path: str):
         print("2/3 Mixing voice, SFX, and upbeat BGM...")
         mixed_audio = str(tmpdir / "mixed.m4a")
         ffmpeg_inputs = ["-stream_loop", "-1", "-i", str(sfx_dir / "bgm.wav")]
-        filter_parts = [f"[0:a]atrim=0:{total_dur:.3f},volume={meta.get('bgm_volume', 0.14)}[bgm]"]
+        bgm_drops = []
+        for info in scene_infos:
+            if info["scene"].get("bgm_drop"):
+                ds = max(0.0, info["start"] - 0.12)
+                de = info["start"] + 0.15
+                bgm_drops.append(f"volume=enable='between(t,{ds:.3f},{de:.3f})':volume=0")
+        bgm_chain = f"[0:a]atrim=0:{total_dur:.3f},volume={meta.get('bgm_volume', 0.14)}"
+        if bgm_drops:
+            bgm_chain += "," + ",".join(bgm_drops)
+        filter_parts = [f"{bgm_chain}[bgm]"]
         mix_labels = ["[bgm]"]
         inp_idx = 1
 

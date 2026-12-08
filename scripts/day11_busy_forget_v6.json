@@ -1,0 +1,144 @@
+{
+  "day": 11,
+  "level": "N4",
+  "series_tag": "KANJICRACK • DAY 11",
+  "output": "output/day11_en_busy_forget_v6.mp4",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "voice_rate": "+16%",
+  "safe_layout": true,
+  "sub_y": 1520,
+  "sub_size": 66,
+  "loop_tail": true,
+  "loop_tail_t": 0.0,
+  "bgm_volume": 0.28,
+  "loudnorm": true,
+  "cover": "frame0",
+  "say": {
+    "Isogashii": "Ee-soh-gah-shee",
+    "Wasureru": "Wah-soo-reh-roo"
+  },
+  "scenes": [
+    {
+      "type": "duel_hook",
+      "bg_top": "#0B1026",
+      "bg_bot": "#1E1B4B",
+      "accent": "#FFD610",
+      "bokeh": true,
+      "hide_countdown": true,
+      "center_badge": "=",
+      "context_pill": "HEART SERIES · PART 1",
+      "pill_y": 245,
+      "question": "SAME 2 PIECES?!",
+      "sfx": "boom",
+      "sfx_volume": 0.75,
+      "shake": true,
+      "shake_px": 16,
+      "voice_text": "BUSY and FORGET use the exact same two pieces!",
+      "items": [
+        {
+          "kanji": "忙",
+          "label": "BUSY",
+          "color": "#18B29E"
+        },
+        {
+          "kanji": "忘",
+          "label": "FORGET",
+          "color": "#EA384C"
+        }
+      ],
+      "stickers": [
+        {
+          "img": "assets/kracky/kracky_shock.png",
+          "x": 165,
+          "y": 1390,
+          "h": 240,
+          "anim": "shiver"
+        }
+      ]
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#072326",
+      "bg_bot": "#0F172A",
+      "accent": "#18B29E",
+      "bar_color": "#18B29E",
+      "y_offset": 40,
+      "eq_full": true,
+      "art_size": 450,
+      "beat_punch": true,
+      "bgm_drop": true,
+      "sfx": "boom",
+      "sfx_volume": 0.65,
+      "shake": true,
+      "shake_px": 12,
+      "top_callout": "BUSY = HEART + GONE",
+      "kanji": "忙",
+      "equation": "忙 = 忄 + 亡",
+      "meaning": "Isogashii = BUSY",
+      "meaning_bg": "#0F766E",
+      "vector_art": "busy_heart",
+      "trick_label": "MEMORY TRICK",
+      "voice_text": "Side by side: heart plus gone. So busy your heart is gone! Isogashii, BUSY."
+    },
+    {
+      "type": "v4_story",
+      "bg_top": "#2D0F1E",
+      "bg_bot": "#0F172A",
+      "accent": "#EA384C",
+      "bar_color": "#EA384C",
+      "y_offset": 40,
+      "eq_full": true,
+      "art_size": 450,
+      "beat_punch": true,
+      "sfx": "pop",
+      "sfx_volume": 0.7,
+      "top_callout": "FORGET = GONE OVER HEART",
+      "kanji": "忘",
+      "equation": "忘 = 亡 + 心",
+      "meaning": "Wasureru = FORGET",
+      "meaning_bg": "#BE123C",
+      "vector_art": "forget_heart",
+      "trick_label": "SAME 2 PIECES!",
+      "voice_text": "Stacked up: gone over heart. It slips from your heart! Wasureru, FORGET."
+    },
+    {
+      "type": "trio_recap",
+      "bg_top": "#0B1026",
+      "bg_bot": "#172554",
+      "accent": "#FFD610",
+      "y_offset": 50,
+      "sfx": "ding",
+      "sfx_volume": 0.7,
+      "top_callout": "HEART SERIES · PART 1",
+      "cta_main": "SEND TO YOUR 'ALWAYS BUSY' FRIEND!",
+      "voice_rate": "+8%",
+      "voice_text": "Send this to your friend who is always too busy and always forgets!",
+      "items": [
+        {
+          "kanji": "忙",
+          "reading": "Isogashii (いそがしい)",
+          "meaning": "= BUSY (heart + gone)",
+          "color": "#18B29E",
+          "meaning_color": "#0F766E"
+        },
+        {
+          "kanji": "忘",
+          "reading": "Wasureru (わすれる)",
+          "meaning": "= FORGET (gone / heart)",
+          "color": "#EA384C",
+          "meaning_color": "#BE123C"
+        }
+      ],
+      "stickers": [
+        {
+          "img": "assets/kracky/kracky_cheer.png",
+          "x": 165,
+          "y": 1790,
+          "h": 220,
+          "anim": "bob",
+          "pop": true
+        }
+      ]
+    }
+  ]
+}
