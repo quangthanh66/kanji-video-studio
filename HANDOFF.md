@@ -74,7 +74,8 @@ python -m venv .venv
 | KanjiCrack | **Day 8 飲・飯 (drink / rice)** | `scripts/day08_drink_rice_v4.json` | 18.40s, upgraded `duel_hook` (`context_pill: TOKYO MENU TRAP`, `countdown_321: true`, alternating bounce) + `drink_thirsty` & `rice_bowl` vector arts + `COMMENT 1/2` CTA + `BONUS: 飲食` rewatch flash. Posted FB 6 Dec 18:30. Best FB avg watch so far (5s). |
 | KanjiCrack | **Day 9 入口・出口 (entrance / exit)** | `scripts/day09_exit_entrance_v6.json` | Station concourse BG (`assets/bg/station_concourse.png`), yellow JR-style station signs (`sign_style: "station"`), **Kracky** chick mascot (`assets/kracky/`), 3-beat hook (question → giant 3-2-1 + `tick.wav` → reveal stamp/confetti). Posted IG 7 Dec: **1,357 views, 18 likes (1.33%), 0 comments** in 6h (plateaued after 4h). |
 | KanjiCrack | **Day 10 無料・有料 (free / paid)** | `scripts/day10_free_paid_v6.json` | 16.57s, `v6` station signs + Kracky + `free_fire` & `paid_hand`. Posted IG 7 Dec: **600 views** (dropped due to identical station-sign visual template as Day 9 + slow 3-2-1 quiz hook + narrow travel topic). |
-| KanjiCrack | **Day 11 忙・忘 (busy / forget)** | `scripts/day11_busy_forget_v6.json` | 17.80s, **Heart Series Part 1**, ready to post. Pivoted away from station signs/countdown based on 10-specialist review: dark midnight neon gradient + bokeh, curiosity hook hiding the answer (`SAME 2 PIECES?!`), `busy_heart` & `forget_heart` vector arts, 0.25s BGM silence drop on punchline, 100% platform-safe wording (`heart is gone`), single Share CTA (`SEND TO YOUR 'ALWAYS BUSY' FRIEND!`). |
+| KanjiCrack | **Day 11 忙・忘 (busy / forget)** | `scripts/day11_busy_forget_v6.json` | 17.80s, dark gradient + bokeh + Kracky. Posted IG 8 Dec: **506 views** (confirmed static-card + continuous AI-voice format has hit severe fatigue / cold-start skip-rate wall). |
+| KanjiCrack | **Day 12 大・犬 (Spot the Odd Kanji #1)** | `scripts/day12_spot_dog.json` | 11.83s, **NEW FORMAT (`engine_spot.py`)** chosen by 2-team research (10 web scouts + 5 format experts): 5×7 grid mini-game (34 `大` + 1 `犬` at `D5`), 4.2s accelerating tick SFX hunt (ZERO AI voice during hunt), smooth zoom reveal + confetti, pulsing red ring around the 1 dot (`大` → `犬`), single ego comment CTA (`COMMENT YOUR TIME!`). |
 | Japan Playbook | Ep 2 The Cash Tray | `scripts/ep02_cash_tray.json` | 26.2s. Images: Google Flow (Nano Banana), watermark removed with `delogo`. |
 
 Day 6 caption (approved draft):
@@ -87,7 +88,7 @@ Save it for your next review 📌
 #kanjicrack #learnjapanese #kanji #japanese #jlpt
 ```
 
-### KanjiCrack cross-platform views (snapshot 2026-12-08)
+### KanjiCrack cross-platform views (snapshot 2026-12-09)
 Accounts:
 - Instagram `@kanji.crack` (30 followers)
 - TikTok `@kanji.crack` (3 followers, 87 likes)
@@ -109,19 +110,18 @@ Where to read the numbers:
 | 7 | 右・左 | `duel_hook` | **1,597** | 401 | 184 | 4s | ~35% |
 | 8 | 飲・飯 | `duel_hook` + pill + 3-2-1 | 392 (posted 6 Dec 18:30, still growing) | 268 | 259 | **5s** | ~55% |
 | 9 | 入口・出口 | `v6` station signs + Kracky | 1,357 (18 likes, 0 comments at 6h) | – | – | – | – |
-| 10 | 無料・有料 | `v6` station signs + Kracky (repeat template) | 600 | – | – | – | – |
-| **Total** | | | **10,501** | **3,205** | **1,895** | | |
+| 10 | 無料・有料 | `v6` station signs + Kracky (repeat template) | 672 | – | – | – | – |
+| 11 | 忙・忘 | dark cards + AI voice | 506 | – | – | – | – |
+| **Total** | | | **11,079** | **3,205** | **1,895** | | |
 
 What the numbers say:
-- Instagram is the main channel, at about 1.1–1.6K views per reel; TikTok gives about 300–470 and FB about 200–300.
-- On FB, the plain `duel_hook` (Day 6–7) loses viewers EARLIER than the old hook: most leave at 0:02, and only ~35–38% remain at 0:03, against 70–80% before. A likely cause is that viewers guess the answer and scroll away.
-- Day 8 (context pill plus 3-2-1 countdown) recovers to ~55% at 0:03 and has the best FB average watch time (5s).
-- Day 9 (`v6` with Kracky + station signs) hit 1,357 IG views in 4h but plateaued with 18 likes (1.33%) and 0 comments; Day 10 repeated the exact same visual template and dropped to 600 IG views. Lesson: never repeat identical frame-0 backgrounds/signs back-to-back, hide the answer in the first 2s instead of slow 3-2-1 quizzes, and optimize for DM Shares (`Heart Series` in Day 11).
-- The IG outliers Day 4 (291) and Day 8 (392, under one day old) need a recheck before drawing conclusions.
+- Instagram is the main channel, at about 1.1–1.6K views per reel on Days 1–9, but dropped sharply to 672 (Day 10) and 506 (Day 11).
+- Root cause (2-team research, 9 Dec): static 2D flashcards + continuous 16–18s AI TTS trigger high 3s skip rates on IG Reels (especially muted viewers) and zero comments.
+- New 7-day test strategy: **70% `Spot the Odd Kanji` (`engine_spot.py`, 10–12s pure visual mini-game, SFX-driven hunt, zero AI voice in first 6s)** to break the 500-view cold-start wall + get real comments/rewatches, paired with **30% copyright-clean `Anime Name = SPOILER`** breakdowns (`夜神 月`, `焦凍`, etc.) for fandom shares & follows.
 
 ### Next
-- **Post KanjiCrack Day 11 (`忙 BUSY & 忘 FORGET`, `scripts/day11_busy_forget_v6.json`)** and track IG views, DM Shares, Saves, and Watch Time vs Day 9–10.
-- **If Day 11 performs well, continue Heart Series Part 2** (e.g., `想 / 思 / 感` or `恋 / 変` refresh).
+- **Post KanjiCrack Day 12 (`Spot the Odd Kanji #1`: `大` vs `犬`, `scripts/day12_spot_dog.json`)** rendered via `engine_spot.py` and measure 48h IG views, watch time (>110% target), and comments (`D5` / speed).
+- **If Day 12 lifts comments & views**, roll out the 7-day test batch: `木 vs 本` (tree/book), `待 vs 持` (wait/hold), `日 vs 目` (sun/eye), plus copyright-clean Anime Spoiler (`夜神 月` Light Yagami).
 - **New Sister Channel (`Aoi-senpai • kanji60s.com`)**: 60-episode 30-day script plan written to Google Sheet tab `Aoi Kanji60s` (`gid=1293097925`); Ep. 1 V3 rendered in `../kanji60s-aoi-ep1/`.
 - **Japan Playbook Ep 3 (`Automatic Taxi Doors`)**: ask the user first. The channel direction is being re-planned in a separate project (3D village game + cutscene channel), not in this repo.
 
