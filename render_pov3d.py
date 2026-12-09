@@ -168,6 +168,26 @@ def ensure_pov_foley(sfx_dir: Path):
             segs.append(np.zeros(int(SR * 0.025)))
         save_wav(ic_p, np.concatenate(segs) * 0.68)
 
+    # Comic halt / record scratch alert
+    scr_p = sfx_dir / "record_scratch.wav"
+    if not scr_p.exists():
+        dur = 0.30
+        t = np.linspace(0, dur, int(SR * dur), False)
+        freq = 920.0 * np.exp(-t * 6.5) + 180.0
+        sig = np.sin(2 * math.pi * np.cumsum(freq) / SR) * np.exp(-t * 5.0)
+        save_wav(scr_p, sig * 0.72)
+
+    # Cozy Japanese Onsen zen water-bell chime
+    wc_p = sfx_dir / "water_chime.wav"
+    if not wc_p.exists():
+        notes = [(523.25, 0.28), (659.25, 0.28), (783.99, 0.50)]
+        segs = []
+        for freq, dur in notes:
+            t = np.linspace(0, dur, int(SR * dur), False)
+            env = np.minimum(1.0, t / 0.015) * np.exp(-t * 4.5)
+            segs.append((0.75 * np.sin(2 * math.pi * freq * t) + 0.2 * np.sin(2 * math.pi * freq * 2 * t)) * env)
+        save_wav(wc_p, np.concatenate(segs) * 0.60)
+
 
 def detect_gpu_encoder() -> tuple[str, list[str]]:
     """Auto-detect the fastest working hardware H.264 encoder on this local machine."""
@@ -392,8 +412,19 @@ def main():
                 audio[i0:i1] += raw[: i1 - i0] * gain
 
         sfx_list = ep.get("sfx", [])
-        mistake_sfx = sfx_dir / ("gate_error_beep.wav" if "gate_error_beep" in sfx_list else "door_thud.wav")
-        success_sfx = sfx_dir / ("ic_card_ping.wav" if "ic_card_ping" in sfx_list else "konbini_chime.wav")
+        if "gate_error_beep" in sfx_list:
+            mistake_sfx = sfx_dir / "gate_error_beep.wav"
+        elif "record_scratch" in sfx_list:
+            mistake_sfx = sfx_dir / "record_scratch.wav"
+        else:
+            mistake_sfx = sfx_dir / "door_thud.wav"
+
+        if "ic_card_ping" in sfx_list:
+            success_sfx = sfx_dir / "ic_card_ping.wav"
+        elif "water_chime" in sfx_list:
+            success_sfx = sfx_dir / "water_chime.wav"
+        else:
+            success_sfx = sfx_dir / "konbini_chime.wav"
 
         place_wav(wavs[0], t0, 1.0)
         place_wav(mistake_sfx, t_mistake, 0.78)

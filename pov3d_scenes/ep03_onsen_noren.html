@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 03: Traditional Japanese Onsen Hallway (男 / 女)</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #fef3c7; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+
+const W = window.innerWidth || 1080;
+const H = window.innerHeight || 1920;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xfef3c7);
+scene.fog = new THREE.Fog(0xfef3c7, 16, 36);
+
+// Locked spacious 56-degree vertical FOV (anti-cramped standard)
+const camera = new THREE.PerspectiveCamera(56, W / H, 0.08, 60);
+
+// Warm golden-evening Japanese ryokan / onsen lighting
+scene.add(new THREE.HemisphereLight(0xfffbeb, 0xc9a374, 1.25));
+const warmSun = new THREE.DirectionalLight(0xffedd5, 1.35);
+warmSun.position.set(4, 9, 6);
+warmSun.castShadow = true;
+warmSun.shadow.mapSize.set(1024, 1024);
+scene.add(warmSun);
+
+const lanternLightL = new THREE.PointLight(0xfbbf24, 1.6, 14);
+lanternLightL.position.set(-2.6, 2.9, 1.8);
+scene.add(lanternLightL);
+
+const lanternLightR = new THREE.PointLight(0xfbbf24, 1.6, 14);
+lanternLightR.position.set(2.6, 2.9, 1.8);
+scene.add(lanternLightR);
+
+const bathGlow = new THREE.PointLight(0xfde68a, 1.4, 12);
+bathGlow.position.set(0, 2.8, -2.5);
+scene.add(bathGlow);
+
+// ============================================================
+// Crisp High-Res Canvas Textures (Wood planks, Tatami, Shoji, Noren Curtains)
+// ============================================================
+function makeWoodFloorTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#d4a373'; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8; i++) {
+    ctx.fillStyle = i % 2 === 0 ? '#d9aa78' : '#cc9966';
+    ctx.fillRect(i * 64, 0, 62, 512);
+    ctx.fillStyle = '#b07d4f';
+    ctx.fillRect(i * 64 + 62, 0, 2, 512);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(8, 12);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeShojiWallTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = '#92400e'; ctx.lineWidth = 10;
+  for (let x = 0; x <= 512; x += 128) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
+  }
+  for (let y = 0; y <= 512; y += 128) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(6, 2);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeNorenTex(bgHex, kanji, kana, eng) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 1024;
+  const ctx = c.getContext('2d');
+  // Rich indigo or crimson fabric
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, 1024, 1024);
+  // Subtle cloth border lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.lineWidth = 18;
+  ctx.strokeRect(36, 36, 952, 952);
+  // Crisp white circular crest in center
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(512, 470, 310, 0, Math.PI * 2);
+  ctx.fill();
+  // Big crisp Kanji inside circle
+  ctx.fillStyle = bgHex;
+  ctx.font = 'bold 390px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(kanji, 512, 478);
+  // Clean kana + English label along bottom of noren
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 84px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.fillText(`${kana} • ${eng}`, 512, 885);
+
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeOnsenSignTex() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#78350f'; ctx.fillRect(0, 0, 1024, 256);
+  ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 14;
+  ctx.strokeRect(16, 16, 992, 224);
+  ctx.fillStyle = '#fef3c7';
+  ctx.font = 'bold 92px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('♨  SAKURA ONSEN  温泉', 512, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// ============================================================
+// SPACIOUS TRADITIONAL CEDAR ONSEN HALL (9.6m wide x 16m deep x 4.4m tall)
+// ============================================================
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(11, 18),
+  new THREE.MeshStandardMaterial({ map: makeWoodFloorTex(), roughness: 0.55 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Soft woven tatami center runner
+const tatamiMat = new THREE.MeshStandardMaterial({ color: 0xb7c997, roughness: 0.78 });
+const tatamiBorderMat = new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.65 });
+const runner = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.016, 10.5), tatamiMat);
+runner.position.set(0, 0.008, 3.6);
+runner.receiveShadow = true;
+scene.add(runner);
+for (const bx of [-1.32, 1.32]) {
+  const brd = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.018, 10.5), tatamiBorderMat);
+  brd.position.set(bx, 0.009, 3.6);
+  scene.add(brd);
+}
+
+// High warm cedar ceiling (4.4m) with wooden rafters
+const cedarMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.62 });
+const lightWoodMat = new THREE.MeshStandardMaterial({ color: 0xb07d4f, roughness: 0.55 });
+const plasterMat = new THREE.MeshStandardMaterial({ color: 0xfef9e7, roughness: 0.80 });
+
+const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(11, 18), lightWoodMat);
+ceiling.rotation.x = Math.PI / 2;
+ceiling.position.y = 4.4;
+scene.add(ceiling);
+
+for (let bz = -4; bz <= 8; bz += 2.4) {
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(10.0, 0.18, 0.22), cedarMat);
+  beam.position.set(0, 4.30, bz);
+  scene.add(beam);
+}
+
+// Wide shoji side walls (9.6m apart -> super spacious!)
+const shojiMat = new THREE.MeshStandardMaterial({
+  map: makeShojiWallTex(),
+  emissive: 0xfffbeb,
+  emissiveIntensity: 0.16,
+  roughness: 0.75
+});
+const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.4, 18), shojiMat);
+wallL.position.set(-4.8, 2.2, 0);
+scene.add(wallL);
+const wallR = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.4, 18), shojiMat);
+wallR.position.set(4.8, 2.2, 0);
+scene.add(wallR);
+
+// Main bath partition wall at z = 0 with TWO wide doorway openings (Men left x=-1.05, Women right x=+1.05)
+const wallTop = new THREE.Mesh(new THREE.BoxGeometry(9.8, 1.95, 0.28), plasterMat);
+wallTop.position.set(0, 3.42, 0);
+scene.add(wallTop);
+
+const pillarL = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.45, 0.30), plasterMat);
+pillarL.position.set(-3.3, 1.225, 0);
+scene.add(pillarL);
+const pillarMid = new THREE.Mesh(new THREE.BoxGeometry(0.70, 2.45, 0.30), plasterMat);
+pillarMid.position.set(0.0, 1.225, 0);
+scene.add(pillarMid);
+const pillarR = new THREE.Mesh(new THREE.BoxGeometry(3.1, 2.45, 0.30), plasterMat);
+pillarR.position.set(3.3, 1.225, 0);
+scene.add(pillarR);
+
+// Wooden doorway frames around Men & Women entrances
+for (const dx of [-1.05, 1.05]) {
+  const topBar = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.12, 0.36), cedarMat);
+  topBar.position.set(dx, 2.48, 0);
+  scene.add(topBar);
+  for (const sx of [-0.72, 0.72]) {
+    const post = new THREE.Mesh(new THREE.BoxGeometry(0.10, 2.52, 0.34), cedarMat);
+    post.position.set(dx + sx, 1.26, 0);
+    scene.add(post);
+  }
+}
+
+// Warm wooden Sakura Onsen signboard centered high above both doorways
+const onsenSign = new THREE.Mesh(
+  new THREE.BoxGeometry(2.75, 0.64, 0.14),
+  new THREE.MeshStandardMaterial({ map: makeOnsenSignTex(), roughness: 0.42 })
+);
+onsenSign.position.set(0, 3.38, 0.18);
+scene.add(onsenSign);
+
+// Warm stone vestibule visible behind both curtains (z = -3.6)
+const backStone = new THREE.Mesh(
+  new THREE.BoxGeometry(10.0, 4.4, 0.3),
+  new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.78 })
+);
+backStone.position.set(0, 2.2, -4.2);
+scene.add(backStone);
+
+// Hanging warm paper lanterns (Chochin) on left & right
+const lanternMat = new THREE.MeshStandardMaterial({
+  color: 0xfef3c7,
+  emissive: 0xf59e0b,
+  emissiveIntensity: 0.65,
+  roughness: 0.5
+});
+for (const [lx, lz] of [[-2.5, 1.6], [2.5, 1.6], [-2.5, 4.6], [2.5, 4.6]]) {
+  const lg = new THREE.Group();
+  lg.position.set(lx, 3.15, lz);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.2, 8), cedarMat);
+  cord.position.y = 0.6; lg.add(cord);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), lanternMat);
+  bulb.scale.set(0.88, 1.22, 0.88); lg.add(bulb);
+  const capT = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 16), cedarMat);
+  capT.position.y = 0.28; lg.add(capT);
+  const capB = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.06, 16), cedarMat);
+  capB.position.y = -0.28; lg.add(capB);
+  scene.add(lg);
+}
+
+// ============================================================
+// ICONIC INDIGO BLUE (男) & CRIMSON RED (女) NOREN CURTAINS
+// ============================================================
+function makeNorenCurtain(xPos, bgHex, kanji, kana, eng) {
+  const pivot = new THREE.Group();
+  pivot.position.set(xPos, 2.42, 0.18);
+
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 1.56, 14), cedarMat);
+  rod.rotation.z = Math.PI / 2;
+  pivot.add(rod);
+
+  const cloth = new THREE.Mesh(
+    new THREE.BoxGeometry(1.36, 1.38, 0.032),
+    new THREE.MeshStandardMaterial({ map: makeNorenTex(bgHex, kanji, kana, eng), roughness: 0.72 })
+  );
+  cloth.position.y = -0.71;
+  cloth.castShadow = true;
+  pivot.add(cloth);
+
+  scene.add(pivot);
+  return pivot;
+}
+
+const blueNoren = makeNorenCurtain(-1.05, '#1d4ed8', '男', 'おとこ', 'MEN');
+const redNoren  = makeNorenCurtain( 1.05, '#dc2626', '女', 'おんな', 'WOMEN');
+
+// Low warm cedar reception counter on right (height 0.70m -> matches Style 3 proportions!)
+const desk = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 0.82), cedarMat);
+desk.position.set(2.85, 0.34, 1.85);
+desk.rotation.y = -0.52;
+desk.castShadow = true;
+scene.add(desk);
+const deskTop = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.07, 0.88), lightWoodMat);
+deskTop.position.set(2.85, 0.70, 1.85);
+deskTop.rotation.y = -0.52;
+scene.add(deskTop);
+
+// Stack of folded white bath towels on reception desk
+const towelMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.78 });
+for (let ti = 0; ti < 3; ti++) {
+  const tw = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.065, 0.24), towelMat);
+  tw.position.set(2.35, 0.77 + ti * 0.068, 2.05);
+  tw.rotation.y = -0.52;
+  scene.add(tw);
+}
+
+// ============================================================
+// 2 AUDITED STYLE 3 CHARACTERS (100% Obeying Locked Rules!)
+// 1) Onsen Receptionist (Female -> f_bun #6, NO front bangs, front-facing!)
+// 2) Relaxed Guest (Male -> 100% HATTED with cozy beanie, walking FRONT-FACING out!)
+// ============================================================
+const receptionist = createStyle3Character({
+  outfitStyle: 'clerk',
+  hairStyle: 'f_bun',
+  outfitColor: 0xb45309,
+  accentColor: 0xfef3c7,
+  pantsColor: 0x451a03,
+  hairColor: 0x291d18,
+});
+receptionist.root.position.set(3.25, 0.0, 1.20);
+receptionist.root.rotation.y = -0.55; // angled 3/4 front toward hallway!
+scene.add(receptionist.root);
+
+const guest = createStyle3Character({
+  outfitStyle: 'casual',
+  hatStyle: 'beanie',
+  hatColor: 0x0ea5e9,
+  hatAccent: 0xfef3c7,
+  outfitColor: 0x0ea5e9,
+  accentColor: 0xe0f2fe,
+  pantsColor: 0x1e293b,
+});
+guest.root.position.set(-1.05, 0.0, -1.6);
+guest.root.rotation.y = 0.14; // walks FRONT-FACING out of blue 男 doorway (NEVER back-turned!)
+scene.add(guest.root);
+
+// ============================================================
+// Matching Style 3 POV Hand (Warm beige cardigan sleeve)
+// ============================================================
+const povHand = new THREE.Group();
+const pSleeve = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.068, 0.40, 10, 16),
+  new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.5 })
+);
+pSleeve.rotation.x = Math.PI / 2; pSleeve.position.set(0, 0, 0.30);
+povHand.add(pSleeve);
+const pCuff = new THREE.Mesh(
+  new THREE.TorusGeometry(0.066, 0.018, 10, 20),
+  new THREE.MeshStandardMaterial({ color: 0xccfbf1, roughness: 0.5 })
+);
+pCuff.position.set(0, 0, 0.11);
+povHand.add(pCuff);
+const pPalm = new THREE.Mesh(
+  new THREE.SphereGeometry(0.075, 18, 14),
+  new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.42 })
+);
+pPalm.scale.set(1.0, 0.82, 1.12);
+povHand.add(pPalm);
+scene.add(povHand);
+
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function smooth(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+
+// ============================================================
+// CONTINUOUS 1-SHOT POV TIMELINE (0s -> 24s)
+// ============================================================
+window.renderAt = function(t) {
+  const blink = (t % 2.9) > 2.75;
+
+  // Gentle warm steam sway on both noren curtains
+  blueNoren.rotation.x = Math.sin(t * 2.0) * 0.04;
+  redNoren.rotation.x  = Math.sin(t * 2.0 + 1.1) * 0.04;
+
+  // Relaxed male guest walks cheerfully FRONT-FACING out of the blue 男 curtain!
+  const gZ = Math.min(5.2, -1.6 + t * 0.68);
+  guest.root.position.z = gZ;
+  const gWalk = gZ < 5.1 ? Math.sin(t * 6.5) * 0.38 : 0;
+  guest.legL.hip.rotation.x = gWalk;
+  guest.legR.hip.rotation.x = -gWalk;
+  guest.armL.shoulder.rotation.set(-gWalk * 0.6, 0, -0.14);
+  guest.armR.shoulder.rotation.set(gWalk * 0.6, 0, 0.14);
+  guest.setMood('smile', (t + 0.8) % 3.0 > 2.86);
+  // Blue curtain lifts softly as guest exits through z = 0
+  if (gZ > -0.6 && gZ < 0.7) {
+    blueNoren.rotation.x = -0.35 * Math.sin(clamp01((gZ + 0.6) / 1.3) * Math.PI);
+  }
+
+  // Default relaxed Receptionist pose (hands in natural side-profile!)
+  receptionist.armL.shoulder.rotation.set(0, 0, -0.14);
+  receptionist.armL.elbow.rotation.set(-0.2, 0, 0);
+  receptionist.armL.hand.rotation.y = Math.PI / 2;
+  receptionist.armR.shoulder.rotation.set(0, 0, 0.14);
+  receptionist.armR.elbow.rotation.set(-0.2, 0, 0);
+  receptionist.armR.hand.rotation.y = -Math.PI / 2;
+  receptionist.torsoRig.rotation.set(0, 0, 0);
+  receptionist.headRig.rotation.set(0, 0, 0);
+  receptionist.setMood('smile', blink);
+
+  let camX = 0.0, camY = 1.54, camZ = 6.2;
+  let lookX = 0.0, lookY = 1.65, lookZ = 0.0;
+
+  if (t < 3.4) {
+    // 1. Warm stroll down cedar Onsen hall drifting toward the red 女 curtain
+    const p = smooth(t / 3.4);
+    camX = 0.0 + 0.92 * p;
+    camY = 1.56 - 0.04 * p + Math.abs(Math.sin(t * 6.5)) * 0.022;
+    camZ = 6.2 - 4.15 * p; // arrives at z = 2.05
+    lookX = 0.0 + 1.05 * p;
+    lookY = 1.78 - 0.18 * p;
+    lookZ = 0.0;
+    povHand.visible = false;
+  } else if (t < 7.0) {
+    // 2. MISTAKE: Reaching for the crimson RED 女 curtain -> HALT! Receptionist gasps & waves!
+    const lt = t - 3.4;
+    const reach = Math.sin(clamp01(lt / 1.1) * Math.PI);
+    const halt = smooth((lt - 0.55) / 0.45);
+    const shake = (lt > 0.50 && lt < 0.95) ? Math.sin(t * 48) * 0.025 : 0;
+
+    redNoren.rotation.x = -0.26 * reach;
+
+    camX = 0.92 + shake;
+    camY = 1.52 + shake * 0.5;
+    camZ = 2.05 + 1.15 * halt; // steps back smoothly to 3.20
+    lookX = 1.05 + 2.10 * halt; // centers cleanly on receptionist at x = 3.15!
+    lookY = 1.60 - 0.24 * halt;
+    lookZ = 0.0 + 1.20 * halt;
+
+    povHand.visible = lt < 1.25;
+    povHand.position.set(1.12, 1.32, 1.35 - 0.65 * reach);
+    povHand.rotation.set(0.1, -0.1, 0);
+
+    receptionist.setMood('surprised', false);
+    receptionist.armL.shoulder.rotation.set(-0.35, 0, -1.25 * halt);
+    receptionist.armL.elbow.rotation.set(0, 0, -0.95 * halt + Math.sin(t * 10) * 0.22 * halt);
+    receptionist.armL.hand.rotation.y = 0; // open palm toward camera!
+  } else if (t < 12.8) {
+    // 3. 1-SECOND KANJI BREAKDOWN: Wide centered view showing BOTH Indigo 男 & Crimson 女 curtains 100% uncropped!
+    const lt = t - 7.0;
+    const p = smooth(lt / 0.85);
+    camX = 0.92 * (1 - p); // centers cleanly at x = 0.0!
+    camY = 1.52 + 0.10 * p;
+    camZ = 3.20 + 2.65 * p; // steps back to z = 5.85 so BOTH curtains + Onsen sign have generous margins!
+    lookX = 3.15 * (1 - p); // centers cleanly at x = 0.0
+    lookY = 1.36 * (1 - p) + 1.92 * p;
+    lookZ = 1.20 * (1 - p);
+    povHand.visible = false;
+
+    receptionist.setMood('smile', blink);
+    receptionist.armL.shoulder.rotation.set(-0.35, 0, -0.85);
+    receptionist.armL.hand.rotation.y = 0;
+  } else if (t < 16.8) {
+    // 4. INSTANT FIX: Glide smoothly over to the Indigo BLUE 男 curtain & part it gently!
+    const lt = t - 12.8;
+    const shiftP = smooth(lt / 1.3);
+    const partP = Math.sin(clamp01((lt - 1.1) / 1.4) * Math.PI);
+    const stepP = smooth((lt - 1.5) / 2.3);
+
+    blueNoren.rotation.x = -0.45 * partP;
+
+    camX = 0.0 - 0.85 * shiftP + 1.50 * stepP;
+    camY = 1.62 - 0.10 * stepP;
+    camZ = 5.85 - 3.65 * shiftP + 1.15 * stepP; // smoothly ends at z = 3.35!
+    lookX = 0.0 - 1.05 * shiftP + 4.15 * stepP;
+    lookY = 1.92 - 0.58 * stepP;
+    lookZ = 0.0 + 1.20 * stepP;
+
+    povHand.visible = lt > 1.0 && lt < 2.4;
+    povHand.position.set(-0.85, 1.36, 1.35 - 0.65 * partP);
+    povHand.rotation.set(0.08, 0.12, 0);
+
+    const bow = Math.sin(clamp01((lt - 2.0) / 1.6) * Math.PI) * 0.28;
+    receptionist.torsoRig.rotation.x = bow;
+    receptionist.setMood((lt > 2.0 && lt < 3.7 && Math.sin(t * 18) > 0) ? 'talk' : 'smile', blink);
+  } else {
+    // 5. HAPPY RESOLUTION: Steady airy medium-wide shot (~3.35m from Receptionist — ZERO face zoom!)
+    camX = 0.65 + Math.sin(t * 1.4) * 0.02;
+    camY = 1.52 + Math.cos(t * 1.2) * 0.012;
+    camZ = 3.35; // distance to receptionist (3.25, 0, 1.20) = sqrt(2.6^2 + 2.15^2) = 3.37m!
+    lookX = 3.10;
+    lookY = 1.34;
+    lookZ = 1.20;
+    povHand.visible = false;
+
+    receptionist.armR.shoulder.rotation.set(-0.35, 0, 1.25);
+    receptionist.armR.elbow.rotation.set(0, 0, 1.02 + Math.sin(t * 7.5) * 0.22);
+    receptionist.armR.hand.rotation.y = 0; // open palm toward camera when waving!
+    receptionist.headRig.rotation.z = -0.05 + Math.sin(t * 2.2) * 0.04;
+    receptionist.setMood('smile', blink);
+  }
+
+  camera.position.set(camX, camY, camZ);
+  camera.lookAt(lookX, lookY, lookZ);
+  renderer.render(scene, camera);
+};
+
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>
