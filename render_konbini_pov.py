@@ -19,8 +19,8 @@ from playwright.sync_api import sync_playwright
 from sfx_gen import ensure_all_sfx
 
 W, H = 1080, 1920
-CAP_W, CAP_H = 720, 1280
-FPS = 12
+CAP_W, CAP_H = 1080, 1920
+FPS = 30
 SR = 44100
 
 
@@ -347,10 +347,10 @@ def main():
         from io import BytesIO
 
         n_frames = int(math.ceil(total_dur * FPS))
-        frames_dir = Path("output/_vrm_frames").resolve()
+        frames_dir = (tmpdir / "frames") if sys.platform == "win32" else Path("output/_vrm_frames").resolve()
         frames_dir.mkdir(parents=True, exist_ok=True)
         missing = [fi for fi in range(n_frames) if not (frames_dir / f"f_{fi:05d}.jpg").exists()]
-        print(f"  Total frames: {n_frames} | Remaining to render: {len(missing)}")
+        print(f"  Total frames: {n_frames} ({CAP_W}x{CAP_H} @ {FPS}fps) | Remaining: {len(missing)}")
 
         if missing:
             n_workers = 2

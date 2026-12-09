@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Style 3 — Fixed Skeletal Rig & Proportions</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #1e293b; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+
+const W = window.innerWidth || 1620;
+const H = window.innerHeight || 960;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+
+function makeBackdrop() {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.0, '#1e293b');
+  g.addColorStop(0.55, '#334155');
+  g.addColorStop(1.0, '#0f172a');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+scene.background = makeBackdrop();
+
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 50);
+camera.position.set(0, 1.38, 6.2);
+camera.lookAt(0, 1.05, 0);
+
+scene.add(new THREE.HemisphereLight(0xf8fafc, 0x1e293b, 1.0));
+const key = new THREE.DirectionalLight(0xfff7e6, 1.75);
+key.position.set(4.5, 7.5, 5.5);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+scene.add(key);
+const rimL = new THREE.DirectionalLight(0x38bdf8, 1.25);
+rimL.position.set(-5, 3.5, -3);
+scene.add(rimL);
+const rimR = new THREE.DirectionalLight(0xfbbf24, 1.05);
+rimR.position.set(5, 3.0, -3);
+scene.add(rimR);
+
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(30, 20),
+  new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.15 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+function makePedestal(x, glowHex) {
+  const g = new THREE.Group();
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.74, 0.82, 0.12, 48),
+    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.4 })
+  );
+  base.position.y = 0.06; base.receiveShadow = true; g.add(base);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.76, 0.022, 14, 56),
+    new THREE.MeshStandardMaterial({ color: glowHex, emissive: glowHex, emissiveIntensity: 1.4, roughness: 0.2 })
+  );
+  ring.rotation.x = Math.PI / 2; ring.position.y = 0.12; g.add(ring);
+  g.position.set(x, 0, 0);
+  scene.add(g);
+}
+makePedestal(-1.85, 0xf59e0b);
+makePedestal(0.0, 0x10b981);
+makePedestal(1.85, 0x38bdf8);
+
+// ============================================================
+// PROPER HIERARCHICAL RIGGED STYLE 3 CHARACTER
+// Every joint (Shoulder -> UpperArm -> Elbow -> Forearm -> Cuff -> Hand+Thumb)
+// is parented cleanly so arms NEVER detach or misalign in ANY pose!
+// ============================================================
+function createStyle3Character({ outfitColor = 0xf59e0b, accentColor = 0xfef3c7, isClerk = false } = {}) {
+  const root = new THREE.Group();
+
+  const skin = new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.44 });
+  const topMat = new THREE.MeshStandardMaterial({ color: outfitColor, roughness: 0.50 });
+  const accMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.52 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.58 });
+  const hairMat = new THREE.MeshStandardMaterial({ color: 0x291d18, roughness: 0.40 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08 });
+  const cuffMat = new THREE.MeshStandardMaterial({ color: outfitColor, roughness: 0.45 });
+
+  // 1. Legs + Chunky Sneakers (cleanly grounded at y = 0)
+  const legL = new THREE.Group(); legL.position.set(-0.115, 0.44, 0); root.add(legL);
+  const legR = new THREE.Group(); legR.position.set(0.115, 0.44, 0); root.add(legR);
+  for (const lg of [legL, legR]) {
+    const legMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.072, 0.24, 12, 18), pantsMat);
+    legMesh.position.y = -0.18; legMesh.castShadow = true; lg.add(legMesh);
+    const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.076, 0.10, 12, 16), whiteMat);
+    shoe.rotation.x = Math.PI / 2; shoe.position.set(0, -0.365, 0.04); shoe.castShadow = true; lg.add(shoe);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.03, 0.24), topMat);
+    sole.position.set(0, -0.425, 0.04); lg.add(sole);
+  }
+
+  // 2. Smooth Sculpted Hoodie / Uniform Torso (LatheGeometry with natural shoulders!)
+  const torsoRig = new THREE.Group();
+  torsoRig.position.y = 0.40;
+  root.add(torsoRig);
+
+  const tPts = [
+    new THREE.Vector2(0.0, 0.0),
+    new THREE.Vector2(0.23, 0.02),
+    new THREE.Vector2(0.26, 0.14),
+    new THREE.Vector2(0.24, 0.44),
+    new THREE.Vector2(0.22, 0.56),
+    new THREE.Vector2(0.12, 0.62),
+    new THREE.Vector2(0.0, 0.63),
+  ];
+  const torsoMesh = new THREE.Mesh(new THREE.LatheGeometry(tPts, 36), topMat);
+  torsoMesh.scale.set(1.06, 1.0, 0.82);
+  torsoMesh.castShadow = true;
+  torsoRig.add(torsoMesh);
+
+  // Bottom ribbed hem of hoodie
+  const hem = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.032, 12, 32), accMat);
+  hem.rotation.x = Math.PI / 2; hem.scale.set(1.06, 0.82, 1.0); hem.position.y = 0.04;
+  torsoRig.add(hem);
+
+  if (isClerk) {
+    // Konbini clerk apron + golden name badge
+    const apron = new THREE.Mesh(new THREE.CylinderGeometry(0.235, 0.265, 0.42, 24, 1, false, -0.85, 1.7), whiteMat);
+    apron.scale.set(1.06, 1.0, 0.85); apron.position.set(0, 0.26, 0.015);
+    torsoRig.add(apron);
+    const badge = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.055, 0.02), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.3 }));
+    badge.position.set(-0.09, 0.44, 0.21);
+    torsoRig.add(badge);
+  } else {
+    // Hoodie collar + front kangaroo pocket + drawstrings
+    const hood = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.052, 14, 28), topMat);
+    hood.rotation.x = Math.PI / 2 + 0.18; hood.position.set(0, 0.59, -0.02);
+    torsoRig.add(hood);
+    const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.14, 0.05), accMat);
+    pocket.position.set(0, 0.16, 0.205);
+    torsoRig.add(pocket);
+    for (const sx of [-0.055, 0.055]) {
+      const str = new THREE.Mesh(new THREE.CapsuleGeometry(0.011, 0.15, 6, 10), accMat);
+      str.position.set(sx, 0.45, 0.205);
+      torsoRig.add(str);
+    }
+  }
+
+  // 3. PROPERLY CONNECTED HIERARCHICAL ARMS (Shoulder -> UpperArm -> Elbow -> Forearm -> Cuff -> Hand+Thumb!)
+  function makeArm(side) {
+    const shoulder = new THREE.Group();
+    // Anchored cleanly INSIDE the shoulder edge of the torso so zero gap!
+    shoulder.position.set(side * 0.245, 0.51, 0.0);
+
+    // Smooth rounded shoulder cap blending into torso
+    const shCap = new THREE.Mesh(new THREE.SphereGeometry(0.078, 18, 14), topMat);
+    shCap.castShadow = true;
+    shoulder.add(shCap);
+
+    // Upper arm hanging downward from shoulder (-Y)
+    const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.064, 0.14, 12, 18), topMat);
+    upper.position.y = -0.10;
+    upper.castShadow = true;
+    shoulder.add(upper);
+
+    // Elbow pivot at exact bottom of upper arm
+    const elbow = new THREE.Group();
+    elbow.position.y = -0.20;
+    shoulder.add(elbow);
+
+    const elbowCap = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 12), topMat);
+    elbow.add(elbowCap);
+
+    // Forearm hanging downward from elbow (-Y)
+    const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.13, 12, 18), topMat);
+    fore.position.y = -0.095;
+    fore.castShadow = true;
+    elbow.add(fore);
+
+    // Wrist cuff right at sleeve end
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.056, 0.018, 10, 20), accMat);
+    cuff.rotation.x = Math.PI / 2;
+    cuff.position.y = -0.175;
+    elbow.add(cuff);
+
+    // Hand + cute thumb parented cleanly to wrist (NEVER floats or detaches!)
+    const hand = new THREE.Group();
+    hand.position.y = -0.225;
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.064, 18, 14), skin);
+    palm.scale.set(0.95, 1.08, 0.85);
+    palm.castShadow = true;
+    hand.add(palm);
+    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.020, 0.032, 8, 10), skin);
+    thumb.position.set(-side * 0.052, 0.01, 0.025);
+    thumb.rotation.z = side * 0.65;
+    hand.add(thumb);
+    elbow.add(hand);
+
+    return { shoulder, elbow, hand };
+  }
+  const armL = makeArm(-1);
+  const armR = makeArm(1);
+  torsoRig.add(armL.shoulder, armR.shoulder);
+
+  // 4. Head + Neck + Sculpted Hair + Expressive Face
+  const headRig = new THREE.Group();
+  headRig.position.set(0, 0.65, 0.01);
+  torsoRig.add(headRig);
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.088, 0.12, 18), skin);
+  neck.position.y = 0.02;
+  headRig.add(neck);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 36, 28), skin);
+  head.scale.set(0.98, 1.04, 0.95);
+  head.position.y = 0.28;
+  head.castShadow = true;
+  headRig.add(head);
+
+  for (const sx of [-0.31, 0.31]) {
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.066, 14, 12), skin);
+    ear.position.set(sx, 0.26, 0);
+    headRig.add(ear);
+  }
+
+  const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.345, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+  hairBack.position.set(0, 0.32, -0.03);
+  hairBack.rotation.x = -0.22;
+  hairBack.castShadow = true;
+  headRig.add(hairBack);
+  const wave = new THREE.Mesh(new THREE.SphereGeometry(0.23, 24, 18), hairMat);
+  wave.scale.set(1.35, 0.52, 0.92);
+  wave.position.set(0.04, 0.55, 0.11);
+  wave.rotation.z = -0.18;
+  headRig.add(wave);
+
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.030, 12, 10), new THREE.MeshStandardMaterial({ color: 0xf4bfa0, roughness: 0.5 }));
+  nose.position.set(0, 0.25, 0.31);
+  headRig.add(nose);
+  for (const sx of [-0.105, 0.105]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.039, 16, 14), eyeMat);
+    eye.scale.set(0.9, 1.15, 0.55);
+    eye.position.set(sx, 0.30, 0.29);
+    headRig.add(eye);
+    const gl = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 8), whiteMat);
+    gl.position.set(sx - 0.011, 0.315, 0.31);
+    headRig.add(gl);
+    const br = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.068, 6, 10), hairMat);
+    br.rotation.z = Math.PI / 2 + (sx < 0 ? 0.10 : -0.10);
+    br.position.set(sx, 0.39, 0.28);
+    headRig.add(br);
+  }
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.013, 10, 18, Math.PI), new THREE.MeshStandardMaterial({ color: 0xa8433e }));
+  smile.rotation.z = Math.PI;
+  smile.position.set(0, 0.165, 0.295);
+  headRig.add(smile);
+
+  return { root, torsoRig, headRig, armL, armR, legL, legR };
+}
+
+// 1. Left: Relaxed Standing Front (showing clean shoulder-arm-hand connection)
+const c1 = createStyle3Character({ outfitColor: 0xf59e0b, accentColor: 0xfef3c7 });
+c1.root.position.set(-1.85, 0.12, 0);
+c1.armL.shoulder.rotation.z = -0.14;
+c1.armL.elbow.rotation.x = -0.22;
+c1.armR.shoulder.rotation.z = 0.14;
+c1.armR.elbow.rotation.x = -0.22;
+scene.add(c1.root);
+
+// 2. Center: Konbini Clerk Variant — Friendly Wave Pose (elbow bent naturally!)
+const c2 = createStyle3Character({ outfitColor: 0x10b981, accentColor: 0xd1fae5, isClerk: true });
+c2.root.position.set(0.0, 0.12, 0);
+c2.armL.shoulder.rotation.z = -0.16;
+c2.armL.elbow.rotation.x = -0.25;
+c2.armR.shoulder.rotation.set(-0.35, 0, 1.35);
+c2.armR.elbow.rotation.set(0, 0, 1.15);
+c2.headRig.rotation.z = -0.06;
+scene.add(c2.root);
+
+// 3. Right: 3/4 Side View — Pointing / Explaining Pose (proving zero disconnected joints!)
+const c3 = createStyle3Character({ outfitColor: 0x3b82f6, accentColor: 0xdbeafe });
+c3.root.position.set(1.85, 0.12, 0);
+c3.root.rotation.y = -0.58;
+c3.armL.shoulder.rotation.z = -0.18;
+c3.armL.elbow.rotation.x = -0.30;
+c3.armR.shoulder.rotation.set(-1.15, 0, 0.25);
+c3.armR.elbow.rotation.set(-0.35, 0, 0);
+scene.add(c3.root);
+
+renderer.render(scene, camera);
+window.__READY = true;
+</script>
+</body>
+</html>
