@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 02: Tokyo Metro Ticket Gate (入口 / 出口)</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #e8f4ff; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+
+const W = window.innerWidth || 1080;
+const H = window.innerHeight || 1920;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.10;
+document.body.appendChild(renderer.domElement);
+
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const scene = new THREE.Scene();
+
+// Bright airy Tokyo daytime sky visible through concourse glass wall
+function makeSkyTex() {
+  const c = document.createElement('canvas');
+  c.width = 64; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0.0, '#38bdf8');
+  g.addColorStop(0.55, '#bae6fd');
+  g.addColorStop(1.0, '#f0f9ff');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 512);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+scene.background = makeSkyTex();
+scene.fog = new THREE.Fog(0xeaf5ff, 18, 42);
+
+// Spacious 56-degree vertical FOV (anti-cramped standard)
+const camera = new THREE.PerspectiveCamera(56, W / H, 0.08, 70);
+
+// Crisp airy station lighting (daylight skylight + warm-white LED strips)
+scene.add(new THREE.HemisphereLight(0xf8fcff, 0xcbd5e1, 1.25));
+const sun = new THREE.DirectionalLight(0xfffaf0, 1.35);
+sun.position.set(5, 10, 7);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+scene.add(sun);
+
+const hallLight1 = new THREE.PointLight(0xffffff, 1.6, 18);
+hallLight1.position.set(0, 4.4, 2.5);
+scene.add(hallLight1);
+
+const hallLight2 = new THREE.PointLight(0xf0f9ff, 1.5, 18);
+hallLight2.position.set(0, 4.4, -4.0);
+scene.add(hallLight2);
+
+// ============================================================
+// Crisp High-Res Canvas Textures
+// ============================================================
+function makeFloorTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = '#e8eef5';
+  ctx.fillRect(0, 0, 256, 256); ctx.fillRect(256, 256, 256, 256);
+  ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 5;
+  ctx.strokeRect(0, 0, 256, 256); ctx.strokeRect(256, 0, 256, 256);
+  ctx.strokeRect(0, 256, 256, 256); ctx.strokeRect(256, 256, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(14, 18);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeOverheadSignTex(bgColor, kanji, kana, eng, arrowChar) {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 420;
+  const ctx = c.getContext('2d');
+  // Rounded dark frame
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 1024, 420);
+  // Colored top accent bar
+  ctx.fillStyle = bgColor;
+  ctx.fillRect(18, 18, 988, 384);
+  // Inner crisp white badge on left for big Kanji
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.roundRect(42, 42, 940, 336, 36); ctx.fill();
+  // Top strip inside badge
+  ctx.fillStyle = bgColor;
+  ctx.beginPath(); ctx.roundRect(42, 42, 940, 96, [36, 36, 0, 0]); ctx.fill();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 54px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(`${arrowChar}  ${eng}  (${kana})`, 512, 90);
+
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 175px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.fillText(kanji, 512, 258);
+
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeGateIndicatorTex(isExit, flashOn = false) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, 256, 256);
+  if (isExit) {
+    ctx.strokeStyle = flashOn ? '#ff3b3b' : '#ef4444';
+    ctx.lineWidth = 34;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(58, 58); ctx.lineTo(198, 198); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(198, 58); ctx.lineTo(58, 198); ctx.stroke();
+  } else {
+    ctx.fillStyle = flashOn ? '#4ade80' : '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(128, 206);
+    ctx.lineTo(50, 114);
+    ctx.lineTo(96, 114);
+    ctx.lineTo(96, 48);
+    ctx.lineTo(160, 48);
+    ctx.lineTo(160, 114);
+    ctx.lineTo(206, 114);
+    ctx.closePath();
+    ctx.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeICPadTex() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = '#bae6fd';
+  ctx.lineWidth = 14;
+  ctx.beginPath(); ctx.roundRect(18, 18, 220, 220, 32); ctx.stroke();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 96px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('IC', 128, 128);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeStationBannerTex() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 1024, 256);
+  ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 196, 1024, 60);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 84px sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('TOKYO METRO • SHIBUYA', 512, 102);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// ============================================================
+// EXTRA-WIDE AIRY TOKYO STATION CONCOURSE (12m wide x 20m deep x 5.2m tall)
+// ============================================================
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(16, 24),
+  new THREE.MeshStandardMaterial({ map: makeFloorTex(), roughness: 0.62 })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Iconic yellow Japanese tactile paving lines (点字ブロック)
+const tactileMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.55 });
+const tactileMain = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.012, 16), tactileMat);
+tactileMain.position.set(0.95, 0.006, 0);
+scene.add(tactileMain);
+const tactileCross = new THREE.Mesh(new THREE.BoxGeometry(9.0, 0.012, 0.36), tactileMat);
+tactileCross.position.set(0.0, 0.006, 2.35);
+scene.add(tactileCross);
+
+// High airy ceiling (5.2m) with glowing LED strips
+const ceiling = new THREE.Mesh(
+  new THREE.PlaneGeometry(16, 24),
+  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.85 })
+);
+ceiling.rotation.x = Math.PI / 2;
+ceiling.position.y = 5.2;
+scene.add(ceiling);
+
+const ledMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xe0f2fe, emissiveIntensity: 0.9 });
+for (const lx of [-3.6, 0.0, 3.6]) {
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.05, 18), ledMat);
+  strip.position.set(lx, 5.16, 0);
+  scene.add(strip);
+}
+
+// Far side walls (12m apart -> ultra spacious!)
+const wallMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.72 });
+const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 24), wallMat);
+leftWall.position.set(-6.0, 2.6, 0);
+scene.add(leftWall);
+const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.3, 5.2, 24), wallMat);
+rightWall.position.set(6.0, 2.6, 0);
+scene.add(rightWall);
+
+// Clean architectural columns along far sides
+const colMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 });
+for (const cz of [4.0, -2.5, -8.5]) {
+  for (const cx of [-4.9, 4.9]) {
+    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 5.2, 20), colMat);
+    col.position.set(cx, 2.6, cz);
+    col.castShadow = true;
+    scene.add(col);
+  }
+}
+
+// Distant sunlit platform glass wall & passing stylized Tokyo Metro train!
+const platformWall = new THREE.Mesh(
+  new THREE.BoxGeometry(12.2, 1.15, 0.25),
+  new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.5 })
+);
+platformWall.position.set(0, 0.58, -10.5);
+scene.add(platformWall);
+
+const stationBanner = new THREE.Mesh(
+  new THREE.BoxGeometry(6.8, 0.9, 0.16),
+  new THREE.MeshStandardMaterial({ map: makeStationBannerTex(), roughness: 0.35 })
+);
+stationBanner.position.set(0.3, 4.15, -9.8);
+scene.add(stationBanner);
+
+// Stylized soft-vinyl Tokyo Metro Train gliding past in the sunlit background
+const trainGroup = new THREE.Group();
+const trainBody = new THREE.Mesh(
+  new THREE.BoxGeometry(11.0, 2.35, 1.9),
+  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.32, metalness: 0.12 })
+);
+trainBody.position.y = 1.45;
+trainGroup.add(trainBody);
+const trainStripe = new THREE.Mesh(
+  new THREE.BoxGeometry(11.05, 0.38, 1.94),
+  new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.35 })
+);
+trainStripe.position.y = 1.15;
+trainGroup.add(trainStripe);
+const winMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.2 });
+for (let i = -4; i <= 4; i++) {
+  const win = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 1.96), winMat);
+  win.position.set(i * 1.15, 1.85, 0);
+  trainGroup.add(win);
+}
+trainGroup.position.set(-14, 0, -12.6);
+scene.add(trainGroup);
+
+// ============================================================
+// 5 JAPANESE IC TICKET GATE ISLANDS (4 Lanes: 2 Red Exit, 2 Green Entrance)
+// ============================================================
+const gateBodyMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.36, metalness: 0.15 });
+const gateTopMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.38 });
+const icPadMat = new THREE.MeshStandardMaterial({ map: makeICPadTex(), emissive: 0x0284c7, emissiveIntensity: 0.25 });
+const redFlapMat = new THREE.MeshStandardMaterial({ color: 0xef4444, roughness: 0.32 });
+const greenFlapMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.32 });
+
+const exitTexNormal = makeGateIndicatorTex(true, false);
+const exitTexFlash = makeGateIndicatorTex(true, true);
+const enterTexNormal = makeGateIndicatorTex(false, false);
+const enterTexFlash = makeGateIndicatorTex(false, true);
+
+const islandXs = [-2.30, -1.00, 0.30, 1.60, 2.90];
+const exitIndicators = [];
+const enterIndicators = [];
+let lane2FlapL, lane2FlapR, lane3FlapL, lane3FlapR;
+
+for (let i = 0; i < islandXs.length; i++) {
+  const gx = islandXs[i];
+  const g = new THREE.Group();
+  g.position.set(gx, 0, 0);
+
+  // Sleek rounded ticket gate island
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.94, 1.65), gateBodyMat);
+  body.position.y = 0.47; body.castShadow = true; body.receiveShadow = true;
+  g.add(body);
+
+  const topRail = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.08, 1.68), gateTopMat);
+  topRail.position.y = 0.96;
+  g.add(topRail);
+
+  // Blue IC Touch Pad tilted cleanly toward approaching commuter (+Z)
+  const pad = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.03, 0.26), icPadMat);
+  pad.position.set(0, 1.01, 0.54);
+  pad.rotation.x = 0.22;
+  g.add(pad);
+
+  // Front LED indicator screen facing +Z (left 2 islands = Red X for Exit lanes; right 3 = Green Arrow)
+  const isExitSide = i < 2;
+  const indMat = new THREE.MeshBasicMaterial({ map: isExitSide ? exitTexNormal : enterTexNormal });
+  const ind = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.24), indMat);
+  ind.position.set(0, 0.72, 0.835);
+  g.add(ind);
+  if (isExitSide) exitIndicators.push(indMat);
+  else enterIndicators.push(indMat);
+
+  scene.add(g);
+}
+
+// Flapper doors for Lane 2 (x = -0.35, RED EXIT) — slams shut on mistake!
+lane2FlapL = new THREE.Group(); lane2FlapL.position.set(-0.84, 0.56, 0.15);
+const f2l = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.05), redFlapMat);
+f2l.position.x = 0.23; lane2FlapL.add(f2l); scene.add(lane2FlapL);
+
+lane2FlapR = new THREE.Group(); lane2FlapR.position.set(0.14, 0.56, 0.15);
+const f2r = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.52, 0.05), redFlapMat);
+f2r.position.x = -0.23; lane2FlapR.add(f2r); scene.add(lane2FlapR);
+
+// Flapper doors for Lane 3 (x = +0.95, GREEN ENTRANCE) — stays open smoothly!
+lane3FlapL = new THREE.Group(); lane3FlapL.position.set(0.46, 0.56, 0.15);
+const f3l = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.52, 0.05), greenFlapMat);
+f3l.position.x = 0.22; lane3FlapL.add(f3l); scene.add(lane3FlapL);
+
+lane3FlapR = new THREE.Group(); lane3FlapR.position.set(1.44, 0.56, 0.15);
+const f3r = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.52, 0.05), greenFlapMat);
+f3r.position.x = -0.22; lane3FlapR.add(f3r); scene.add(lane3FlapR);
+
+// Overhead suspended Kanji signs (EXIT 出口 on left, ENTRANCE 入口 on right — sized for 9:16 framing)
+const poleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.4 });
+for (const px of [-0.82, -0.02, 0.62, 1.42]) {
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 2.0, 12), poleMat);
+  pole.position.set(px, 4.2, 0.0);
+  scene.add(pole);
+}
+
+const signExit = new THREE.Mesh(
+  new THREE.BoxGeometry(1.32, 0.72, 0.14),
+  new THREE.MeshStandardMaterial({ map: makeOverheadSignTex('#ef4444', '出口', 'でぐち', 'EXIT', '✕'), roughness: 0.32 })
+);
+signExit.position.set(-0.42, 3.05, 0.0);
+scene.add(signExit);
+
+const signEnter = new THREE.Mesh(
+  new THREE.BoxGeometry(1.32, 0.72, 0.14),
+  new THREE.MeshStandardMaterial({ map: makeOverheadSignTex('#16a34a', '入口', 'いりぐち', 'ENTER', '↓'), roughness: 0.32 })
+);
+signEnter.position.set(1.02, 3.05, 0.0);
+scene.add(signEnter);
+
+// Station Attendant Booth on far right (low 0.72m counter so attendant is clearly visible)
+const boothBase = new THREE.Mesh(
+  new THREE.BoxGeometry(1.7, 0.72, 2.2),
+  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42 })
+);
+boothBase.position.set(3.85, 0.36, -0.4);
+boothBase.castShadow = true;
+scene.add(boothBase);
+const boothTop = new THREE.Mesh(
+  new THREE.BoxGeometry(1.78, 0.08, 2.28),
+  new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.35 })
+);
+boothTop.position.set(3.85, 0.74, -0.4);
+scene.add(boothTop);
+
+// ============================================================
+// 3 AUDITED STYLE 3 CHARACTERS (Diverse cast, zero clipping!)
+// ============================================================
+// 1) Station Attendant (royal blue uniform + cap) beside right booth
+const attendant = createStyle3Character({
+  outfitStyle: 'salaryman',
+  hairStyle: 'cap',
+  outfitColor: 0x1d4ed8,
+  accentColor: 0xfacc15,
+  pantsColor: 0x1e293b,
+});
+attendant.root.position.set(2.85, 0.0, -1.65);
+attendant.root.rotation.y = -0.58; // angled cleanly toward entrance lanes
+scene.add(attendant.root);
+
+// 2) Morning Commuter (charcoal suit + glasses + spiky hair) exiting toward Lane 2
+const commuter = createStyle3Character({
+  outfitStyle: 'salaryman',
+  hairStyle: 'spiky',
+  outfitColor: 0x334155,
+  accentColor: 0x38bdf8,
+  pantsColor: 0x0f172a,
+  hasGlasses: true,
+});
+commuter.root.position.set(-0.35, 0.0, -3.2);
+commuter.root.rotation.y = 0.0; // facing +Z (coming out of Exit lane)
+scene.add(commuter.root);
+
+// 3) Student (cheerful rose-pink sweater + bob hair + backpack) breezing through Lane 4
+const student = createStyle3Character({
+  outfitStyle: 'casual',
+  hairStyle: 'bob',
+  outfitColor: 0xec4899,
+  accentColor: 0xfce7f3,
+  pantsColor: 0x1e293b,
+  hasBackpack: true,
+});
+student.root.position.set(2.25, 0.0, 2.8);
+student.root.rotation.y = Math.PI; // walking toward -Z (entering station)
+scene.add(student.root);
+
+// ============================================================
+// Matching Style 3 POV Hand holding a Green Japanese IC Card (Suica style!)
+// ============================================================
+const povHand = new THREE.Group();
+const pSleeve = new THREE.Mesh(
+  new THREE.CapsuleGeometry(0.068, 0.38, 10, 16),
+  new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.48 })
+);
+pSleeve.rotation.x = Math.PI / 2; pSleeve.position.set(0, 0, 0.30);
+povHand.add(pSleeve);
+const pCuff = new THREE.Mesh(
+  new THREE.TorusGeometry(0.066, 0.018, 10, 20),
+  new THREE.MeshStandardMaterial({ color: 0xe0f2fe, roughness: 0.5 })
+);
+pCuff.position.set(0, 0, 0.11);
+povHand.add(pCuff);
+const pPalm = new THREE.Mesh(
+  new THREE.SphereGeometry(0.075, 18, 14),
+  new THREE.MeshStandardMaterial({ color: 0xffdfc4, roughness: 0.42 })
+);
+pPalm.scale.set(1.0, 0.82, 1.12);
+povHand.add(pPalm);
+// Crisp green Japanese IC Card held cleanly in hand!
+const icCard = new THREE.Mesh(
+  new THREE.BoxGeometry(0.14, 0.012, 0.21),
+  new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.3 })
+);
+icCard.position.set(-0.02, 0.01, -0.11);
+povHand.add(icCard);
+const icStripe = new THREE.Mesh(
+  new THREE.BoxGeometry(0.142, 0.014, 0.045),
+  new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
+);
+icStripe.position.set(-0.02, 0.012, -0.05);
+povHand.add(icStripe);
+scene.add(povHand);
+
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function smooth(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+
+// ============================================================
+// CONTINUOUS 1-SHOT POV TIMELINE (0s -> 24s)
+// ============================================================
+window.renderAt = function(t) {
+  const blink = (t % 2.9) > 2.75;
+
+  // Train glides smoothly across the sunlit background
+  trainGroup.position.x = -14 + ((t * 2.2) % 30);
+
+  // Student walks briskly through green Entrance Lane 4 (z: +2.8 -> -7.5)
+  const stuZ = Math.max(-7.5, 2.8 - t * 1.15);
+  student.root.position.z = stuZ;
+  const stuSwing = stuZ > -7.4 ? Math.sin(t * 7.5) * 0.45 : 0;
+  student.legL.hip.rotation.x = stuSwing;
+  student.legR.hip.rotation.x = -stuSwing;
+  student.armL.shoulder.rotation.x = -stuSwing * 0.7;
+  student.armR.shoulder.rotation.x = stuSwing * 0.7;
+  student.setMood('smile', blink);
+
+  // Commuter walks toward Exit Lane 2 then pauses politely when alarm rings!
+  const comP = smooth(t / 3.6);
+  commuter.root.position.z = -3.4 + 1.9 * comP;
+  const comWalk = (t < 3.5) ? Math.sin(t * 6.8) * 0.38 : 0;
+  commuter.legL.hip.rotation.x = comWalk;
+  commuter.legR.hip.rotation.x = -comWalk;
+  commuter.armL.shoulder.rotation.set(-comWalk * 0.6, 0, -0.14);
+  commuter.armR.shoulder.rotation.set(comWalk * 0.6, 0, 0.14);
+  commuter.headRig.rotation.set(0, 0, 0);
+  commuter.setMood('smile', (t + 1.0) % 3.1 > 2.95);
+
+  // Default relaxed Attendant pose
+  attendant.armL.shoulder.rotation.set(0, 0, -0.14);
+  attendant.armL.elbow.rotation.set(-0.2, 0, 0);
+  attendant.armR.shoulder.rotation.set(0, 0, 0.14);
+  attendant.armR.elbow.rotation.set(-0.2, 0, 0);
+  attendant.torsoRig.rotation.set(0, 0, 0);
+  attendant.headRig.rotation.set(0, 0, 0);
+  attendant.setMood('smile', blink);
+
+  // Default open flappers & normal indicators
+  lane2FlapL.rotation.y = -1.42;
+  lane2FlapR.rotation.y = 1.42;
+  lane3FlapL.rotation.y = -1.42;
+  lane3FlapR.rotation.y = 1.42;
+  exitIndicators.forEach(m => { m.map = exitTexNormal; });
+  enterIndicators.forEach(m => { m.map = enterTexNormal; });
+
+  let camX = -0.85, camY = 1.56, camZ = 5.4;
+  let lookX = 0.05, lookY = 1.72, lookZ = 0.0;
+
+  if (t < 3.4) {
+    // 1. Diagonal approach across airy Tokyo Metro concourse toward Lane 2 (RED EXIT)
+    const p = smooth(t / 3.4);
+    camX = -1.05 + 0.70 * p;
+    camY = 1.58 - 0.04 * p + Math.abs(Math.sin(t * 7.0)) * 0.025;
+    camZ = 5.4 - 3.65 * p; // arrives at z = 1.75
+    lookX = 0.05 - 0.35 * p;
+    lookY = 1.85 - 0.42 * p;
+    lookZ = 0.0;
+    povHand.visible = false;
+  } else if (t < 7.0) {
+    // 2. MISTAKE: Tapping IC card on RED EXIT gate -> doors SLAM SHUT + red X flashes!
+    const lt = t - 3.4;
+    const tap = Math.sin(clamp01(lt / 0.85) * Math.PI);
+    const slam = smooth((lt - 0.35) / 0.18);
+    const recoil = smooth((lt - 0.45) / 0.45);
+    const flash = (lt > 0.35 && Math.sin(t * 24) > 0);
+    if (flash) exitIndicators.forEach(m => { m.map = exitTexFlash; });
+
+    // Flappers snap closed!
+    lane2FlapL.rotation.y = -1.42 * (1 - slam);
+    lane2FlapR.rotation.y = 1.42 * (1 - slam);
+
+    const shake = (lt > 0.35 && lt < 0.85) ? Math.sin(t * 55) * 0.025 : 0;
+    camX = -0.35 + shake;
+    camY = 1.54 + shake * 0.5;
+    camZ = 1.75 + 0.55 * recoil;
+    lookX = -0.32;
+    lookY = 1.38 + 0.35 * recoil;
+    lookZ = 0.0;
+
+    povHand.visible = lt < 1.5;
+    povHand.position.set(0.18, 1.12 - 0.10 * tap, 1.15 - 0.52 * tap);
+    povHand.rotation.set(-0.18 * tap, 0.1, 0);
+
+    commuter.setMood('surprised', false);
+    commuter.headRig.rotation.z = 0.12 * slam;
+    attendant.headRig.rotation.y = 0.35 * slam;
+    attendant.setMood('awkward', blink);
+  } else if (t < 12.8) {
+    // 3. 1-SECOND KANJI BREAKDOWN: Wide airy view framing BOTH overhead 出口 (red) & 入口 (green) signs 100% uncropped!
+    const lt = t - 7.0;
+    const p = smooth(lt / 0.85);
+    lane2FlapL.rotation.y = 0;
+    lane2FlapR.rotation.y = 0;
+
+    camX = -0.35 + 0.65 * p; // centers at x = +0.30 right between -0.42 (出口) and +1.02 (入口)
+    camY = 1.54 + 0.08 * p;
+    camZ = 2.30 + 2.35 * p; // steps back cleanly to z = 4.65 so BOTH signs have generous side margins!
+    lookX = 0.30;
+    lookY = 2.45;
+    lookZ = 0.0;
+    povHand.visible = false;
+
+    commuter.setMood('awkward', blink);
+    attendant.armL.shoulder.rotation.set(-0.45, 0, -0.85 * p);
+    attendant.setMood('smile', blink);
+  } else if (t < 16.8) {
+    // 4. INSTANT FIX: Step right to GREEN 入口 lane, tap IC card, glide smoothly inside!
+    const lt = t - 12.8;
+    const shiftP = smooth(lt / 1.1);
+    const tap = Math.sin(clamp01((lt - 0.9) / 0.85) * Math.PI);
+    const walkP = smooth((lt - 1.35) / 2.55);
+
+    if (lt > 1.25 && lt < 2.2) {
+      enterIndicators.forEach(m => { m.map = enterTexFlash; });
+    }
+
+    camX = 0.30 * (1 - shiftP) + 0.95 * shiftP;
+    camY = 1.62 - 0.08 * walkP + Math.abs(Math.sin(lt * 7.0)) * 0.02 * (walkP > 0.05 && walkP < 0.95 ? 1 : 0);
+    camZ = 4.65 - 2.95 * shiftP - 0.95 * walkP; // ends smoothly at z = 0.75 (3.06m from attendant!)
+    lookX = 0.30 * (1 - shiftP) + 0.95 * shiftP + 1.90 * walkP; // smoothly pans to 2.85 (centered on Attendant!)
+    lookY = 2.45 * (1 - shiftP) + 1.25 * shiftP;
+    lookZ = 0.0 * (1 - walkP) + (-1.65) * walkP;
+
+    povHand.visible = lt > 0.85 && lt < 2.15;
+    povHand.position.set(1.48, 1.12 - 0.11 * tap, 1.05 - 0.50 * tap);
+    povHand.rotation.set(-0.20 * tap, 0.05, 0);
+
+    // Attendant bows warmly & speaks "Kochira ga iriguchi desu yo!"
+    const bow = Math.sin(clamp01((lt - 2.0) / 1.6) * Math.PI) * 0.28;
+    attendant.torsoRig.rotation.x = bow;
+    attendant.armL.shoulder.rotation.set(-0.3, 0, -0.95);
+    attendant.armL.elbow.rotation.set(0, 0, -0.5);
+    attendant.setMood((lt > 2.1 && lt < 3.8 && Math.sin(t * 18) > 0) ? 'talk' : 'smile', blink);
+  } else {
+    // 5. HAPPY RESOLUTION: Steady airy medium-wide shot (3.06m from Attendant — ZERO face zoom!)
+    camX = 0.95 + Math.sin(t * 1.4) * 0.02;
+    camY = 1.54 + Math.cos(t * 1.2) * 0.012;
+    camZ = 0.75;
+    lookX = 2.85;
+    lookY = 1.25;
+    lookZ = -1.65;
+    povHand.visible = false;
+
+    attendant.armR.shoulder.rotation.set(-0.35, 0, 1.25);
+    attendant.armR.elbow.rotation.set(0, 0, 1.02 + Math.sin(t * 7.5) * 0.22);
+    attendant.headRig.rotation.z = -0.05 + Math.sin(t * 2.2) * 0.04;
+    attendant.setMood('smile', blink);
+  }
+
+  camera.position.set(camX, camY, camZ);
+  camera.lookAt(lookX, lookY, lookZ);
+  renderer.render(scene, camera);
+};
+
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>

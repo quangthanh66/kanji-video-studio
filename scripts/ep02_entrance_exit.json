@@ -1,7 +1,7 @@
 {
   "id": "ep02",
   "day": 2,
-  "status": "planned",
+  "status": "ready_to_render",
   "title": "Walking Into the Exit-Only Station Gate",
   "title_vi": "Đi nhầm vào cổng RA ở nhà ga tàu điện",
   "output_name": "ep02_entrance_exit_pov3d",

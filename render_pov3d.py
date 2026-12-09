@@ -144,6 +144,30 @@ def ensure_pov_foley(sfx_dir: Path):
         rattle = np.random.default_rng(42).normal(0, 1, len(t)) * np.exp(-t * 25) * 0.22
         save_wav(thud_p, (sig * 0.8 + rattle) * 0.85)
 
+    # Tokyo Metro ticket gate error double-beep ("BEEP-BEEP!")
+    err_p = sfx_dir / "gate_error_beep.wav"
+    if not err_p.exists():
+        segs = []
+        for _ in range(2):
+            dur = 0.14
+            t = np.linspace(0, dur, int(SR * dur), False)
+            tone = (0.65 * np.sin(2 * math.pi * 620 * t) + 0.35 * np.sin(2 * math.pi * 930 * t)) * np.exp(-t * 6.0)
+            segs.append(tone)
+            segs.append(np.zeros(int(SR * 0.06)))
+        save_wav(err_p, np.concatenate(segs) * 0.72)
+
+    # Iconic Japanese IC card (Suica/Pasmo) happy "PI-PI!" ping
+    ic_p = sfx_dir / "ic_card_ping.wav"
+    if not ic_p.exists():
+        segs = []
+        for freq in [1760.0, 2349.3]:
+            dur = 0.085
+            t = np.linspace(0, dur, int(SR * dur), False)
+            env = np.minimum(1.0, t / 0.006) * np.exp(-t * 18.0)
+            segs.append(np.sin(2 * math.pi * freq * t) * env)
+            segs.append(np.zeros(int(SR * 0.025)))
+        save_wav(ic_p, np.concatenate(segs) * 0.68)
+
 
 def detect_gpu_encoder() -> tuple[str, list[str]]:
     """Auto-detect the fastest working hardware H.264 encoder on this local machine."""
@@ -367,11 +391,15 @@ def main():
             if i1 > i0:
                 audio[i0:i1] += raw[: i1 - i0] * gain
 
+        sfx_list = ep.get("sfx", [])
+        mistake_sfx = sfx_dir / ("gate_error_beep.wav" if "gate_error_beep" in sfx_list else "door_thud.wav")
+        success_sfx = sfx_dir / ("ic_card_ping.wav" if "ic_card_ping" in sfx_list else "konbini_chime.wav")
+
         place_wav(wavs[0], t0, 1.0)
-        place_wav(sfx_dir / "door_thud.wav", t_mistake, 0.75)
+        place_wav(mistake_sfx, t_mistake, 0.78)
         place_wav(wavs[1], t_break, 1.0)
         place_wav(wavs[2], t_fix, 1.0)
-        place_wav(sfx_dir / "konbini_chime.wav", t_fix + 0.3, 0.55)
+        place_wav(success_sfx, t_fix + 0.95, 0.65)
         place_wav(npc_wav, t_npc, 0.95)
         place_wav(wavs[3], t_end, 1.0)
 
