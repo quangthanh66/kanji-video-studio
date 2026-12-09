@@ -48,17 +48,29 @@
         "pan_y1": 15
       },
       "kanji_button": {
-        "x": 758,
-        "y": 1005,
-        "size": 104,
+        "x": 654,
+        "y": 997,
+        "size": 84,
         "kanji": "辛",
         "tag": "幸 = Happy?!",
         "tag_t": 0.9
       },
       "sfx_events": [
-        { "name": "shop_bell", "at": 0.0, "vol": 0.85 },
-        { "name": "ramen_sizzle", "at": 0.1, "vol": 0.45 },
-        { "name": "ticket_beep", "at": 1.55, "vol": 0.9 }
+        {
+          "name": "shop_bell",
+          "at": 0.0,
+          "vol": 0.85
+        },
+        {
+          "name": "ramen_sizzle",
+          "at": 0.1,
+          "vol": 0.45
+        },
+        {
+          "name": "ticket_beep",
+          "at": 1.55,
+          "vol": 0.9
+        }
       ],
       "lines": [
         {
@@ -102,8 +114,16 @@
         "text": "辛 = SPICY!!"
       },
       "sfx_events": [
-        { "name": "ramen_sizzle", "at": 0.0, "vol": 0.45 },
-        { "name": "boom", "at": 1.45, "vol": 0.9 }
+        {
+          "name": "ramen_sizzle",
+          "at": 0.0,
+          "vol": 0.45
+        },
+        {
+          "name": "boom",
+          "at": 1.45,
+          "vol": 0.9
+        }
       ],
       "lines": [
         {
@@ -147,8 +167,16 @@
         "cta": "SEND TO A FRIEND WHO'D ORDER THIS!"
       },
       "sfx_events": [
-        { "name": "pop", "at": 0.25, "vol": 0.8 },
-        { "name": "ding", "at": 2.4, "vol": 0.7 }
+        {
+          "name": "pop",
+          "at": 0.25,
+          "vol": 0.8
+        },
+        {
+          "name": "ding",
+          "at": 2.4,
+          "vol": 0.7
+        }
       ],
       "lines": [
         {

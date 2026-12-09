@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Happy Ramen</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #0c0907; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+<script type="module">
+import * as THREE from './three.module.js';
+
+const W = window.innerWidth || 540;
+const H = window.innerHeight || 960;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x1b120d);
+scene.fog = new THREE.FogExp2(0x1b120d, 0.042);
+
+const camera = new THREE.PerspectiveCamera(42, W / H, 0.1, 60);
+
+// Warm cinematic Pixar-inspired lighting
+const hemi = new THREE.HemisphereLight(0xffe6c2, 0x3b2316, 0.95);
+scene.add(hemi);
+
+const keyLight = new THREE.DirectionalLight(0xfff1d6, 1.55);
+keyLight.position.set(3.5, 6.0, 5.0);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+scene.add(keyLight);
+
+const rimLight = new THREE.DirectionalLight(0xffb454, 0.9);
+rimLight.position.set(-4.0, 3.5, -3.5);
+scene.add(rimLight);
+
+const lanternLight1 = new THREE.PointLight(0xffaa44, 3.2, 12);
+lanternLight1.position.set(-2.2, 2.8, -1.5);
+scene.add(lanternLight1);
+
+const lanternLight2 = new THREE.PointLight(0xff9933, 2.8, 12);
+lanternLight2.position.set(2.2, 2.7, -2.5);
+scene.add(lanternLight2);
+
+// Shared stylized materials
+const matWoodDark = new THREE.MeshStandardMaterial({ color: 0x3d2415, roughness: 0.72 });
+const matWoodWarm = new THREE.MeshStandardMaterial({ color: 0x6f4226, roughness: 0.58 });
+const matWoodLight = new THREE.MeshStandardMaterial({ color: 0x9b643c, roughness: 0.52 });
+const matCream = new THREE.MeshStandardMaterial({ color: 0xf4eee2, roughness: 0.45 });
+const matMetal = new THREE.MeshStandardMaterial({ color: 0x8e99a8, roughness: 0.32, metalness: 0.65 });
+const matNavy = new THREE.MeshStandardMaterial({ color: 0x1e2c44, roughness: 0.78 });
+const matSkin = new THREE.MeshStandardMaterial({ color: 0xf4c29f, roughness: 0.55 });
+const matEgg = new THREE.MeshStandardMaterial({ color: 0xfbf8f1, roughness: 0.42 });
+const matYellow = new THREE.MeshStandardMaterial({ color: 0xffd22e, roughness: 0.62 });
+const matOrange = new THREE.MeshStandardMaterial({ color: 0xff7a1a, roughness: 0.42 });
+const matRedPack = new THREE.MeshStandardMaterial({ color: 0xd92d3a, roughness: 0.52 });
+const matBlush = new THREE.MeshStandardMaterial({ color: 0xff7b88, roughness: 0.8 });
+const matDarkEye = new THREE.MeshStandardMaterial({ color: 0x151110, roughness: 0.12 });
+const matWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
+const matLantern = new THREE.MeshStandardMaterial({ color: 0xffe49e, emissive: 0xff9d2e, emissiveIntensity: 1.35, roughness: 0.4 });
+const matRedBtn = new THREE.MeshStandardMaterial({ color: 0xff2838, emissive: 0xd91424, emissiveIntensity: 0.95, roughness: 0.22 });
+const matSweat = new THREE.MeshStandardMaterial({ color: 0x56ccf2, emissive: 0x1b8ec2, emissiveIntensity: 0.35, roughness: 0.15 });
+
+// Helper: build Japanese paper lantern
+function makeLantern(x, y, z, scale = 1.0) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 16), matLantern);
+  body.scale.set(0.85, 1.25, 0.85);
+  g.add(body);
+  const capT = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.08, 16), matWoodDark);
+  capT.position.y = 0.39;
+  g.add(capT);
+  const capB = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.12, 0.07, 16), matWoodDark);
+  capB.position.y = -0.39;
+  g.add(capB);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 1.2, 8), matWoodDark);
+  cord.position.y = 0.98;
+  g.add(cord);
+  g.position.set(x, y, z);
+  g.scale.setScalar(scale);
+  return g;
+}
+
+// Helper: build fully rigged 3D Kracky chick!
+function createKracky() {
+  const root = new THREE.Group();
+
+  // Cracked eggshell bottom cup
+  const shellGroup = new THREE.Group();
+  const shellGeo = new THREE.SphereGeometry(0.56, 28, 20, 0, Math.PI * 2, Math.PI * 0.46, Math.PI * 0.54);
+  const shell = new THREE.Mesh(shellGeo, matEgg);
+  shell.position.y = 0.58;
+  shell.castShadow = true;
+  shellGroup.add(shell);
+
+  // Cracked zig-zag eggshell rim teeth
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 4), matEgg);
+    tooth.position.set(Math.cos(a) * 0.53, 0.65, Math.sin(a) * 0.53);
+    tooth.rotation.y = -a;
+    shellGroup.add(tooth);
+  }
+  root.add(shellGroup);
+
+  // Cute orange feet
+  const footL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.24), matOrange);
+  footL.position.set(-0.20, 0.04, 0.08);
+  root.add(footL);
+  const footR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.06, 0.24), matOrange);
+  footR.position.set(0.20, 0.04, 0.08);
+  root.add(footR);
+
+  // Upper body + head rig (bounces/tilts)
+  const headRig = new THREE.Group();
+  headRig.position.y = 0.92;
+  root.add(headRig);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.54, 30, 24), matYellow);
+  head.scale.set(1.03, 0.98, 0.96);
+  head.castShadow = true;
+  headRig.add(head);
+
+  // Fluffy head feather tuft (3 cute cones)
+  for (const [dx, dy, rz, s] of [[-0.06, 0.55, 0.25, 1.0], [0.05, 0.58, -0.18, 1.15], [0.14, 0.51, -0.45, 0.8]]) {
+    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.08 * s, 0.22 * s, 10), matYellow);
+    tuft.position.set(dx, dy, 0.02);
+    tuft.rotation.z = rz;
+    headRig.add(tuft);
+  }
+
+  // Cute Red Backpack on back!
+  const pack = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.54, 0.28), matRedPack);
+  pack.position.set(0, -0.10, -0.50);
+  pack.castShadow = true;
+  headRig.add(pack);
+  const pocket = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.24, 0.12), matRedPack);
+  pocket.position.set(0, -0.20, -0.63);
+  headRig.add(pocket);
+  for (const sx of [-0.30, 0.30]) {
+    const strap = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.045, 10, 18), matRedPack);
+    strap.position.set(sx, -0.06, -0.22);
+    strap.rotation.y = Math.PI / 2;
+    headRig.add(strap);
+  }
+
+  // Eyes with animated eyelids & sclera + highlight sparkle
+  function makeEye(side) {
+    const eg = new THREE.Group();
+    eg.position.set(side * 0.21, 0.08, 0.44);
+    const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.13, 18, 14), matWhite);
+    sclera.scale.set(1.0, 1.08, 0.65);
+    eg.add(sclera);
+    const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 14), matDarkEye);
+    pupil.position.set(0, 0, 0.055);
+    eg.add(pupil);
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), matWhite);
+    glint.position.set(0.035, 0.04, 0.12);
+    eg.add(glint);
+    // Upper eyelid cap for real blinking & deadpan half-lids
+    const lid = new THREE.Mesh(
+      new THREE.SphereGeometry(0.142, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52),
+      matYellow
+    );
+    lid.scale.set(1.02, 1.08, 0.72);
+    lid.rotation.x = -1.15; // open
+    eg.add(lid);
+    return { group: eg, pupil, lid };
+  }
+  const eyeL = makeEye(-1);
+  const eyeR = makeEye(1);
+  headRig.add(eyeL.group, eyeR.group);
+
+  // Expressive eyebrows
+  const browMat = new THREE.MeshStandardMaterial({ color: 0xb36812, roughness: 0.7 });
+  const browL = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.042, 0.04), browMat);
+  browL.position.set(-0.22, 0.26, 0.48);
+  headRig.add(browL);
+  const browR = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.042, 0.04), browMat);
+  browR.position.set(0.22, 0.26, 0.48);
+  headRig.add(browR);
+
+  // Rosy blush cheeks
+  for (const sx of [-0.34, 0.34]) {
+    const blush = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), matBlush);
+    blush.scale.set(1.1, 0.65, 0.35);
+    blush.position.set(sx, -0.06, 0.41);
+    headRig.add(blush);
+  }
+
+  // Articulated Upper + Lower Beak (real talking animation!)
+  const beakTop = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.24, 14), matOrange);
+  beakTop.rotation.x = Math.PI / 2;
+  beakTop.position.set(0, -0.02, 0.56);
+  headRig.add(beakTop);
+
+  const beakBot = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.18, 14), matOrange);
+  beakBot.rotation.x = Math.PI / 2 + 0.25;
+  beakBot.position.set(0, -0.09, 0.53);
+  headRig.add(beakBot);
+
+  // Articulated Left & Right Wings
+  const wingLPivot = new THREE.Group();
+  wingLPivot.position.set(-0.48, -0.05, 0.06);
+  const wingLMesh = new THREE.Mesh(new THREE.SphereGeometry(0.20, 16, 12), matYellow);
+  wingLMesh.scale.set(1.45, 0.62, 0.72);
+  wingLMesh.position.set(-0.16, 0, 0);
+  wingLPivot.add(wingLMesh);
+  headRig.add(wingLPivot);
+
+  const wingRPivot = new THREE.Group();
+  wingRPivot.position.set(0.48, -0.05, 0.06);
+  const wingRMesh = new THREE.Mesh(new THREE.SphereGeometry(0.20, 16, 12), matYellow);
+  wingRMesh.scale.set(1.45, 0.62, 0.72);
+  wingRMesh.position.set(0.16, 0, 0);
+  wingRPivot.add(wingRMesh);
+  headRig.add(wingRPivot);
+
+  // Sweat drops (shown during panic!)
+  const sweats = [];
+  for (let i = 0; i < 4; i++) {
+    const sw = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.14, 10), matSweat);
+    sw.visible = false;
+    headRig.add(sw);
+    sweats.push(sw);
+  }
+
+  return { root, headRig, eyeL, eyeR, browL, browR, beakTop, beakBot, wingLPivot, wingRPivot, sweats, footL, footR };
+}
+
+// ============================================================
+// SHOT 1 GROUP: Tokyo Ramen Ticket Vending Machine + POV Hand + Kracky
+// ============================================================
+const shot1 = new THREE.Group();
+scene.add(shot1);
+
+// Background cozy ramen shop wall & lanterns
+const bgWall1 = new THREE.Mesh(new THREE.BoxGeometry(12, 9, 0.3), matWoodDark);
+bgWall1.position.set(-1.0, 2.2, -4.5);
+shot1.add(bgWall1);
+shot1.add(makeLantern(-2.3, 3.0, -2.8, 1.1));
+shot1.add(makeLantern(-0.7, 2.9, -3.5, 0.85));
+
+// Ticket Vending Machine on right side
+const machine = new THREE.Group();
+machine.position.set(0.75, 1.4, -0.5);
+const mBody = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.4, 1.1), matCream);
+mBody.castShadow = true;
+mBody.receiveShadow = true;
+machine.add(mBody);
+const mHeader = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.65, 1.14), new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
+mHeader.position.y = 1.9;
+machine.add(mHeader);
+
+// Grid of blank ticket buttons + 1 glowing RED button!
+let redButtonMesh = null;
+const btnCols = 3, btnRows = 5;
+for (let r = 0; r < btnRows; r++) {
+  for (let c = 0; c < btnCols; c++) {
+    const isRed = (r === 2 && c === 0);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.56, 0.12), matMetal);
+    const bx = -0.68 + c * 0.66;
+    const by = 1.10 - r * 0.66;
+    frame.position.set(bx, by, 0.56);
+    machine.add(frame);
+
+    const btn = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.10), isRed ? matRedBtn : matWhite);
+    btn.position.set(bx, by, 0.61);
+    machine.add(btn);
+    if (isRed) redButtonMesh = btn;
+  }
+}
+// Ledge for Kracky on left of machine
+const ledge = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.14, 0.95), matCream);
+ledge.position.set(-1.68, -0.55, 0.35);
+ledge.receiveShadow = true;
+machine.add(ledge);
+shot1.add(machine);
+
+// Kracky on ledge in Shot 1
+const kracky1 = createKracky();
+kracky1.root.position.set(-0.92, 0.92, -0.05);
+kracky1.root.rotation.y = 0.25;
+kracky1.root.scale.setScalar(0.95);
+shot1.add(kracky1.root);
+
+// 3D POV Human Hand & Finger reaching from bottom-right!
+const povHand = new THREE.Group();
+const armMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.8, 18), matSkin);
+armMesh.rotation.z = 0.45;
+armMesh.rotation.x = -0.35;
+armMesh.position.set(0.35, -0.85, 0.55);
+povHand.add(armMesh);
+const palmMesh = new THREE.Mesh(new THREE.SphereGeometry(0.30, 18, 14), matSkin);
+palmMesh.scale.set(1.05, 0.85, 1.25);
+povHand.add(palmMesh);
+const fingerMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.52, 8, 14), matSkin);
+fingerMesh.rotation.x = Math.PI / 2 - 0.35;
+fingerMesh.rotation.z = 0.18;
+fingerMesh.position.set(-0.10, 0.18, -0.36);
+povHand.add(fingerMesh);
+shot1.add(povHand);
+
+// ============================================================
+// SHOT 2 GROUP: Ramen Counter + Polite 3D Chef + Fiery Spicy Ramen + Panicking Kracky
+// ============================================================
+const shot2 = new THREE.Group();
+scene.add(shot2);
+
+const counterTop = new THREE.Mesh(new THREE.BoxGeometry(8, 0.22, 3.2), matWoodWarm);
+counterTop.position.set(0, 0.0, 0.2);
+counterTop.receiveShadow = true;
+shot2.add(counterTop);
+const backBar = new THREE.Mesh(new THREE.BoxGeometry(8, 0.35, 0.8), matWoodLight);
+backBar.position.set(0, 0.55, -1.2);
+shot2.add(backBar);
+const kitchenWall = new THREE.Mesh(new THREE.BoxGeometry(10, 7, 0.3), matWoodDark);
+kitchenWall.position.set(0, 2.5, -3.4);
+shot2.add(kitchenWall);
+shot2.add(makeLantern(-1.6, 3.3, -1.6, 1.0));
+shot2.add(makeLantern(0.2, 3.35, -1.8, 1.05));
+shot2.add(makeLantern(1.9, 3.3, -1.6, 1.0));
+
+// Polite 3D Japanese Ramen Chef behind counter
+const chef = new THREE.Group();
+chef.position.set(0.55, 0.45, -1.85);
+const chefTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 1.25, 20), matNavy);
+chefTorso.position.y = 0.62;
+chef.add(chefTorso);
+const chefHeadRig = new THREE.Group();
+chefHeadRig.position.y = 1.56;
+chef.add(chefHeadRig);
+const chefHead = new THREE.Mesh(new THREE.SphereGeometry(0.44, 24, 20), matSkin);
+chefHead.scale.set(0.95, 1.05, 0.95);
+chefHeadRig.add(chefHead);
+const chefHair = new THREE.Mesh(new THREE.SphereGeometry(0.46, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0x26262a, roughness: 0.8 }));
+chefHair.position.y = 0.04;
+chefHeadRig.add(chefHair);
+const headband = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.075, 10, 24), matNavy);
+headband.rotation.x = Math.PI / 2;
+headband.position.y = 0.22;
+chefHeadRig.add(headband);
+for (const sx of [-0.15, 0.15]) {
+  const ce = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 10), matDarkEye);
+  ce.position.set(sx, 0.05, 0.39);
+  chefHeadRig.add(ce);
+  const cb = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.03, 0.03), new THREE.MeshStandardMaterial({ color: 0x26262a }));
+  cb.position.set(sx, 0.15, 0.39);
+  chefHeadRig.add(cb);
+}
+const chefSmile = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.018, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x8a4b38 }));
+chefSmile.rotation.z = Math.PI;
+chefSmile.position.set(0, -0.10, 0.39);
+chefHeadRig.add(chefSmile);
+shot2.add(chef);
+
+// Fiery Red 3D Spicy Ramen Bowl!
+const bowlGroup = new THREE.Group();
+bowlGroup.position.set(0.32, 0.12, 0.65);
+const bowlOuter = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.68, 0.36, 0.44, 28, 1, false),
+  new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.35 })
+);
+bowlOuter.position.y = 0.22;
+bowlOuter.castShadow = true;
+bowlGroup.add(bowlOuter);
+const broth = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.63, 0.63, 0.05, 28),
+  new THREE.MeshStandardMaterial({ color: 0xe61c1c, emissive: 0x991100, emissiveIntensity: 0.65, roughness: 0.15 })
+);
+broth.position.y = 0.41;
+bowlGroup.add(broth);
+// Noodles, Chashu pork, Egg, Chili mound, Nori
+const chiliMound = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 16), new THREE.MeshStandardMaterial({ color: 0xff2200, emissive: 0xaa1100, emissiveIntensity: 0.4, roughness: 0.85 }));
+chiliMound.position.set(0, 0.48, 0.02);
+bowlGroup.add(chiliMound);
+for (const [cx, cz] of [[-0.24, -0.14], [-0.14, 0.16]]) {
+  const pork = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.04, 16), new THREE.MeshStandardMaterial({ color: 0xd99b78, roughness: 0.6 }));
+  pork.position.set(cx, 0.45, cz);
+  bowlGroup.add(pork);
+}
+const eggW = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 10), matWhite);
+eggW.scale.set(1.1, 0.4, 0.85);
+eggW.position.set(0.28, 0.44, 0.10);
+bowlGroup.add(eggW);
+const eggY = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 10), matOrange);
+eggY.scale.set(1.0, 0.5, 0.9);
+eggY.position.set(0.28, 0.47, 0.10);
+bowlGroup.add(eggY);
+const nori = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.02), new THREE.MeshStandardMaterial({ color: 0x16291a, roughness: 0.9 }));
+nori.position.set(0.32, 0.56, -0.34);
+nori.rotation.set(-0.25, -0.4, 0.1);
+bowlGroup.add(nori);
+// 16 animated 3D steam puffs rising from the spicy ramen!
+const steamPuffs = [];
+const steamMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.28, roughness: 1.0, depthWrite: false });
+for (let i = 0; i < 16; i++) {
+  const puff = new THREE.Mesh(new THREE.SphereGeometry(0.11 + (i % 3) * 0.04, 10, 8), steamMat.clone());
+  bowlGroup.add(puff);
+  steamPuffs.push({ mesh: puff, phase: i / 16, sx: ((i * 7) % 10 - 4.5) * 0.07, sz: ((i * 3) % 10 - 4.5) * 0.06 });
+}
+shot2.add(bowlGroup);
+
+// Kracky on counter in Shot 2
+const kracky2 = createKracky();
+kracky2.root.position.set(-0.82, 0.12, 0.38);
+kracky2.root.rotation.y = 0.35;
+kracky2.root.scale.setScalar(0.88);
+shot2.add(kracky2.root);
+
+// ============================================================
+// SHOT 3 GROUP: Kracky Deadpan Close-Up under Warm Wooden Ceiling
+// ============================================================
+const shot3 = new THREE.Group();
+scene.add(shot3);
+
+const ceiling3 = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 10), matWoodDark);
+ceiling3.position.set(0, 3.6, -2.0);
+shot3.add(ceiling3);
+for (let i = -3; i <= 3; i++) {
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(10, 0.26, 0.32), matWoodWarm);
+  beam.position.set(0, 3.35, -0.5 - i * 1.1);
+  shot3.add(beam);
+}
+const wall3 = new THREE.Mesh(new THREE.BoxGeometry(10, 7, 0.3), matWoodDark);
+wall3.position.set(0, 1.0, -4.5);
+shot3.add(wall3);
+shot3.add(makeLantern(-1.7, 1.6, -2.8, 0.95));
+shot3.add(makeLantern(1.7, 1.5, -3.1, 0.9));
+const table3 = new THREE.Mesh(new THREE.BoxGeometry(6, 0.2, 2.5), matWoodWarm);
+table3.position.set(0, -0.08, 0);
+shot3.add(table3);
+
+const kracky3 = createKracky();
+kracky3.root.position.set(0.05, 0.0, 0.25);
+kracky3.root.scale.setScalar(1.22);
+shot3.add(kracky3.root);
+
+// Deterministic frame renderer exposed to Playwright!
+window.renderAt = function(shotIdx, t) {
+  shot1.visible = (shotIdx === 0);
+  shot2.visible = (shotIdx === 1);
+  shot3.visible = (shotIdx === 2);
+
+  // Flickering warm lantern ambiance
+  lanternLight1.intensity = 3.0 + 0.35 * Math.sin(t * 7.0);
+  lanternLight2.intensity = 2.7 + 0.30 * Math.cos(t * 6.2);
+
+  // Helper blink curve (blinks every ~2.4s)
+  const blinkPhase = (t % 2.4);
+  const isBlinking = (blinkPhase > 2.22 && blinkPhase < 2.36);
+
+  if (shotIdx === 0) {
+    // Camera: wide enough for 9:16 portrait so Kracky + red button + POV hand all fit cleanly
+    camera.position.set(-0.22 + Math.sin(t * 2.1) * 0.03, 1.38 + Math.cos(t * 1.7) * 0.025, 5.65 - Math.min(t, 4.0) * 0.06);
+    camera.lookAt(-0.18, 1.25, -0.35);
+
+    // Kracky excited bouncing + pointing wing + talking!
+    const bounce = Math.abs(Math.sin(t * 6.0)) * 0.12;
+    kracky1.root.position.y = 0.92 + bounce;
+    kracky1.headRig.rotation.z = Math.sin(t * 4.5) * 0.07;
+    kracky1.wingRPivot.rotation.z = 0.45 + Math.sin(t * 9.0) * 0.22; // eagerly pointing right at button!
+    kracky1.wingLPivot.rotation.z = -0.35 - Math.sin(t * 6.0) * 0.15;
+    kracky1.eyeL.lid.rotation.x = isBlinking ? 0.0 : -1.15;
+    kracky1.eyeR.lid.rotation.x = isBlinking ? 0.0 : -1.15;
+    kracky1.browL.position.y = 0.28; kracky1.browL.rotation.z = 0.12;
+    kracky1.browR.position.y = 0.28; kracky1.browR.rotation.z = -0.12;
+    const talk1 = (t > 1.8 && t < 4.5) ? Math.abs(Math.sin(t * 18.0)) * 0.28 : 0.05;
+    kracky1.beakBot.rotation.x = Math.PI / 2 + 0.18 + talk1;
+
+    // 3D POV Hand smoothly reaches forward and presses the red button at t = 1.55s!
+    const pressP = Math.max(0, Math.min(1, (t - 0.65) / 0.90));
+    const pressE = 1 - Math.pow(1 - pressP, 3);
+    const clickDip = (t >= 1.55 && t <= 2.1) ? Math.sin(((t - 1.55) / 0.55) * Math.PI) * 0.08 : 0;
+    povHand.position.set(0.68 - 0.42 * pressE, -0.25 + 0.85 * pressE, 1.65 - 1.05 * pressE - clickDip);
+    if (redButtonMesh) {
+      redButtonMesh.position.z = 0.61 - clickDip * 0.8;
+      matRedBtn.emissiveIntensity = (t >= 1.55) ? (1.8 + 0.6 * Math.sin(t * 14.0)) : 0.95;
+    }
+  } else if (shotIdx === 1) {
+    // Shot 2: Chef bows politely & slides fiery ramen; at t=1.45s Kracky panics wildly!
+    const slideP = Math.min(1.0, t / 1.15);
+    const slideE = 1 - Math.pow(1 - slideP, 3);
+    bowlGroup.position.z = -0.35 + 1.05 * slideE;
+    chef.rotation.x = (t < 1.3) ? Math.sin((t / 1.3) * Math.PI) * 0.28 : 0.0;
+
+    // Subtle rising 3D steam puffs (transparent so chef stays crystal clear)
+    for (const sp of steamPuffs) {
+      const p = (t * 0.55 + sp.phase) % 1.0;
+      sp.mesh.position.set(sp.sx + Math.sin(t * 3.0 + sp.phase * 12) * 0.07, 0.48 + p * 0.95, sp.sz);
+      const s = 0.42 + p * 0.75;
+      sp.mesh.scale.setScalar(s);
+      sp.mesh.material.opacity = Math.sin(p * Math.PI) * 0.13;
+    }
+
+    const panic = t >= 1.40;
+    if (panic) {
+      const pt = t - 1.40;
+      kracky2.root.position.y = 0.12 + Math.abs(Math.sin(pt * 14.0)) * 0.16;
+      kracky2.headRig.rotation.y = Math.sin(pt * 24.0) * 0.26; // frantic head shake!
+      kracky2.wingLPivot.rotation.z = -1.35 + Math.sin(pt * 22.0) * 0.15; // wings up on head!
+      kracky2.wingRPivot.rotation.z = 1.35 - Math.sin(pt * 22.0) * 0.15;
+      kracky2.eyeL.group.scale.setScalar(1.28);
+      kracky2.eyeR.group.scale.setScalar(1.28);
+      kracky2.eyeL.lid.rotation.x = -1.35;
+      kracky2.eyeR.lid.rotation.x = -1.35;
+      kracky2.browL.position.y = 0.30; kracky2.browL.rotation.z = 0.35;
+      kracky2.browR.position.y = 0.30; kracky2.browR.rotation.z = -0.35;
+      kracky2.beakBot.rotation.x = Math.PI / 2 + 0.42 + Math.abs(Math.sin(pt * 20.0)) * 0.25;
+      kracky2.sweats.forEach((sw, i) => {
+        sw.visible = true;
+        const sp = (pt * 1.8 + i * 0.25) % 1.0;
+        const dir = i < 2 ? -1 : 1;
+        sw.position.set(dir * (0.48 + sp * 0.38), 0.28 + Math.sin(sp * Math.PI) * 0.22 - sp * 0.18, 0.25);
+        sw.rotation.z = dir * -0.9;
+      });
+    } else {
+      kracky2.root.position.y = 0.12;
+      kracky2.headRig.rotation.y = 0.15;
+      kracky2.wingLPivot.rotation.z = -0.25;
+      kracky2.wingRPivot.rotation.z = 0.25;
+      kracky2.eyeL.group.scale.setScalar(1.0);
+      kracky2.eyeR.group.scale.setScalar(1.0);
+      kracky2.eyeL.lid.rotation.x = isBlinking ? 0.0 : -1.15;
+      kracky2.eyeR.lid.rotation.x = isBlinking ? 0.0 : -1.15;
+      kracky2.beakBot.rotation.x = Math.PI / 2 + 0.12;
+      kracky2.sweats.forEach(sw => sw.visible = false);
+    }
+
+    camera.position.set(-0.08 + Math.sin(t * 2.0) * 0.03, 1.88 + Math.cos(t * 1.8) * 0.02, 5.45 - Math.min(t, 4.0) * 0.06);
+    camera.lookAt(-0.05, 0.92, -0.15);
+  } else {
+    // Shot 3: Kracky deadpan close-up cleanly framed in lower half, pointing wing UP!
+    camera.position.set(Math.sin(t * 1.5) * 0.02, 2.05, 4.75 - Math.min(t, 5.0) * 0.04);
+    camera.lookAt(0.0, 1.85, 0.15);
+
+    kracky3.headRig.rotation.z = Math.sin(t * 2.2) * 0.05;
+    kracky3.headRig.rotation.y = Math.sin(t * 1.4) * 0.08;
+    // Funny deadpan half-closed eyelids + slow blink
+    kracky3.eyeL.lid.rotation.x = isBlinking ? 0.0 : -0.45;
+    kracky3.eyeR.lid.rotation.x = isBlinking ? 0.0 : -0.58;
+    // Left brow flat, right brow raised skeptically!
+    kracky3.browL.position.y = 0.24; kracky3.browL.rotation.z = -0.05;
+    kracky3.browR.position.y = 0.31 + Math.sin(t * 3.0) * 0.02; kracky3.browR.rotation.z = 0.24;
+    // Left wing pointing UP toward the Kanji comparison card, tapping rhythmically!
+    kracky3.wingLPivot.rotation.z = -1.15 + Math.sin(t * 6.5) * 0.16;
+    kracky3.wingRPivot.rotation.z = 0.15;
+    // Talking beak animation synced while speaking
+    const talk3 = (t > 0.3 && t < 5.0) ? Math.abs(Math.sin(t * 16.0)) * 0.26 : 0.04;
+    kracky3.beakBot.rotation.x = Math.PI / 2 + 0.12 + talk3;
+  }
+
+  renderer.render(scene, camera);
+};
+
+// Helper to get exact 1080x1920 pixel coordinate of the glowing red button in Shot 1
+window.getRedButton1080 = function() {
+  window.renderAt(0, 0.5);
+  const v = new THREE.Vector3();
+  redButtonMesh.getWorldPosition(v);
+  v.project(camera);
+  return [Math.round((v.x * 0.5 + 0.5) * 1080), Math.round((-v.y * 0.5 + 0.5) * 1920)];
+};
+
+window.renderAt(0, 0.0);
+window.__READY = true;
+</script>
+</body>
+</html>
