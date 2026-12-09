@@ -416,6 +416,7 @@ commuter.root.rotation.y = 0.0; // facing +Z (coming out of Exit lane)
 scene.add(commuter.root);
 
 // 3) Student (Female — rose-pink sweater + sleek f_long hair without front bangs + backpack)
+//    Walks toward the camera (front-facing, NEVER back-turned!) out of Exit Lane 1
 const student = createStyle3Character({
   outfitStyle: 'casual',
   hairStyle: 'f_long',
@@ -424,8 +425,8 @@ const student = createStyle3Character({
   pantsColor: 0x1e293b,
   hasBackpack: true,
 });
-student.root.position.set(2.25, 0.0, 2.8);
-student.root.rotation.y = Math.PI; // walking toward -Z (entering station)
+student.root.position.set(-1.65, 0.0, -5.8);
+student.root.rotation.y = 0.18; // 3/4 front-facing toward camera!
 scene.add(student.root);
 
 // ============================================================
@@ -477,10 +478,10 @@ window.renderAt = function(t) {
   // Train glides smoothly across the sunlit background
   trainGroup.position.x = -14 + ((t * 2.2) % 30);
 
-  // Student walks briskly through green Entrance Lane 4 (z: +2.8 -> -7.5)
-  const stuZ = Math.max(-7.5, 2.8 - t * 1.15);
+  // Student walks cheerfully TOWARD the camera out of Exit Lane 1 (always front-facing, never back-turned!)
+  const stuZ = Math.min(4.8, -5.8 + t * 0.95);
   student.root.position.z = stuZ;
-  const stuSwing = stuZ > -7.4 ? Math.sin(t * 7.5) * 0.45 : 0;
+  const stuSwing = stuZ < 4.7 ? Math.sin(t * 7.2) * 0.42 : 0;
   student.legL.hip.rotation.x = stuSwing;
   student.legR.hip.rotation.x = -stuSwing;
   student.armL.shoulder.rotation.x = -stuSwing * 0.7;
@@ -498,11 +499,13 @@ window.renderAt = function(t) {
   commuter.headRig.rotation.set(0, 0, 0);
   commuter.setMood('smile', (t + 1.0) % 3.1 > 2.95);
 
-  // Default relaxed Attendant pose
+  // Default relaxed Attendant pose (hands in natural side profile)
   attendant.armL.shoulder.rotation.set(0, 0, -0.14);
   attendant.armL.elbow.rotation.set(-0.2, 0, 0);
+  attendant.armL.hand.rotation.y = Math.PI / 2;
   attendant.armR.shoulder.rotation.set(0, 0, 0.14);
   attendant.armR.elbow.rotation.set(-0.2, 0, 0);
+  attendant.armR.hand.rotation.y = -Math.PI / 2;
   attendant.torsoRig.rotation.set(0, 0, 0);
   attendant.headRig.rotation.set(0, 0, 0);
   attendant.setMood('smile', blink);
@@ -615,6 +618,7 @@ window.renderAt = function(t) {
 
     attendant.armR.shoulder.rotation.set(-0.35, 0, 1.25);
     attendant.armR.elbow.rotation.set(0, 0, 1.02 + Math.sin(t * 7.5) * 0.22);
+    attendant.armR.hand.rotation.y = 0; // open palm toward camera when waving!
     attendant.headRig.rotation.z = -0.05 + Math.sin(t * 2.2) * 0.04;
     attendant.setMood('smile', blink);
   }

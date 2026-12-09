@@ -241,8 +241,11 @@ export function createStyle3Character({
     elbow.add(wrist);
 
     // Approved 4-finger + anatomical thumb soft-vinyl hand
+    // Natural resting orientation: palms face INWARD toward thighs (side profile from front, thumbs point forward +Z).
+    // When waving forward, set arm.hand.rotation.y = 0 to open the palm toward the camera!
     const hand = new THREE.Group();
     hand.position.y = -0.214;
+    hand.rotation.y = -side * (Math.PI / 2);
 
     const palm = new THREE.Mesh(new THREE.SphereGeometry(0.056, 22, 16), skin);
     palm.scale.set(1.06, 0.96, 0.56);
