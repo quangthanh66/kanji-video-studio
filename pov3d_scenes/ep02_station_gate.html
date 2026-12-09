@@ -388,10 +388,10 @@ scene.add(boothTop);
 // ============================================================
 // 3 AUDITED STYLE 3 CHARACTERS (Diverse cast, zero clipping!)
 // ============================================================
-// 1) Station Attendant (royal blue uniform + cap) beside right booth
+// 1) Station Attendant (Male — royal blue uniform + clerk cap) beside right booth
 const attendant = createStyle3Character({
   outfitStyle: 'salaryman',
-  hairStyle: 'cap',
+  hatStyle: 'cap_clerk',
   outfitColor: 0x1d4ed8,
   accentColor: 0xfacc15,
   pantsColor: 0x1e293b,
@@ -400,10 +400,12 @@ attendant.root.position.set(2.85, 0.0, -1.65);
 attendant.root.rotation.y = -0.58; // angled cleanly toward entrance lanes
 scene.add(attendant.root);
 
-// 2) Morning Commuter (charcoal suit + glasses + spiky hair) exiting toward Lane 2
+// 2) Morning Commuter (Male — charcoal suit + glasses + Tokyo bucket hat) exiting toward Lane 2
 const commuter = createStyle3Character({
   outfitStyle: 'salaryman',
-  hairStyle: 'spiky',
+  hatStyle: 'bucket',
+  hatColor: 0x334155,
+  hatAccent: 0x38bdf8,
   outfitColor: 0x334155,
   accentColor: 0x38bdf8,
   pantsColor: 0x0f172a,
@@ -413,10 +415,10 @@ commuter.root.position.set(-0.35, 0.0, -3.2);
 commuter.root.rotation.y = 0.0; // facing +Z (coming out of Exit lane)
 scene.add(commuter.root);
 
-// 3) Student (cheerful rose-pink sweater + bob hair + backpack) breezing through Lane 4
+// 3) Student (Female — rose-pink sweater + sleek f_long hair without front bangs + backpack)
 const student = createStyle3Character({
   outfitStyle: 'casual',
-  hairStyle: 'bob',
+  hairStyle: 'f_long',
   outfitColor: 0xec4899,
   accentColor: 0xfce7f3,
   pantsColor: 0x1e293b,

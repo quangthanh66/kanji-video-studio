@@ -28,7 +28,9 @@ The full 30-day episode roadmap lives in `scripts/SERIES_30_PLAN.md` and `script
 
 ### Mandatory Visual & Anatomy Rules (Check on EVERY Episode)
 1. **Character Style Locked (`pov3d_scenes/style3_char.js`):**
-   - Always import `createStyle3Character` from `./style3_char.js` (soft-vinyl stylized 3D human with audited pelvis bridge, 2-segment legs grounded at `y = 0`, shoulder→elbow→cuff→wrist→hand+thumb rig, clean cap/hairstyles, diverse outfits).
+   - Always import `createStyle3Character` from `./style3_char.js` (soft-vinyl stylized 3D human with audited pelvis bridge, 2-segment legs grounded at `y = 0`, shoulder→elbow→cuff→wrist→**4-finger+anatomical thumb hand**, diverse outfits).
+   - **Male characters:** **100% wear one of the 6 approved hats** (`cap_clerk`, `cap_baseball`, `beanie`, `bucket`, `beret`, `chef_hat`) — never bare male hair.
+   - **Female characters:** ONLY **`f_bun`** (top bun) or **`f_long`** (shoulder-length hair), with **NO front bangs**.
    - Never use VRM anime models, flat 2D slides, or detached floating limbs.
 2. **Spacious, Airy 3D Environments (Anti-Cramped Rule):**
    - Camera vertical **FOV = `56°–58°`** (natural wide 9:16 POV).

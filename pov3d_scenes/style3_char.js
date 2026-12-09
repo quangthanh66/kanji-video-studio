@@ -2,17 +2,19 @@ import * as THREE from 'three';
 
 /**
  * Reusable Style 3 Stylized 3D Character (Soft-Vinyl Toy-Diorama Aesthetic)
- * Audited anatomical rig & proportions (total height ~1.56m, grounded cleanly at y = 0):
- *   root -> pelvis -> { legL (hip->knee->shoe), legR (hip->knee->shoe) }
- *        -> torsoRig -> {
- *             headRig (neck, head, ears, hair/cap, glasses, eyes, brows, mouth),
- *             armL (shoulder->upper->elbow->forearm->cuff->wrist->hand+thumb),
- *             armR (shoulder->upper->elbow->forearm->cuff->wrist->hand+thumb)
- *           }
+ * Approved Anatomy & Parts Catalog (total height ~1.56m, grounded cleanly at y = 0):
+ *   - Pelvis bridge + 2-segment articulated legs (hip -> knee -> sneaker)
+ *   - Sculpted torso + collar + diverse outfits ('hoodie' | 'clerk' | 'chef' | 'salaryman' | 'casual')
+ *   - Connected arms (shoulder -> upper -> elbow -> forearm -> cuff -> wrist -> 4-finger+thumb hand)
+ *   - 8 Male/Female hairstyles:
+ *       Male:   'm_parted' | 'm_fluffy' | 'm_round' | 'm_slick'
+ *       Female: 'f_bob'    | 'f_bun'    | 'f_ponytail' | 'f_long'
+ *   - 6 Seamless Hats/Caps (via hatStyle or hairStyle):
+ *       'cap_clerk' | 'cap_baseball' | 'beanie' | 'bucket' | 'beret' | 'chef_hat'
  *
  * Coordinate convention: character faces +Z.
- *   +X = character's anatomical LEFT
- *   -X = character's anatomical RIGHT
+ *   +X = character's anatomical LEFT  (side = +1, armR in scene)
+ *   -X = character's anatomical RIGHT (side = -1, armL in scene)
  */
 export function createStyle3Character({
   outfitColor = 0xf59e0b,
@@ -21,7 +23,10 @@ export function createStyle3Character({
   hairColor = 0x291d18,
   skinColor = 0xffdfc4,
   outfitStyle = null,   // 'hoodie' | 'clerk' | 'chef' | 'salaryman' | 'casual'
-  hairStyle = null,     // 'wave' | 'bob' | 'bun' | 'spiky' | 'cap'
+  hairStyle = null,     // 'm_parted' | 'm_fluffy' | 'm_round' | 'm_slick' | 'f_bob' | 'f_bun' | 'f_ponytail' | 'f_long' | 'cap'
+  hatStyle = null,      // 'cap_clerk' | 'cap_baseball' | 'beanie' | 'bucket' | 'beret' | 'chef_hat'
+  hatColor = null,
+  hatAccent = null,
   isClerk = false,      // backwards-compatible flag
   hasCap = false,       // backwards-compatible flag
   hasBackpack = false,
@@ -29,11 +34,30 @@ export function createStyle3Character({
   shoeColor = 0xffffff,
 } = {}) {
   const style = outfitStyle || (isClerk ? 'clerk' : 'hoodie');
-  const hair = hairStyle || (hasCap ? 'cap' : 'wave');
+
+  // Locked Brand Rule:
+  // - Female characters: ONLY 'f_bun' (#6) or 'f_long' (#8), with NO front bangs
+  // - Male characters: 100% wear one of the 6 approved hats ('cap_clerk' | 'cap_baseball' | 'beanie' | 'bucket' | 'beret' | 'chef_hat')
+  const hatTypes = new Set(['cap_clerk', 'cap_baseball', 'beanie', 'bucket', 'beret', 'chef_hat']);
+  const femaleAlias = { f_bun: 'f_bun', bun: 'f_bun', f_long: 'f_long', long: 'f_long', f_bob: 'f_long', bob: 'f_long', f_ponytail: 'f_bun' };
+
+  let resolvedHat = hatStyle;
+  let resolvedHair = null;
+
+  if (!resolvedHat && (hasCap || hairStyle === 'cap')) {
+    resolvedHat = 'cap_clerk';
+  } else if (!resolvedHat && hatTypes.has(hairStyle)) {
+    resolvedHat = hairStyle;
+  } else if (!resolvedHat && femaleAlias[hairStyle]) {
+    resolvedHair = femaleAlias[hairStyle];
+  } else if (!resolvedHat) {
+    // Default male character -> always wears an approved hat (never bare male hair)
+    resolvedHat = style === 'chef' ? 'chef_hat' : (style === 'clerk' ? 'cap_clerk' : 'cap_baseball');
+  }
 
   const root = new THREE.Group();
 
-  // Balanced soft-vinyl PBR materials (smooth satin, never harsh plastic)
+  // Balanced soft-vinyl PBR materials
   const skin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.42, metalness: 0.02 });
   const topMat = new THREE.MeshStandardMaterial({ color: outfitColor, roughness: 0.48, metalness: 0.02 });
   const accMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.50, metalness: 0.02 });
@@ -67,15 +91,13 @@ export function createStyle3Character({
     knee.position.y = -0.185;
     hip.add(knee);
 
-    const kneeCap = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), pantsMat);
-    knee.add(kneeCap);
+    knee.add(new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), pantsMat));
 
     const lower = new THREE.Mesh(new THREE.CapsuleGeometry(0.066, 0.11, 10, 16), pantsMat);
     lower.position.y = -0.088;
     lower.castShadow = true;
     knee.add(lower);
 
-    // Chunky rounded sneaker grounded exactly at y = 0
     const shoeGroup = new THREE.Group();
     shoeGroup.position.set(0, -0.185, 0.028);
     const shoe = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.10, 12, 16), shoeMat);
@@ -116,7 +138,6 @@ export function createStyle3Character({
   torsoMesh.castShadow = true;
   torsoRig.add(torsoMesh);
 
-  // Clean bottom hem & neck collar ring
   const hem = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.030, 12, 32), accMat);
   hem.rotation.x = Math.PI / 2; hem.scale.set(1.06, 0.82, 1.0); hem.position.y = 0.04;
   torsoRig.add(hem);
@@ -149,7 +170,6 @@ export function createStyle3Character({
     headband.rotation.x = Math.PI / 2; headband.position.set(0, 0.59, 0.0);
     torsoRig.add(headband);
   } else if (style === 'salaryman') {
-    // Crisp white shirt V + tie on jacket
     const shirtV = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.22, 0.05), whiteMat);
     shirtV.position.set(0, 0.48, 0.175);
     torsoRig.add(shirtV);
@@ -178,7 +198,6 @@ export function createStyle3Character({
     pack.position.set(0, 0.31, -0.24);
     pack.castShadow = true;
     torsoRig.add(pack);
-    // Straps wrapping over shoulders
     for (const sx of [-0.14, 0.14]) {
       const strap = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.018, 8, 20, Math.PI), darkMat);
       strap.rotation.y = Math.PI / 2;
@@ -188,8 +207,8 @@ export function createStyle3Character({
   }
 
   // ------------------------------------------------------------------
-  // 3. Connected Hierarchical Arms
-  //    Shoulder -> UpperArm -> Elbow -> Forearm -> Cuff -> Wrist -> Hand+Thumb
+  // 3. Connected Hierarchical Arms + Approved 4-Finger Soft-Vinyl Hand
+  //    Shoulder -> UpperArm -> Elbow -> Forearm -> Cuff -> Wrist -> Hand
   // ------------------------------------------------------------------
   function makeArm(side) {
     const shoulder = new THREE.Group();
@@ -207,8 +226,7 @@ export function createStyle3Character({
     elbow.position.y = -0.195;
     shoulder.add(elbow);
 
-    const elbowJoint = new THREE.Mesh(new THREE.SphereGeometry(0.060, 16, 12), topMat);
-    elbow.add(elbowJoint);
+    elbow.add(new THREE.Mesh(new THREE.SphereGeometry(0.060, 16, 12), topMat));
 
     const fore = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.125, 12, 18), topMat);
     fore.position.y = -0.092; fore.castShadow = true;
@@ -218,27 +236,44 @@ export function createStyle3Character({
     cuff.rotation.x = Math.PI / 2; cuff.position.y = -0.172;
     elbow.add(cuff);
 
-    // Solid wrist connector so the hand NEVER floats detached from the cuff
-    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.040, 0.055, 14), skin);
-    wrist.position.y = -0.195;
+    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.040, 0.048, 14), skin);
+    wrist.position.y = -0.194;
     elbow.add(wrist);
 
+    // Approved 4-finger + anatomical thumb soft-vinyl hand
     const hand = new THREE.Group();
-    hand.position.y = -0.228;
-    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.060, 18, 14), skin);
-    palm.scale.set(0.95, 1.06, 0.78); palm.castShadow = true;
+    hand.position.y = -0.214;
+
+    const palm = new THREE.Mesh(new THREE.SphereGeometry(0.056, 22, 16), skin);
+    palm.scale.set(1.06, 0.96, 0.56);
+    palm.position.set(0, -0.020, 0);
+    palm.castShadow = true;
     hand.add(palm);
-    // Smooth finger-mitten tip so hand silhouette reads clearly when waving/pointing
-    const fingers = new THREE.Mesh(new THREE.CapsuleGeometry(0.038, 0.032, 10, 14), skin);
-    fingers.position.set(0, -0.036, 0.004);
-    fingers.scale.set(1.15, 0.9, 0.72);
-    hand.add(fingers);
-    // Anatomical palm-forward hand: thumb sits on +side when hanging down,
-    // so when the arm bends upward to wave (rotation.z), the thumb points INWARD toward the face!
-    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.019, 0.032, 8, 10), skin);
-    thumb.position.set(side * 0.050, -0.008, 0.022);
-    thumb.rotation.z = -side * 0.58;
-    hand.add(thumb);
+
+    const fingerSpecs = [
+      { x:  side * 0.036, len: 0.044, r: 0.0155, y: -0.072 }, // Index (next to thumb)
+      { x:  side * 0.012, len: 0.052, r: 0.0160, y: -0.078 }, // Middle
+      { x: -side * 0.013, len: 0.046, r: 0.0155, y: -0.074 }, // Ring
+      { x: -side * 0.036, len: 0.034, r: 0.0140, y: -0.065 }, // Pinky
+    ];
+    for (const f of fingerSpecs) {
+      const fg = new THREE.Mesh(new THREE.CapsuleGeometry(f.r, f.len, 10, 14), skin);
+      fg.position.set(f.x, f.y, 0.002);
+      fg.rotation.x = -0.06;
+      fg.castShadow = true;
+      hand.add(fg);
+    }
+
+    // Thumb springs from lower +side of palm and points OUTWARD & TOWARD FINGERTIPS (-Y)!
+    const thumbPivot = new THREE.Group();
+    thumbPivot.position.set(side * 0.046, -0.018, 0.012);
+    thumbPivot.rotation.set(-0.18, 0, side * 0.62);
+    const thumbMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.038, 10, 14), skin);
+    thumbMesh.position.y = -0.022;
+    thumbMesh.castShadow = true;
+    thumbPivot.add(thumbMesh);
+    hand.add(thumbPivot);
+
     elbow.add(hand);
 
     return { shoulder, elbow, hand };
@@ -248,7 +283,7 @@ export function createStyle3Character({
   torsoRig.add(armL.shoulder, armR.shoulder);
 
   // ------------------------------------------------------------------
-  // 4. Head + Neck + Diverse Hairstyles / Cap + Expressive Face
+  // 4. Head + Neck + Approved 8 Hairstyles / 6 Seamless Hats + Face
   // ------------------------------------------------------------------
   const headRig = new THREE.Group();
   headRig.position.set(0, 0.635, 0.01);
@@ -263,65 +298,84 @@ export function createStyle3Character({
   headRig.add(head);
 
   for (const sx of [-0.305, 0.305]) {
-    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.062, 14, 12), skin);
+    const ear = new THREE.Mesh(new THREE.SphereGeometry(0.060, 14, 12), skin);
     ear.position.set(sx, 0.265, 0);
     headRig.add(ear);
   }
 
-  if (hair === 'cap') {
-    // Neat hair tucked cleanly UNDER the cap (back + subtle side fringes below rim)
+  if (resolvedHat) {
+    // Neat hair tucked cleanly UNDER the hat line (zero bleed-through!)
     const underHair = new THREE.Mesh(
-      new THREE.SphereGeometry(0.332, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.56),
+      new THREE.SphereGeometry(0.330, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.56),
       hairMat
     );
     underHair.position.set(0, 0.295, -0.045); underHair.rotation.x = -0.34;
     headRig.add(underHair);
 
-    // Unified seamless cap: full crown + solid headband + attached visor brim (zero hair gap!)
-    const capGroup = new THREE.Group();
-    capGroup.position.set(0, 0.405, -0.005);
-    capGroup.rotation.x = -0.10;
+    const hMat = hatColor ? new THREE.MeshStandardMaterial({ color: hatColor, roughness: 0.48 }) : topMat;
+    const hAcc = hatAccent ? new THREE.MeshStandardMaterial({ color: hatAccent, roughness: 0.45 }) : accMat;
+    const hat = new THREE.Group();
 
-    const capCrown = new THREE.Mesh(
-      new THREE.SphereGeometry(0.352, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.50),
-      topMat
-    );
-    capCrown.castShadow = true;
-    capGroup.add(capCrown);
-
-    // Solid rim band joining crown and brim cleanly all the way around
-    const capBand = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.351, 0.354, 0.068, 32),
-      topMat
-    );
-    capBand.position.y = 0.022;
-    capGroup.add(capBand);
-
-    const capStripe = new THREE.Mesh(
-      new THREE.TorusGeometry(0.354, 0.012, 10, 32),
-      accMat
-    );
-    capStripe.rotation.x = Math.PI / 2;
-    capStripe.position.y = 0.048;
-    capGroup.add(capStripe);
-
-    const capBtn = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10), accMat);
-    capBtn.position.set(0, 0.358, 0);
-    capGroup.add(capBtn);
-
-    // Visor brim attached directly to the front of capBand (same Y!)
-    const brim = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.345, 0.355, 0.032, 28, 1, false, -0.78, 1.56),
-      topMat
-    );
-    brim.position.set(0, 0.005, 0.145);
-    brim.rotation.x = 0.08;
-    brim.castShadow = true;
-    capGroup.add(brim);
-
-    headRig.add(capGroup);
+    if (resolvedHat === 'cap_clerk') {
+      hat.position.set(0, 0.405, -0.005); hat.rotation.x = -0.10;
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.352, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.50), hMat);
+      crown.castShadow = true; hat.add(crown);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.351, 0.354, 0.068, 32), hMat);
+      band.position.y = 0.022; hat.add(band);
+      const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.354, 0.013, 10, 32), hAcc);
+      stripe.rotation.x = Math.PI / 2; stripe.position.y = 0.048; hat.add(stripe);
+      const btn = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10), hAcc);
+      btn.position.y = 0.358; hat.add(btn);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.355, 0.032, 28, 1, false, -0.78, 1.56), hMat);
+      brim.position.set(0, 0.005, 0.145); brim.rotation.x = 0.08; brim.castShadow = true; hat.add(brim);
+    } else if (resolvedHat === 'cap_baseball') {
+      hat.position.set(0, 0.41, -0.005); hat.rotation.x = -0.12;
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.352, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.50), hMat);
+      crown.castShadow = true; hat.add(crown);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.351, 0.354, 0.062, 32), hMat);
+      band.position.y = 0.02; hat.add(band);
+      const patch = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 12), whiteMat);
+      patch.scale.set(1.0, 1.0, 0.25); patch.position.set(0, 0.14, 0.33); hat.add(patch);
+      const btn = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), whiteMat);
+      btn.position.y = 0.356; hat.add(btn);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.36, 0.034, 28, 1, false, -0.75, 1.50), whiteMat);
+      brim.position.set(0, 0.002, 0.16); brim.rotation.x = 0.10; hat.add(brim);
+    } else if (resolvedHat === 'beanie') {
+      hat.position.set(0, 0.40, -0.01); hat.rotation.x = -0.14;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.352, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.52), hMat);
+      dome.scale.set(1.0, 1.12, 1.0); dome.castShadow = true; hat.add(dome);
+      const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.345, 0.056, 14, 32), hAcc);
+      cuff.rotation.x = Math.PI / 2; cuff.position.y = 0.02; hat.add(cuff);
+      const pom = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 14), hAcc);
+      pom.position.set(0, 0.43, -0.02); hat.add(pom);
+    } else if (resolvedHat === 'bucket') {
+      hat.position.set(0, 0.415, -0.005); hat.rotation.x = -0.08;
+      const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.35, 0.25, 32), hMat);
+      crown.position.y = 0.14; crown.castShadow = true; hat.add(crown);
+      const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 0.04, 32), hMat);
+      topCap.position.y = 0.265; hat.add(topCap);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.352, 0.355, 0.048, 32), hAcc);
+      band.position.y = 0.04; hat.add(band);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.47, 0.035, 32), hMat);
+      brim.position.y = 0.005; hat.add(brim);
+    } else if (resolvedHat === 'beret') {
+      hat.position.set(0.04, 0.52, -0.02); hat.rotation.z = -0.22; hat.rotation.x = -0.10;
+      const puff = new THREE.Mesh(new THREE.SphereGeometry(0.38, 32, 20), hMat);
+      puff.scale.set(1.12, 0.42, 1.08); puff.castShadow = true; hat.add(puff);
+      const stem = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.05, 8, 10), hMat);
+      stem.position.set(0, 0.18, 0); stem.rotation.z = 0.25; hat.add(stem);
+    } else if (resolvedHat === 'chef_hat') {
+      hat.position.set(0, 0.42, -0.01); hat.rotation.x = -0.08;
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.352, 0.16, 32), whiteMat);
+      band.position.y = 0.08; hat.add(band);
+      for (const [x, y, z, r] of [[0, 0.28, 0, 0.22], [-0.15, 0.25, 0.05, 0.16], [0.15, 0.25, 0.05, 0.16], [0, 0.26, -0.13, 0.17], [0, 0.24, 0.13, 0.15]]) {
+        const puff = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), whiteMat);
+        puff.position.set(x, y, z); puff.castShadow = true; hat.add(puff);
+      }
+    }
+    headRig.add(hat);
   } else {
-    // Hair base dome for non-cap styles
+    // Locked Female Hairstyles ONLY: #6 (f_bun) & #8 (f_long), smooth hairline with ZERO front bangs lump
     const hairBack = new THREE.Mesh(
       new THREE.SphereGeometry(0.338, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.56),
       hairMat
@@ -329,46 +383,19 @@ export function createStyle3Character({
     hairBack.position.set(0, 0.325, -0.028); hairBack.rotation.x = -0.20; hairBack.castShadow = true;
     headRig.add(hairBack);
 
-    if (hair === 'bun') {
-      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), hairMat);
-      bun.position.set(0, 0.64, -0.16); bun.castShadow = true;
-      headRig.add(bun);
-      const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.20, 20, 16), hairMat);
-      bangs.scale.set(1.38, 0.42, 0.85); bangs.position.set(0, 0.53, 0.12);
-      headRig.add(bangs);
-    } else if (hair === 'bob') {
-      const bobL = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.22, 10, 14), hairMat);
-      bobL.position.set(-0.27, 0.23, -0.04); bobL.rotation.z = 0.08; headRig.add(bobL);
-      const bobR = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.22, 10, 14), hairMat);
-      bobR.position.set(0.27, 0.23, -0.04); bobR.rotation.z = -0.08; headRig.add(bobR);
-      const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), hairMat);
-      bangs.scale.set(1.36, 0.44, 0.88); bangs.position.set(0, 0.54, 0.11);
-      headRig.add(bangs);
-    } else if (hair === 'spiky') {
-      // Soft fluffy parted puffs (Memoji / Nintendo style — NO sharp cones!)
-      const puffs = [
-        [-0.14, 0.54, 0.10, 0.145, 1.15, 0.85, 0.95],
-        [0.02,  0.58, 0.11, 0.165, 1.20, 0.82, 0.95],
-        [0.16,  0.53, 0.08, 0.140, 1.10, 0.85, 0.95],
-        [-0.04, 0.57, -0.06, 0.180, 1.35, 0.78, 1.05],
-      ];
-      for (const [x, y, z, r, sx, sy, sz] of puffs) {
-        const pf = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), hairMat);
-        pf.position.set(x, y, z);
-        pf.scale.set(sx, sy, sz);
-        pf.castShadow = true;
-        headRig.add(pf);
-      }
-    } else if (hair === 'round') {
-      // Clean smooth rounded fringe
-      const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.21, 24, 18), hairMat);
-      bangs.scale.set(1.36, 0.46, 0.88); bangs.position.set(0, 0.54, 0.11);
-      headRig.add(bangs);
+    if (resolvedHair === 'f_bun') {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.148, 22, 18), hairMat);
+      bun.position.set(0, 0.66, -0.14); bun.castShadow = true; headRig.add(bun);
+      const tie = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.022, 10, 22), accMat);
+      tie.rotation.x = Math.PI / 2 + 0.35; tie.position.set(0, 0.57, -0.10); headRig.add(tie);
     } else {
-      // Default soft stylized wave
-      const wave = new THREE.Mesh(new THREE.SphereGeometry(0.225, 24, 18), hairMat);
-      wave.scale.set(1.34, 0.50, 0.90); wave.position.set(0.04, 0.55, 0.11); wave.rotation.z = -0.18;
-      headRig.add(wave);
+      // f_long (#8) — sleek shoulder-length female hair, no front bangs
+      for (const s of [-1, 1]) {
+        const side = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.34, 12, 16), hairMat);
+        side.position.set(s * 0.28, 0.15, -0.05); side.rotation.z = -s * 0.06; headRig.add(side);
+      }
+      const backLong = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 0.22, 12, 18), hairMat);
+      backLong.scale.set(1.15, 1.0, 0.55); backLong.position.set(0, 0.12, -0.20); headRig.add(backLong);
     }
   }
 
