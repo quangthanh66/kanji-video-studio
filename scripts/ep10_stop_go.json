@@ -1,0 +1,97 @@
+{
+  "id": "ep10",
+  "day": 10,
+  "status": "planned",
+  "title": "Stepping Into a Crosswalk at the Stop Sign",
+  "title_vi": "Bước xuống vạch qua đường ngay biển báo DỪNG",
+  "output_name": "ep10_stop_go_pov3d",
+  "scene_html": "pov3d_scenes/ep10_crosswalk.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "止",
+      "kana": "とまる",
+      "romaji": "tomaru",
+      "meaning": "STOP",
+      "mnemonic": "Looks like a footprint planted firmly on the ground — STOP!"
+    },
+    {
+      "kanji": "行",
+      "kana": "いく",
+      "romaji": "iku",
+      "meaning": "GO",
+      "mnemonic": "Looks like a crossroads intersection — GO forward!"
+    }
+  ],
+  "location": {
+    "venue": "Wide Sunny Tokyo Street Crosswalk",
+    "layout": "Extra-wide open street corner (12m open street, sky, storefronts, zebra stripes, big red 止まれ sign)",
+    "camera_style": "Wide street corner POV -> foot steps forward -> whistle & guard gesture -> green walk",
+    "lighting": "Crisp bright midday sunshine with clean architectural shadows",
+    "palette": [
+      "#ef4444",
+      "#22c55e",
+      "#38bdf8",
+      "#f1f5f9"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Crossing Guard",
+      "outfitStyle": "clerk",
+      "hairStyle": "cap",
+      "outfitColor": "#f59e0b",
+      "reaction": "raises red flag -> waves friendly green"
+    },
+    {
+      "role": "Local Cyclist",
+      "outfitStyle": "casual",
+      "hairStyle": "wave",
+      "outfitColor": "#0ea5e9",
+      "reaction": "stops cleanly at white line"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Missing Japan's red triangle street sign",
+    "mistake_en": "You step past the red 止まれ (Stop) sign — the crossing guard gently blows his whistle!",
+    "mistake_vi": "Bước qua biển tam giác đỏ 止まれ (Dừng lại) — chú điều tiết giao thông vội thổi còi nhắc!",
+    "npc_line": {
+      "jp": "止まってくださいね！",
+      "romaji": "Tomatte kudasai ne!",
+      "vi": "Dừng lại chờ đèn xanh nhé!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: stepping into a Japanese crosswalk right in front of the red triangle sign!",
+      "Look closely! 止 looks like a footprint planted still — STOP! 行 looks like a crossroads — GO!",
+      "Wait for the green light, then 行 — cross safely!",
+      "Remember: 止 stop, 行 go!"
+    ],
+    "npc_jp_line": "止まってくださいね！"
+  },
+  "sfx": [
+    "city_street",
+    "soft_whistle",
+    "pop_card",
+    "crosswalk_melody"
+  ],
+  "caption": {
+    "en": "POV: Stepping Into a Crosswalk at the Stop Sign 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 止 (tomaru) = STOP — Looks like a footprint planted firmly on the ground — STOP!\n• 行 (iku) = GO — Looks like a crossroads intersection — GO forward!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #tokyo #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Bước xuống vạch qua đường ngay biển báo DỪNG\n- 止 (とまる / tomaru) = STOP: Looks like a footprint planted firmly on the ground — STOP!\n- 行 (いく / iku) = GO: Looks like a crossroads intersection — GO forward!\n- Thoại NPC: 止まってくださいね！ (Tomatte kudasai ne!) = Dừng lại chờ đèn xanh nhé!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

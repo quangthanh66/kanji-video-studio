@@ -1,0 +1,97 @@
+{
+  "id": "ep21",
+  "day": 21,
+  "status": "planned",
+  "title": "Sitting in a Reserved Seat at a Sushi Bar",
+  "title_vi": "Ngồi nhầm ghế ĐÃ ĐẶT TRƯỚC (予約) ở quán sushi",
+  "output_name": "ep21_reserved_sameday_pov3d",
+  "scene_html": "pov3d_scenes/ep21_sushi_bar.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "予約",
+      "kana": "よやく",
+      "romaji": "yoyaku",
+      "meaning": "RESERVED",
+      "mnemonic": "Pre-arranged (予) + promise/agreement (約) = RESERVED!"
+    },
+    {
+      "kanji": "当日",
+      "kana": "とうじつ",
+      "romaji": "toujitsu",
+      "meaning": "SAME-DAY / WALK-IN",
+      "mnemonic": "This (当) + day (日) = walk-in / today's seats!"
+    }
+  ],
+  "location": {
+    "venue": "Airy Conveyor-Belt Sushi Restaurant",
+    "layout": "Wide bright wood dining hall (9m wide), sleek conveyor belt, clearly spaced counter & booth seats",
+    "camera_style": "Wide aisle walk -> reach for chair with 予約 plaque -> chef guides to open walk-in seat",
+    "lighting": "Bright warm cedar lighting with clean sushi bar spotlights",
+    "palette": [
+      "#0ea5e9",
+      "#f97316",
+      "#fef3c7",
+      "#1e293b"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Sushi Chef",
+      "outfitStyle": "chef",
+      "hairStyle": "spiky",
+      "outfitColor": "#ffffff",
+      "reaction": "cheerful wave guiding to open seat"
+    },
+    {
+      "role": "Dining Couple",
+      "outfitStyle": "casual",
+      "hairStyle": "bun",
+      "outfitColor": "#ec4899",
+      "reaction": "smiling over salmon sushi"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Sitting at the one table you shouldn't in Japan",
+    "mistake_en": "You pull out a chair with a little wooden 予約席 sign right on the table!",
+    "mistake_vi": "Kéo ghế định ngồi ngay bàn có biển gỗ 予約席 (Bàn đã đặt trước)!",
+    "npc_line": {
+      "jp": "こちらのお席へどうぞ！",
+      "romaji": "Kochira no oseki e douzo!",
+      "vi": "Mời bạn ngồi bàn trống bên này ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: pulling out an empty chair at a Tokyo sushi bar with a wooden plaque on it!",
+      "Watch out! 予約 means reserved — a promise made ahead! 当日 means same-day walk-in!",
+      "Slide over to the open seat — fresh sushi coming right up!",
+      "Remember: 予約 reserved, 当日 same-day!"
+    ],
+    "npc_jp_line": "こちらのお席へどうぞ！"
+  },
+  "sfx": [
+    "sushi_ambience",
+    "chair_scrape",
+    "pop_card",
+    "happy_bell"
+  ],
+  "caption": {
+    "en": "POV: Sitting in a Reserved Seat at a Sushi Bar 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 予約 (yoyaku) = RESERVED — Pre-arranged (予) + promise/agreement (約) = RESERVED!\n• 当日 (toujitsu) = SAME-DAY / WALK-IN — This (当) + day (日) = walk-in / today's seats!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #sushi #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Ngồi nhầm ghế ĐÃ ĐẶT TRƯỚC (予約) ở quán sushi\n- 予約 (よやく / yoyaku) = RESERVED: Pre-arranged (予) + promise/agreement (約) = RESERVED!\n- 当日 (とうじつ / toujitsu) = SAME-DAY / WALK-IN: This (当) + day (日) = walk-in / today's seats!\n- Thoại NPC: こちらのお席へどうぞ！ (Kochira no oseki e douzo!) = Mời bạn ngồi bàn trống bên này ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "ep13",
+  "day": 13,
+  "status": "planned",
+  "title": "Hunting New Manga in the Used-Books Aisle",
+  "title_vi": "Tìm truyện Manga mới ra trong khu sách CŨ",
+  "output_name": "ep13_new_old_pov3d",
+  "scene_html": "pov3d_scenes/ep13_bookstore.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "新",
+      "kana": "あたらしい",
+      "romaji": "atarashii",
+      "meaning": "NEW",
+      "mnemonic": "Standing tree + axe = freshly cut, brand NEW!"
+    },
+    {
+      "kanji": "古",
+      "kana": "ふるい",
+      "romaji": "furui",
+      "meaning": "OLD / USED",
+      "mnemonic": "Ten (十) mouths (口) passing a story down = OLD!"
+    }
+  ],
+  "location": {
+    "venue": "Spacious Tokyo Bookstore",
+    "layout": "Warm airy two-aisle wood bookstore (8.5m wide), tall bookshelves with clear hanging aisle banners",
+    "camera_style": "Strolling wide aisle -> checking 古本 shelf -> clerk guides to bright 新刊 display",
+    "lighting": "Cozy rainy-afternoon warm pendant lamps + soft window glow",
+    "palette": [
+      "#d97706",
+      "#059669",
+      "#78350f",
+      "#fffbeb"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Bookstore Clerk",
+      "outfitStyle": "clerk",
+      "hairStyle": "bun",
+      "outfitColor": "#059669",
+      "hasGlasses": true,
+      "reaction": "friendly gesture to New Releases table"
+    },
+    {
+      "role": "Manga Fan",
+      "outfitStyle": "hoodie",
+      "hairStyle": "spiky",
+      "outfitColor": "#6366f1",
+      "reaction": "holding latest volume happily"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Searching for new manga in the wrong aisle",
+    "mistake_en": "You browse the 古本 (Used Books) section for 10 minutes wondering where the new release is!",
+    "mistake_vi": "Tìm tập manga mới ra trong kệ 古本 (Sách cũ) mãi không thấy đâu!",
+    "npc_line": {
+      "jp": "新刊はこちらですよ！",
+      "romaji": "Shinkan wa kochira desu yo!",
+      "vi": "Sách mới phát hành ở kệ này ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: looking for the newest manga volume in a Tokyo bookstore and finding only 1990s books!",
+      "Look at the banner! 古 is ten mouths telling old stories — OLD! 新 is freshly cut wood — NEW!",
+      "Walk over to the 新刊 new-release table — jackpot!",
+      "Save this: 新 new, 古 old!"
+    ],
+    "npc_jp_line": "新刊はこちらですよ！"
+  },
+  "sfx": [
+    "cozy_bell",
+    "page_flip",
+    "pop_card",
+    "sparkle_ding"
+  ],
+  "caption": {
+    "en": "POV: Hunting New Manga in the Used-Books Aisle 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 新 (atarashii) = NEW — Standing tree + axe = freshly cut, brand NEW!\n• 古 (furui) = OLD / USED — Ten (十) mouths (口) passing a story down = OLD!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #manga #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Tìm truyện Manga mới ra trong khu sách CŨ\n- 新 (あたらしい / atarashii) = NEW: Standing tree + axe = freshly cut, brand NEW!\n- 古 (ふるい / furui) = OLD / USED: Ten (十) mouths (口) passing a story down = OLD!\n- Thoại NPC: 新刊はこちらですよ！ (Shinkan wa kochira desu yo!) = Sách mới phát hành ở kệ này ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

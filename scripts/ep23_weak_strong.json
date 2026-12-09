@@ -1,0 +1,90 @@
+{
+  "id": "ep23",
+  "day": 23,
+  "status": "planned",
+  "title": "Blasting the Hotel AC on MAX Power by Accident",
+  "title_vi": "Bật nhầm điều hòa khách sạn mức MẠNH NHẤT (強) làm bay tóc",
+  "output_name": "ep23_weak_strong_pov3d",
+  "scene_html": "pov3d_scenes/ep23_hotel_ac.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "弱",
+      "kana": "じゃく / よわい",
+      "romaji": "jaku / yowai",
+      "meaning": "WEAK / LOW",
+      "mnemonic": "Two delicate bows (弓弓) with tiny feathers — gentle & WEAK"
+    },
+    {
+      "kanji": "強",
+      "kana": "きょう / つよい",
+      "romaji": "kyou / tsuyoi",
+      "meaning": "STRONG / HIGH",
+      "mnemonic": "A bow (弓) + armored bug (虫) — mighty & STRONG!"
+    }
+  ],
+  "location": {
+    "venue": "Bright Modern Tokyo Business Hotel Room",
+    "layout": "Airy sunlit hotel room (7.5m wide), wide Tokyo skyline window, crisp wall AC remote panel on right",
+    "camera_style": "Room POV turning toward AC remote -> press 強 -> wind gust ruffles friend's hair -> press 弱",
+    "lighting": "Fresh bright morning sunlight streaming through floor-to-ceiling window",
+    "palette": [
+      "#38bdf8",
+      "#0f172a",
+      "#f59e0b",
+      "#f8fafc"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Travel Buddy",
+      "outfitStyle": "hoodie",
+      "hairStyle": "wave",
+      "outfitColor": "#f59e0b",
+      "reaction": "shivers in AC blast -> sighs happily on low"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Trying to use a Japanese hotel remote",
+    "mistake_en": "You mash 強 thinking it's gentle breeze — the AC blasts like a jet engine!",
+    "mistake_vi": "Bấm nút 強 tưởng gió nhẹ — điều hòa thổi vù vù như bão làm bạn cùng phòng run cầm cập!",
+    "npc_line": {
+      "jp": "さむっ！弱にしてー！",
+      "romaji": "Samu! Jaku ni shite!",
+      "vi": "Lạnh quá! Chỉnh sang mức yếu đi!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: turning on the hotel AC in Japan and accidentally launching a wind tunnel!",
+      "Both use the bow kanji 弓. 弱 has tiny feathers — WEAK! 強 has a tough bug — STRONG!",
+      "Tap 弱 for a gentle breeze — room saved!",
+      "Works on fans, AC, and bidets: 弱 weak, 強 strong!"
+    ],
+    "npc_jp_line": "さむっ！弱にしてー！"
+  },
+  "sfx": [
+    "ac_beep",
+    "wind_blast",
+    "pop_card",
+    "gentle_chime"
+  ],
+  "caption": {
+    "en": "POV: Blasting the Hotel AC on MAX Power by Accident 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 弱 (jaku / yowai) = WEAK / LOW — Two delicate bows (弓弓) with tiny feathers — gentle & WEAK\n• 強 (kyou / tsuyoi) = STRONG / HIGH — A bow (弓) + armored bug (虫) — mighty & STRONG!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #japanhotel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Bật nhầm điều hòa khách sạn mức MẠNH NHẤT (強) làm bay tóc\n- 弱 (じゃく / よわい / jaku / yowai) = WEAK / LOW: Two delicate bows (弓弓) with tiny feathers — gentle & WEAK\n- 強 (きょう / つよい / kyou / tsuyoi) = STRONG / HIGH: A bow (弓) + armored bug (虫) — mighty & STRONG!\n- Thoại NPC: さむっ！弱にしてー！ (Samu! Jaku ni shite!) = Lạnh quá! Chỉnh sang mức yếu đi!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "id": "ep19",
+  "day": 19,
+  "status": "planned",
+  "title": "Spotting the 50% Discount Bento Sticker at 7 PM",
+  "title_vi": "Nhận ra tem GIẢM GIÁ (割引 / 半額) ở quầy cơm hộp siêu thị lúc 7 giờ tối",
+  "output_name": "ep19_yen_discount_pov3d",
+  "scene_html": "pov3d_scenes/ep19_bento_discount.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "円",
+      "kana": "えん",
+      "romaji": "en",
+      "meaning": "YEN",
+      "mnemonic": "Looks like a crisp bank vault / coin box — Japanese YEN (¥)"
+    },
+    {
+      "kanji": "割引",
+      "kana": "わりびき",
+      "romaji": "waribiki",
+      "meaning": "DISCOUNT",
+      "mnemonic": "Split (割) + Pull down (引) = pulling the price DOWN!"
+    }
+  ],
+  "location": {
+    "venue": "Supermarket Evening Bento Showcase",
+    "layout": "Wide bright refrigerated bento aisle (9m wide), rows of colorful bento boxes, glowing yellow discount signs",
+    "camera_style": "Gliding past bento showcase -> almost grab full-price box -> spot bright 割引 sticker next to it",
+    "lighting": "Crisp bright supermarket evening lights with warm food-case glow",
+    "palette": [
+      "#facc15",
+      "#ef4444",
+      "#10b981",
+      "#ffffff"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Sticker Staff",
+      "outfitStyle": "clerk",
+      "hairStyle": "cap",
+      "outfitColor": "#dc2626",
+      "reaction": "slaps shiny yellow 割引 sticker on bento with a wink"
+    },
+    {
+      "role": "Savvy Local",
+      "outfitStyle": "casual",
+      "hairStyle": "bob",
+      "outfitColor": "#0ea5e9",
+      "reaction": "grabs discounted sushi happily"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: The best Tokyo budget hack after 7 PM",
+    "mistake_en": "You grab a ¥800 bento right next to the exact same box with a 割引 (Discount) sticker!",
+    "mistake_vi": "Lấy hộp cơm ¥800 nguyên giá ngay cạnh hộp y hệt vừa được dán tem 割引 (Giảm giá)!",
+    "npc_line": {
+      "jp": "ただいま割引タイムです！",
+      "romaji": "Tadaima waribiki taimu desu!",
+      "vi": "Đến giờ giảm giá cơm hộp rồi ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: paying full price at a Tokyo supermarket right when the 7 PM discount stickers drop!",
+      "Look for 割引! 割 splits the price and 引 pulls it down — DISCOUNT! And 円 is Japanese yen!",
+      "Swap for the yellow 割引 box — half price dinner unlocked!",
+      "Save this Japan money hack: 円 yen, 割引 discount!"
+    ],
+    "npc_jp_line": "ただいま割引タイムです！"
+  },
+  "sfx": [
+    "supermarket_jingle",
+    "sticker_slap",
+    "pop_card",
+    "cash_chime"
+  ],
+  "caption": {
+    "en": "POV: Spotting the 50% Discount Bento Sticker at 7 PM 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 円 (en) = YEN — Looks like a crisp bank vault / coin box — Japanese YEN (¥)\n• 割引 (waribiki) = DISCOUNT — Split (割) + Pull down (引) = pulling the price DOWN!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #tokyofood #budgettravel",
+    "vi_explanation": "Tiêu đề: Nhận ra tem GIẢM GIÁ (割引 / 半額) ở quầy cơm hộp siêu thị lúc 7 giờ tối\n- 円 (えん / en) = YEN: Looks like a crisp bank vault / coin box — Japanese YEN (¥)\n- 割引 (わりびき / waribiki) = DISCOUNT: Split (割) + Pull down (引) = pulling the price DOWN!\n- Thoại NPC: ただいま割引タイムです！ (Tadaima waribiki taimu desu!) = Đến giờ giảm giá cơm hộp rồi ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

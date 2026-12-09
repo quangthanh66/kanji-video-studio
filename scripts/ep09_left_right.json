@@ -1,0 +1,98 @@
+{
+  "id": "ep09",
+  "day": 9,
+  "status": "planned",
+  "title": "Standing on the Wrong Side of a Tokyo Escalator",
+  "title_vi": "Đứng nhầm làn đi bộ trên thang cuốn Tokyo",
+  "output_name": "ep09_left_right_pov3d",
+  "scene_html": "pov3d_scenes/ep09_escalator.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "左",
+      "kana": "ひだり",
+      "romaji": "hidari",
+      "meaning": "LEFT",
+      "mnemonic": "Has 工 (looks like an I-beam / L-shape for Left)"
+    },
+    {
+      "kanji": "右",
+      "kana": "みぎ",
+      "romaji": "migi",
+      "meaning": "RIGHT",
+      "mnemonic": "Has 口 (a round mouth — you eat with your Right hand)"
+    }
+  ],
+  "location": {
+    "venue": "Airy Tokyo Station Escalator Hall",
+    "layout": "Tall spacious glass atrium (9m wide, 6m high), twin escalators rising toward bright sky-lit upper deck",
+    "camera_style": "Rising POV on escalator -> commuters queue behind -> smooth step to left lane",
+    "lighting": "Bright natural skylight streaming through station glass roof",
+    "palette": [
+      "#0284c7",
+      "#f59e0b",
+      "#334155",
+      "#f8fafc"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Rushing Salaryman",
+      "outfitStyle": "salaryman",
+      "hairStyle": "spiky",
+      "outfitColor": "#1e293b",
+      "reaction": "polites 'sumimasen' -> quick bow passing on right"
+    },
+    {
+      "role": "Local Student",
+      "outfitStyle": "hoodie",
+      "hairStyle": "bob",
+      "outfitColor": "#10b981",
+      "hasBackpack": true,
+      "reaction": "standing neatly on left"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Blocking the fast lane on a Tokyo escalator",
+    "mistake_en": "You stand on the 右 (Right) side in Tokyo — rushing commuters pile up behind you!",
+    "mistake_vi": "Đứng yên bên phải (右) ở thang cuốn Tokyo — dòng người đi làm vội vã bị kẹt phía sau!",
+    "npc_line": {
+      "jp": "すみません、通ります！",
+      "romaji": "Sumimasen, toorimasu!",
+      "vi": "Xin lỗi cho tôi đi qua chút ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: standing on the right side of a Tokyo escalator while commuters queue behind you!",
+      "Quick trick! 左 has 工 like a capital L for left. 右 has a mouth 口 — right hand feeds the mouth!",
+      "Step to the 左 left in Tokyo — smooth sailing!",
+      "Save this: 左 left, 右 right!"
+    ],
+    "npc_jp_line": "すみません、通ります！"
+  },
+  "sfx": [
+    "escalator_hum",
+    "excuse_me_swoosh",
+    "pop_card",
+    "sparkle_ding"
+  ],
+  "caption": {
+    "en": "POV: Standing on the Wrong Side of a Tokyo Escalator 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 左 (hidari) = LEFT — Has 工 (looks like an I-beam / L-shape for Left)\n• 右 (migi) = RIGHT — Has 口 (a round mouth — you eat with your Right hand)\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #tokyo #japantravel #japanetiquette",
+    "vi_explanation": "Tiêu đề: Đứng nhầm làn đi bộ trên thang cuốn Tokyo\n- 左 (ひだり / hidari) = LEFT: Has 工 (looks like an I-beam / L-shape for Left)\n- 右 (みぎ / migi) = RIGHT: Has 口 (a round mouth — you eat with your Right hand)\n- Thoại NPC: すみません、通ります！ (Sumimasen, toorimasu!) = Xin lỗi cho tôi đi qua chút ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

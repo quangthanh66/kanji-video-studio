@@ -1,0 +1,97 @@
+{
+  "id": "ep26",
+  "day": 26,
+  "status": "planned",
+  "title": "Ordering the ¥900 Lunch Set at 6 PM Dinner Time",
+  "title_vi": "Gọi nhầm set TRƯA ¥900 (昼) lúc 6 giờ TỐI (夜)",
+  "output_name": "ep26_lunch_dinner_pov3d",
+  "scene_html": "pov3d_scenes/ep26_tonkatsu_menu.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "昼",
+      "kana": "ひる",
+      "romaji": "hiru",
+      "meaning": "DAYTIME / LUNCH",
+      "mnemonic": "Sun (日) shining right above the horizon (一) — DAYTIME!"
+    },
+    {
+      "kanji": "夜",
+      "kana": "よる",
+      "romaji": "yoru",
+      "meaning": "NIGHT / DINNER",
+      "mnemonic": "A roof over the evening moon (夕) — NIGHTTIME!"
+    }
+  ],
+  "location": {
+    "venue": "Warm Lantern Tonkatsu Streetfront",
+    "layout": "Wide twilight Japanese dining alley (9m wide), glowing lanterns, wooden A-frame menu board showing 昼 vs 夜",
+    "camera_style": "Twilight street walk-up -> point at ¥900 昼 menu -> hostess flips to 夜 evening menu",
+    "lighting": "Cozy purple-blue twilight sky + warm amber paper lanterns",
+    "palette": [
+      "#4f46e5",
+      "#f59e0b",
+      "#b45309",
+      "#fef3c7"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Restaurant Hostess",
+      "outfitStyle": "clerk",
+      "hairStyle": "bun",
+      "outfitColor": "#b45309",
+      "reaction": "gentle smile pointing to evening lantern menu"
+    },
+    {
+      "role": "Happy Diner",
+      "outfitStyle": "salaryman",
+      "hairStyle": "wave",
+      "outfitColor": "#334155",
+      "reaction": "walking in for dinner"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Pointing at the ¥900 lunch deal at 6 PM",
+    "mistake_en": "You point at the cheap ¥900 昼 (Lunch) photo on the sign — it's already 夜 (Dinner) time!",
+    "mistake_vi": "Chỉ vào hình set ¥900 trên bảng 昼 (Bữa trưa) — nhưng đã 6 giờ tối nên chuyển sang thực đơn 夜 rồi!",
+    "npc_line": {
+      "jp": "今は夜のメニューです！",
+      "romaji": "Ima wa yoru no menyuu desu!",
+      "vi": "Bây giờ là thực đơn buổi tối ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: pointing at the nine-hundred-yen menu outside a Tokyo restaurant at six PM!",
+      "Check the header! 昼 has the bright sun above the horizon — LUNCH! 夜 has the evening moon — NIGHT!",
+      "Now you know when to come back for the lunch deal!",
+      "Save this: 昼 day/lunch, 夜 night/dinner!"
+    ],
+    "npc_jp_line": "今は夜のメニューです！"
+  },
+  "sfx": [
+    "evening_alley",
+    "soft_chime",
+    "pop_card",
+    "noren_rustle"
+  ],
+  "caption": {
+    "en": "POV: Ordering the ¥900 Lunch Set at 6 PM Dinner Time 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 昼 (hiru) = DAYTIME / LUNCH — Sun (日) shining right above the horizon (一) — DAYTIME!\n• 夜 (yoru) = NIGHT / DINNER — A roof over the evening moon (夕) — NIGHTTIME!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japanesefood #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Gọi nhầm set TRƯA ¥900 (昼) lúc 6 giờ TỐI (夜)\n- 昼 (ひる / hiru) = DAYTIME / LUNCH: Sun (日) shining right above the horizon (一) — DAYTIME!\n- 夜 (よる / yoru) = NIGHT / DINNER: A roof over the evening moon (夕) — NIGHTTIME!\n- Thoại NPC: 今は夜のメニューです！ (Ima wa yoru no menyuu desu!) = Bây giờ là thực đơn buổi tối ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

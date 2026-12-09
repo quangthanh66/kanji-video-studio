@@ -1,0 +1,97 @@
+{
+  "id": "ep07",
+  "day": 7,
+  "status": "planned",
+  "title": "Ordering Super-Spicy Curry Thinking It's Sweet",
+  "title_vi": "Bấm nhầm cà ri siêu cay vì tưởng vị ngọt dịu",
+  "output_name": "ep07_spicy_sweet_pov3d",
+  "scene_html": "pov3d_scenes/ep07_curry_ticket.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "辛",
+      "kana": "からい",
+      "romaji": "karai",
+      "meaning": "SPICY",
+      "mnemonic": "Looks like a sharp chili needle standing tall — fiery hot!"
+    },
+    {
+      "kanji": "甘",
+      "kana": "あまい",
+      "romaji": "amai",
+      "meaning": "SWEET",
+      "mnemonic": "Looks like a smiling mouth holding a piece of candy"
+    }
+  ],
+  "location": {
+    "venue": "Cozy Tokyo Curry Shop Entrance",
+    "layout": "Spacious sunlit wooden shopfront (7.5m wide), ticket vending machine on left, open kitchen counter visible right",
+    "camera_style": "45-degree angle toward ticket machine -> press red 辛 -> steam puff gag -> switch to 甘",
+    "lighting": "Warm lunchtime sunlight streaming through front windows",
+    "palette": [
+      "#dc2626",
+      "#f59e0b",
+      "#78350f",
+      "#fffbeb"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Curry Chef",
+      "outfitStyle": "chef",
+      "hairStyle": "spiky",
+      "outfitColor": "#b91c1c",
+      "reaction": "surprised wide eyes -> thumbs up"
+    },
+    {
+      "role": "Happy Diner",
+      "outfitStyle": "casual",
+      "hairStyle": "wave",
+      "outfitColor": "#14b8a6",
+      "reaction": "enjoying mild curry at table"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Ordering Level-10 spicy curry by accident",
+    "mistake_en": "You tap the red 辛 button thinking it's the house special — the chef warns you it's fiery hot!",
+    "mistake_vi": "Bấm nút đỏ 辛 tưởng món đặc biệt — đầu bếp giật mình báo đó là cà ri siêu cay!",
+    "npc_line": {
+      "jp": "それ、すっごく辛いですよ！",
+      "romaji": "Sore, suggoku karai desu yo!",
+      "vi": "Món đó siêu cay luôn đấy ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: ordering curry in Tokyo and accidentally hitting the extra-spicy button!",
+      "Check the shape! 辛 looks like a sharp chili pepper — spicy! 甘 looks like candy in a mouth — sweet!",
+      "Switch to 甘口 sweet curry — delicious and safe!",
+      "Save this foodie trick: 辛 spicy, 甘 sweet!"
+    ],
+    "npc_jp_line": "それ、すっごく辛いですよ！"
+  },
+  "sfx": [
+    "ticket_click",
+    "sizzle_alarm",
+    "pop_card",
+    "happy_bell"
+  ],
+  "caption": {
+    "en": "POV: Ordering Super-Spicy Curry Thinking It's Sweet 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 辛 (karai) = SPICY — Looks like a sharp chili needle standing tall — fiery hot!\n• 甘 (amai) = SWEET — Looks like a smiling mouth holding a piece of candy\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japanesefood #japantravel #kanjicrack",
+    "vi_explanation": "Tiêu đề: Bấm nhầm cà ri siêu cay vì tưởng vị ngọt dịu\n- 辛 (からい / karai) = SPICY: Looks like a sharp chili needle standing tall — fiery hot!\n- 甘 (あまい / amai) = SWEET: Looks like a smiling mouth holding a piece of candy\n- Thoại NPC: それ、すっごく辛いですよ！ (Sore, suggoku karai desu yo!) = Món đó siêu cay luôn đấy ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

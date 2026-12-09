@@ -1,0 +1,97 @@
+{
+  "id": "ep03",
+  "day": 3,
+  "status": "planned",
+  "title": "Almost Entering the Wrong Onsen Curtain",
+  "title_vi": "Suýt bước nhầm rèm phòng tắm suối nước nóng",
+  "output_name": "ep03_men_women_pov3d",
+  "scene_html": "pov3d_scenes/ep03_onsen_noren.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "男",
+      "kana": "おとこ",
+      "romaji": "otoko",
+      "meaning": "MEN",
+      "mnemonic": "Rice field (田) + power/muscle (力) = man working the field"
+    },
+    {
+      "kanji": "女",
+      "kana": "おんな",
+      "romaji": "onna",
+      "meaning": "WOMEN",
+      "mnemonic": "Graceful sitting figure silhouette = woman"
+    }
+  ],
+  "location": {
+    "venue": "Traditional Japanese Onsen Hallway",
+    "layout": "Spacious warm cedar wood corridor (7.5m wide), tall blue & red noren curtains side-by-side, warm lanterns",
+    "camera_style": "Steady centered corridor walk -> halt before red curtain -> smooth pan to correct curtain",
+    "lighting": "Warm golden lantern glow + soft wood bounce light",
+    "palette": [
+      "#1d4ed8",
+      "#dc2626",
+      "#d97706",
+      "#fef3c7"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Onsen Receptionist",
+      "outfitStyle": "clerk",
+      "hairStyle": "bun",
+      "outfitColor": "#b45309",
+      "reaction": "gasps then smiles warmly pointing to sign"
+    },
+    {
+      "role": "Relaxed Guest",
+      "outfitStyle": "casual",
+      "hairStyle": "wave",
+      "outfitColor": "#0ea5e9",
+      "reaction": "walks out drying hair with towel"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: One kanji away from the biggest Japan mistake",
+    "mistake_en": "You reach for the red curtain without checking — the receptionist quickly waves you back!",
+    "mistake_vi": "Suýt vén nhầm rèm đỏ phòng nữ mà không nhìn chữ — nhân viên vội vẫy tay nhắc kịp!",
+    "npc_line": {
+      "jp": "あ、こちらですよ！",
+      "romaji": "A, kochira desu yo!",
+      "vi": "Ôi, bên này mới đúng ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: your first Japanese onsen and you almost walk under the wrong curtain!",
+      "Stop! 男 is men — rice field plus power. 女 is women — a graceful sitting figure!",
+      "Check the kanji, pick the right curtain, and enjoy the hot spring!",
+      "Never mix up 男 and 女 in Japan!"
+    ],
+    "npc_jp_line": "あ、こちらですよ！"
+  },
+  "sfx": [
+    "wood_footsteps",
+    "record_scratch",
+    "pop_card",
+    "water_chime"
+  ],
+  "caption": {
+    "en": "POV: Almost Entering the Wrong Onsen Curtain 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 男 (otoko) = MEN — Rice field (田) + power/muscle (力) = man working the field\n• 女 (onna) = WOMEN — Graceful sitting figure silhouette = woman\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #onsen #japantravel #japaneseculture",
+    "vi_explanation": "Tiêu đề: Suýt bước nhầm rèm phòng tắm suối nước nóng\n- 男 (おとこ / otoko) = MEN: Rice field (田) + power/muscle (力) = man working the field\n- 女 (おんな / onna) = WOMEN: Graceful sitting figure silhouette = woman\n- Thoại NPC: あ、こちらですよ！ (A, kochira desu yo!) = Ôi, bên này mới đúng ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

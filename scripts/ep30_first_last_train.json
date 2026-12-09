@@ -1,0 +1,97 @@
+{
+  "id": "ep30",
+  "day": 30,
+  "status": "planned",
+  "title": "Spotting the Last Train Warning at 11:55 PM",
+  "title_vi": "Nhận ra chuyến tàu CUỐI (終電) lúc 11:55 đêm ở Tokyo",
+  "output_name": "ep30_first_last_train_pov3d",
+  "scene_html": "pov3d_scenes/ep30_last_train.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "始",
+      "kana": "し / はじめ",
+      "romaji": "shi / hajime",
+      "meaning": "FIRST / START",
+      "mnemonic": "A woman (女) + platform (台) beginning anew — FIRST / START!"
+    },
+    {
+      "kanji": "終",
+      "kana": "しゅう / おわり",
+      "romaji": "shuu / owari",
+      "meaning": "LAST / END",
+      "mnemonic": "Thread (糸) reaching winter (冬) — the very END / LAST!"
+    }
+  ],
+  "location": {
+    "venue": "Glowing Night Tokyo Train Platform",
+    "layout": "Wide spacious night platform (11m open skyline), glowing neon Tokyo buildings in distance, flashing 終電 board",
+    "camera_style": "Night platform jog -> spot flashing 終電 -> step cleanly onto glowing train just as doors chime",
+    "lighting": "Crisp indigo night sky + warm glowing platform & train cabin lights",
+    "palette": [
+      "#1e1b4b",
+      "#f59e0b",
+      "#ef4444",
+      "#38bdf8"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Night Station Staff",
+      "outfitStyle": "salaryman",
+      "hairStyle": "cap",
+      "outfitColor": "#1d4ed8",
+      "reaction": "waves glowing baton cheerfully as you make it aboard"
+    },
+    {
+      "role": "Late Commuter",
+      "outfitStyle": "salaryman",
+      "hairStyle": "spiky",
+      "outfitColor": "#475569",
+      "reaction": "hops aboard with relieved smile"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: 11:55 PM in Tokyo and the board flashes THIS kanji",
+    "mistake_en": "You stroll slowly thinking there's another train — until you recognize 終電 (LAST TRAIN)!",
+    "mistake_vi": "Đang đi thong thả tưởng còn nhiều chuyến — giật mình nhận ra bảng báo 終電 (Chuyến tàu cuối)!",
+    "npc_line": {
+      "jp": "終電です！お急ぎください！",
+      "romaji": "Shuuden desu! Oisogi kudasai!",
+      "vi": "Chuyến tàu cuối rồi, nhanh lên nhé!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: it's 11:55 PM in Tokyo and you're strolling slowly toward the platform!",
+      "Freeze! 終 has winter on the right — the END! 終電 means LAST train! 始 is the FIRST train!",
+      "Speed-walk onto the train — you just saved a ¥10,000 taxi ride!",
+      "Save this finale lifesaver: 始 first, 終 last!"
+    ],
+    "npc_jp_line": "終電です！お急ぎください！"
+  },
+  "sfx": [
+    "night_platform",
+    "departure_melody",
+    "pop_card",
+    "train_doors_close"
+  ],
+  "caption": {
+    "en": "POV: Spotting the Last Train Warning at 11:55 PM 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 始 (shi / hajime) = FIRST / START — A woman (女) + platform (台) beginning anew — FIRST / START!\n• 終 (shuu / owari) = LAST / END — Thread (糸) reaching winter (冬) — the very END / LAST!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #tokyo #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Nhận ra chuyến tàu CUỐI (終電) lúc 11:55 đêm ở Tokyo\n- 始 (し / はじめ / shi / hajime) = FIRST / START: A woman (女) + platform (台) beginning anew — FIRST / START!\n- 終 (しゅう / おわり / shuu / owari) = LAST / END: Thread (糸) reaching winter (冬) — the very END / LAST!\n- Thoại NPC: 終電です！お急ぎください！ (Shuuden desu! Oisogi kudasai!) = Chuyến tàu cuối rồi, nhanh lên nhé!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

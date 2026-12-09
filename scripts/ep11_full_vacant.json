@@ -1,0 +1,97 @@
+{
+  "id": "ep11",
+  "day": 11,
+  "status": "planned",
+  "title": "Pulling a Locked Occupied Restroom Door",
+  "title_vi": "Giật mạnh cửa nhà vệ sinh đang có người (満 / 空)",
+  "output_name": "ep11_full_vacant_pov3d",
+  "scene_html": "pov3d_scenes/ep11_restroom_stall.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "空",
+      "kana": "あき",
+      "romaji": "aki",
+      "meaning": "VACANT / EMPTY",
+      "mnemonic": "A roof over wide open sky/space — EMPTY & available!"
+    },
+    {
+      "kanji": "満",
+      "kana": "まん",
+      "romaji": "man",
+      "meaning": "FULL / OCCUPIED",
+      "mnemonic": "Packed full of strokes like water brimming over — FULL!"
+    }
+  ],
+  "location": {
+    "venue": "Modern Mall Restroom Corridor",
+    "layout": "Wide minimalist marble hallway (7m wide), bright blue/red status indicators on spacious wood doors",
+    "camera_style": "Side-angled corridor walk -> tug red 満 door -> awkward knock back -> step to blue 空 door",
+    "lighting": "Clean bright warm-white boutique mall lighting",
+    "palette": [
+      "#0ea5e9",
+      "#ef4444",
+      "#e2e8f0",
+      "#fef3c7"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Waiting Shopper",
+      "outfitStyle": "casual",
+      "hairStyle": "bob",
+      "outfitColor": "#a855f7",
+      "reaction": "gives empathetic awkward smile"
+    },
+    {
+      "role": "Mall Cleaner",
+      "outfitStyle": "clerk",
+      "hairStyle": "cap",
+      "outfitColor": "#14b8a6",
+      "reaction": "points helpfully to blue 空 stall"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Yanking an occupied bathroom door in Japan",
+    "mistake_en": "You pull hard on the red stall door — someone knocks back from inside!",
+    "mistake_vi": "Giật mạnh cửa phòng có đèn đỏ 満 — người bên trong gõ cửa đáp lại siêu ngại!",
+    "npc_line": {
+      "jp": "あ、こっち空いてますよ！",
+      "romaji": "A, kocchi aitemasu yo!",
+      "vi": "À, phòng bên này trống nè!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: tugging a locked bathroom door in a Tokyo mall and hearing a knock from inside!",
+      "Spot the status badge! 満 is packed with strokes — full! 空 means sky or empty space — vacant!",
+      "Head straight for the blue 空 door — zero awkwardness!",
+      "Save this for restrooms & parking: 空 empty, 満 full!"
+    ],
+    "npc_jp_line": "あ、こっち空いてますよ！"
+  },
+  "sfx": [
+    "mall_ambience",
+    "door_knock_back",
+    "pop_card",
+    "clean_ding"
+  ],
+  "caption": {
+    "en": "POV: Pulling a Locked Occupied Restroom Door 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 空 (aki) = VACANT / EMPTY — A roof over wide open sky/space — EMPTY & available!\n• 満 (man) = FULL / OCCUPIED — Packed full of strokes like water brimming over — FULL!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #japaneselanguage #japanlife",
+    "vi_explanation": "Tiêu đề: Giật mạnh cửa nhà vệ sinh đang có người (満 / 空)\n- 空 (あき / aki) = VACANT / EMPTY: A roof over wide open sky/space — EMPTY & available!\n- 満 (まん / man) = FULL / OCCUPIED: Packed full of strokes like water brimming over — FULL!\n- Thoại NPC: あ、こっち空いてますよ！ (A, kocchi aitemasu yo!) = À, phòng bên này trống nè!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "ep08",
+  "day": 8,
+  "status": "planned",
+  "title": "Ordering a Mega-Size Ramen Bowl by Mistake",
+  "title_vi": "Gọi nhầm tô Ramen khổng lồ khi chỉ định ăn nhẹ",
+  "output_name": "ep08_large_small_pov3d",
+  "scene_html": "pov3d_scenes/ep08_ramen_size.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "大",
+      "kana": "おおきい",
+      "romaji": "ookii",
+      "meaning": "LARGE",
+      "mnemonic": "A person stretching both arms wide — BIG!"
+    },
+    {
+      "kanji": "小",
+      "kana": "ちいさい",
+      "romaji": "chiisai",
+      "meaning": "SMALL",
+      "mnemonic": "Arms tucked tightly inward — SMALL!"
+    }
+  ],
+  "location": {
+    "venue": "Open-Kitchen Ramen Shop Interior",
+    "layout": "Wide L-shaped wood counter (8.5m wide), spacious seating behind, hanging lanterns & steamy kitchen",
+    "camera_style": "Seated POV at counter looking across to chef -> giant bowl lands -> swap to neat 小 bowl",
+    "lighting": "Cozy golden evening glow with warm counter spotlights",
+    "palette": [
+      "#ea580c",
+      "#fef3c7",
+      "#1e293b",
+      "#dc2626"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Ramen Master",
+      "outfitStyle": "chef",
+      "hairStyle": "spiky",
+      "outfitColor": "#1e293b",
+      "reaction": "proud grin serving mega bowl -> cheerful laugh"
+    },
+    {
+      "role": "Neighbor Diner",
+      "outfitStyle": "salaryman",
+      "hairStyle": "wave",
+      "outfitColor": "#475569",
+      "hasGlasses": true,
+      "reaction": "jaw drops at giant bowl"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Just wanting a small snack in Tokyo",
+    "mistake_en": "You point at 大盛 thinking it's regular — a mountain-sized ramen bowl lands in front of you!",
+    "mistake_vi": "Chỉ vào nút 大盛 tưởng tô thường — đầu bếp bưng ra tô mì khổng lồ cao như núi!",
+    "npc_line": {
+      "jp": "大盛り、お待たせしました！",
+      "romaji": "Oomori, omatase shimashita!",
+      "vi": "Tô siêu to khổng lồ của quý khách đây!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: you just wanted a light snack, and a mountain of ramen lands in front of you!",
+      "Easy visual! 大 is a person spreading their arms wide — large! 小 tucks everything in — small!",
+      "Order 小サイズ next time — perfect portion!",
+      "Remember: 大 big, 小 small!"
+    ],
+    "npc_jp_line": "大盛り、お待たせしました！"
+  },
+  "sfx": [
+    "ramen_ambience",
+    "heavy_thud",
+    "pop_card",
+    "slurp_chime"
+  ],
+  "caption": {
+    "en": "POV: Ordering a Mega-Size Ramen Bowl by Mistake 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 大 (ookii) = LARGE — A person stretching both arms wide — BIG!\n• 小 (chiisai) = SMALL — Arms tucked tightly inward — SMALL!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #ramen #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Gọi nhầm tô Ramen khổng lồ khi chỉ định ăn nhẹ\n- 大 (おおきい / ookii) = LARGE: A person stretching both arms wide — BIG!\n- 小 (ちいさい / chiisai) = SMALL: Arms tucked tightly inward — SMALL!\n- Thoại NPC: 大盛り、お待たせしました！ (Oomori, omatase shimashita!) = Tô siêu to khổng lồ của quý khách đây!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

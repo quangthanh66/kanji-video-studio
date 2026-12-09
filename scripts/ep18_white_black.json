@@ -1,0 +1,98 @@
+{
+  "id": "ep18",
+  "day": 18,
+  "status": "planned",
+  "title": "Ordering Black Sesame Soft-Serve Thinking It's Vanilla",
+  "title_vi": "Chọn nhầm kem mè đen (黒) khi muốn ăn kem vani trắng (白)",
+  "output_name": "ep18_white_black_pov3d",
+  "scene_html": "pov3d_scenes/ep18_kyoto_softserve.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "白",
+      "kana": "しろ",
+      "romaji": "shiro",
+      "meaning": "WHITE",
+      "mnemonic": "A bright ray shining off the sun (日) — pure WHITE!"
+    },
+    {
+      "kanji": "黒",
+      "kana": "くろ",
+      "romaji": "kuro",
+      "meaning": "BLACK",
+      "mnemonic": "A field over four soot/fire dots (灬) — dark BLACK!"
+    }
+  ],
+  "location": {
+    "venue": "Kyoto Street Soft-Serve Stand",
+    "layout": "Wide sunny Kyoto wooden shopping street (10m open view), cute soft-serve stall with big menu board",
+    "camera_style": "Open street walk-up to stall -> point at 黒 -> surprised by pitch-black cone -> taste & smile",
+    "lighting": "Warm sunny Kyoto afternoon with soft wooden eaves shadows",
+    "palette": [
+      "#1e293b",
+      "#f8fafc",
+      "#10b981",
+      "#d97706"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Kyoto Vendor",
+      "outfitStyle": "clerk",
+      "hairStyle": "bun",
+      "outfitColor": "#15803d",
+      "reaction": "hands over dark black sesame cone with cheerful bow"
+    },
+    {
+      "role": "Passing Tourist",
+      "outfitStyle": "hoodie",
+      "hairStyle": "wave",
+      "outfitColor": "#f59e0b",
+      "hasBackpack": true,
+      "reaction": "amazed at the black ice cream"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Ordering vanilla soft-serve in Kyoto... or did you?",
+    "mistake_en": "You point at 黒ごま expecting sweet vanilla — the vendor hands you a jet-black sesame cone!",
+    "mistake_vi": "Chỉ vào chữ 黒ごま tưởng kem vani — cô bán hàng đưa cây kem đen tuyền (mè đen)!",
+    "npc_line": {
+      "jp": "黒ごまソフト、どうぞ！",
+      "romaji": "Kurogoma sofuto, douzo!",
+      "vi": "Kem mè đen của bạn đây ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: ordering vanilla soft-serve in Kyoto and getting a jet-black cone instead!",
+      "Spot the bottom! 黒 has four soot dots from a fire — BLACK! 白 is a bright sunbeam — WHITE!",
+      "Plot twist: black sesame tastes amazing, and now you'll never mix them up!",
+      "Remember: 白 white, 黒 black!"
+    ],
+    "npc_jp_line": "黒ごまソフト、どうぞ！"
+  },
+  "sfx": [
+    "street_ambience",
+    "cartoon_boing",
+    "pop_card",
+    "sparkle_ding"
+  ],
+  "caption": {
+    "en": "POV: Ordering Black Sesame Soft-Serve Thinking It's Vanilla 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 白 (shiro) = WHITE — A bright ray shining off the sun (日) — pure WHITE!\n• 黒 (kuro) = BLACK — A field over four soot/fire dots (灬) — dark BLACK!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #kyoto #japantravel #japanesefood",
+    "vi_explanation": "Tiêu đề: Chọn nhầm kem mè đen (黒) khi muốn ăn kem vani trắng (白)\n- 白 (しろ / shiro) = WHITE: A bright ray shining off the sun (日) — pure WHITE!\n- 黒 (くろ / kuro) = BLACK: A field over four soot/fire dots (灬) — dark BLACK!\n- Thoại NPC: 黒ごまソフト、どうぞ！ (Kurogoma sofuto, douzo!) = Kem mè đen của bạn đây ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

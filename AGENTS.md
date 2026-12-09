@@ -1,65 +1,71 @@
 # AGENTS.md: instructions for any AI agent working in this repo
 
-This repo makes short vertical videos (9:16 Reels/TikTok) for two channels:
-- **KanjiCrack**: kanji lessons in English, rendered by `engine_v4.py`.
-- **Japan Playbook**: Japan etiquette POV, rendered by `engine_pov.py`.
+This repo produces vertical 9:16 Reels/TikTok videos for **KanjiCrack** (`@kanji.crack`) — everyday Japan **Style 3 3D Continuous 1-Shot POV** Kanji lessons in English + Japanese, rendered at **Full HD 1080×1920 @ 30fps** via `render_pov3d.py` using local dedicated GPU acceleration.
 
 The owner is Vietnamese. **Always reply in Vietnamese**, in plain words, and explain any English or Japanese text shown on screen.
 
-## 1. When the user asks to set up / reinstall the environment
-("setup lại môi trường", "cài đặt", "chuẩn bị máy", "set up", or any first use on a new machine)
+---
 
-Do all of this yourself, without asking the user to run commands:
+## 1. Portable Setup on ANY New Machine with Dedicated GPU
+("setup lại môi trường", "cài đặt", "chuẩn bị máy mới", or first run on any new GPU PC)
 
-1. From the repo root run:
-   ```powershell
-   powershell -NoProfile -ExecutionPolicy Bypass -File setup.ps1
+Give the user (or run if local) this single idempotent setup command from the repo root:
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File setup.ps1
+```
+What `setup.ps1` automatically handles:
+- Installs Python 3.12 and FFmpeg via `winget` only if missing
+- Creates `.venv` and installs `requirements.txt` (`pillow`, `numpy`, `edge-tts`, `playwright`)
+- Verifies Japanese & English fonts (`YuGothB.ttc`, `segoeuib.ttf`)
+- Verifies Google Chrome (or installs Playwright Chromium automatically) for Hardware WebGL 3D rendering
+- Auto-detects local GPU hardware encoder (`h264_nvenc` / `h264_amf` / `h264_qsv` / `libx264` fallback)
+- Generates `assets/sfx/*.wav` and runs a smoke test on `scripts/ep01_pull_push.json`
+
+---
+
+## 2. Locked Production Standard — Style 3 3D POV (30-Episode Series)
+The full 30-day episode roadmap lives in `scripts/SERIES_30_PLAN.md` and `scripts/ep01_*.json` .. `scripts/ep30_*.json`.
+
+### Mandatory Visual & Anatomy Rules (Check on EVERY Episode)
+1. **Character Style Locked (`pov3d_scenes/style3_char.js`):**
+   - Always import `createStyle3Character` from `./style3_char.js` (soft-vinyl stylized 3D human with audited pelvis bridge, 2-segment legs grounded at `y = 0`, shoulder→elbow→cuff→wrist→hand+thumb rig, clean cap/hairstyles, diverse outfits).
+   - Never use VRM anime models, flat 2D slides, or detached floating limbs.
+2. **Spacious, Airy 3D Environments (Anti-Cramped Rule):**
+   - Camera vertical **FOV = `56°–58°`** (natural wide 9:16 POV).
+   - Room dimensions must be **spacious**: minimum width `7.5m–12m`, ceiling `≥ 3.6m` (or open sky).
+   - **Never zoom close into a character's face**: keep camera-to-character distance **`≥ 2.4m`** (ideal medium shot: `2.8m–3.4m`) so head, shoulders, outfit, arms, and surroundings are comfortably framed.
+   - Counters/tables scaled logically to Style 3 characters (`0.68m–0.74m` height) so characters aren't buried up to their necks.
+3. **Variety Across All 30 Episodes:**
+   - Even if a venue category repeats (e.g., Konbini, Ramen, Train Station, Café, Supermarket), **change the layout, camera angle, lighting/time of day, color palette, and character cast/outfits** so every episode feels fresh.
+4. **Bilingual Voice Standard:**
+   - Narrator: `en-US-AvaMultilingualNeural` with native Japanese kana/kanji inline (fluent English + native Japanese pitch accent).
+   - Japanese NPCs: `ja-JP-NanamiNeural` or `ja-JP-KeitaNeural`.
+
+---
+
+## 3. Workflow When User Says "xuất video tiếp theo" (Produce Next Episode)
+Because the owner always renders on a **local PC with a dedicated GPU** (fast, crisp 1080p), do NOT waste 10+ minutes rendering full 1080p video on a CPU-only cloud VM. Instead:
+1. Check `scripts/SERIES_30_PLAN.md` & `HANDOFF.md` to identify the next unbuilt episode (`epXX_*.json`).
+2. Show the user the episode summary (story, Kanji pair, location/layout, on-screen text, caption) if they haven't already approved starting it.
+3. Build `pov3d_scenes/epXX_*.html` reusing `pov3d_scenes/style3_char.js` and obeying all spaciousness, anatomy, and lighting rules.
+4. **Mandatory Visual QA before handing off**: capture a quick 4-frame contact sheet at key timestamps (`approach`, `mistake`, `breakdown`, `resolution`) and visually inspect it yourself to verify:
+   - Zero close-up face cropping (`≥ 2.4m` distance)
+   - Zero limb/cap/prop clipping or floating parts
+   - Crisp readable Japanese signage (zero `□` tofu boxes)
+   - Balanced, harmonious colors & spacious composition
+5. Commit & push the new scene HTML (when ready for user to pull on their GPU PC) and provide the exact 1-line local GPU render command:
+   ```bat
+   git pull
+   .\.venv\Scripts\python.exe render_pov3d.py scripts\epXX_<slug>.json
    ```
-   It is idempotent. It:
-   - installs Python 3.12 and FFmpeg with `winget` only if missing
-   - creates `.venv` and installs `requirements.txt`
-   - checks the fonts
-   - generates `assets/sfx/*.wav`
-   - renders `scripts/day06_buy_sell_v4.json` as a smoke test
+   *(On a brand-new PC, remind them to run `powershell -NoProfile -ExecutionPolicy Bypass -File setup.ps1 -SkipSmokeTest` once first.)*
+6. Provide the ready-to-post caption (with Vietnamese explanation).
 
-   It needs internet (winget, pip, edge-tts voice). Allow up to ~10 minutes.
-2. If it says Python or FFmpeg is "still not on PATH", the install worked but the shell has the old PATH. Run it again in a fresh shell, or call the absolute path:
-   - Python: `%LOCALAPPDATA%\Programs\Python\Python312\python.exe`
-   - FFmpeg: `%LOCALAPPDATA%\Microsoft\WinGet\Links`
-3. If `winget` is missing, tell the user to install "App Installer" from the Microsoft Store. This is the only manual step.
-4. Check the smoke test output visually. Extract a few frames with FFmpeg and look at them:
-   ```powershell
-   ffmpeg -v error -y -i output\day06_en_buy_sell_v4.mp4 -vf "fps=1,scale=270:-1,tile=8x1" -frames:v 1 check.png
-   ```
-   Look for boxes (□) instead of Japanese, which means fonts are missing, and for overlapping text.
-5. Report to the user in Vietnamese: what was installed, any warnings, and that the test video rendered.
-6. Then read `HANDOFF.md`. It holds channel strategy, analytics, the progress log, the next episode to make, and the QA rules.
+---
 
-Requirements outside the script: Windows 10/11 and Git (already there if the repo was cloned). `kanjio_pr_studio.py` also needs Google Chrome; the video engines do not.
-
-## 2. Making a video
-- **KanjiCrack (current template, Day 6+).** Copy `scripts/day06_buy_sell_v4.json`. Scene order:
-  1. `duel_hook`: the kanji are big from frame 0, with ONE question.
-  2. `v4_story` (one or more), with `"beat_punch": true`.
-  3. `trio_recap`.
-  - New illustrations are added as a new `vector_art` kind in `draw_vector_art_card()` in `engine_v4.py`.
-  - Keep it to about 15–16s. The reason, from real retention data, is in `HANDOFF.md` section 6.
-- **Japan Playbook.** Copy `scripts/ep02_cash_tray.json`. Images come from Google Flow; their prompts live in `scripts/*_prompts.md`. Ask the user before making a new episode, because that channel is being re-planned.
-- Render:
-  ```powershell
-  .\.venv\Scripts\python.exe engine_v4.py scripts\<file>.json
-  ```
-  The output goes to `output/`. It is git-ignored, so re-render it on each machine.
-- QA after every render (mandatory, see `HANDOFF.md` section 3):
-  - The automatic length check must print `QA PASSED`.
-  - Look at the frame sheets.
-  - Never cut off speech.
-  - No tofu boxes.
-  - Non-Japanese on-screen text must use the English font path. `draw_centered_text` cannot render kanji, so use `draw_centered_mixed` / `draw_mixed_left`.
-
-## 3. Owner's rules
-- Show the script, on-screen text and caption to the user BEFORE rendering a new episode, unless they already said to build it.
-- Never post, like, comment or follow on Instagram or Facebook automatically. The user posts manually or through Meta Business Suite; an Instagram account was banned after automation before.
-- Captions: no website URLs, at most 5 hashtags, give the Vietnamese meaning. Never switch on the AI-content label.
-- Avoid sensitive words in titles and captions (depression, suicide, pervert…), because they throttle reach.
-- Commit and push only when the user asks. End commit messages with the agent's co-author line if your tool adds one.
+## 4. Owner's Rules
+- Always reply in **Vietnamese** and explain all English/Japanese on-screen text.
+- Never post, like, comment, or follow on Instagram/Facebook/TikTok automatically.
+- Captions: **no website URLs**, **at most 5 hashtags**, include Vietnamese meaning, **never switch on the AI-content label**.
+- Avoid sensitive words in titles/captions (depression, suicide, pervert, dead, blade…).
+- Mandatory render QA: `render_pov3d.py` must print `QA PASSED` (`FinalVideo >= SpeechEnd + 0.35s`).

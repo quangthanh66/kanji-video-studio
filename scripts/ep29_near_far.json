@@ -1,0 +1,97 @@
+{
+  "id": "ep29",
+  "day": 29,
+  "status": "planned",
+  "title": "Walking Toward the Far Exit Instead of the Near One",
+  "title_vi": "Đi nhầm lối ra XA (遠) thay vì lối ra GẦN (近) ở khu ngầm Shinjuku",
+  "output_name": "ep29_near_far_pov3d",
+  "scene_html": "pov3d_scenes/ep29_underground_mall.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "近",
+      "kana": "ちかい",
+      "romaji": "chikai",
+      "meaning": "NEAR / CLOSE",
+      "mnemonic": "A short road (辶) with a small axe — right nearby, NEAR!"
+    },
+    {
+      "kanji": "遠",
+      "kana": "とおい",
+      "romaji": "tooi",
+      "meaning": "FAR",
+      "mnemonic": "A long road (辶) carrying heavy luggage — FAR away!"
+    }
+  ],
+  "location": {
+    "venue": "Shinjuku Underground Tiled Plaza",
+    "layout": "Extra-wide bright underground concourse (11m wide, high bright ceiling), sleek info desk & glowing directional pillars",
+    "camera_style": "Wide plaza walk -> start heading toward 遠 pillar -> info desk attendant points to 近 shortcut",
+    "lighting": "Clean ultra-bright modern underground plaza lighting",
+    "palette": [
+      "#0284c7",
+      "#10b981",
+      "#f97316",
+      "#f8fafc"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Info Desk Attendant",
+      "outfitStyle": "clerk",
+      "hairStyle": "bob",
+      "outfitColor": "#0284c7",
+      "reaction": "smiles and points to the nearby 近 exit"
+    },
+    {
+      "role": "Shopper with Bags",
+      "outfitStyle": "casual",
+      "hairStyle": "wave",
+      "outfitColor": "#8b5cf6",
+      "reaction": "walks briskly toward shortcut"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Walking 15 extra minutes in Shinjuku underground",
+    "mistake_en": "With heavy bags, you head toward the 遠 (Far) exit instead of the 近 (Near) shortcut!",
+    "mistake_vi": "Xách đồ nặng mà đi nhầm sang lối 遠 (Xa) thay vì lối tắt 近 (Gần) ngay bên cạnh!",
+    "npc_line": {
+      "jp": "近い出口はこちらです！",
+      "romaji": "Chikai deguchi wa kochira desu!",
+      "vi": "Lối ra gần nhất ở ngay đây ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: carrying heavy shopping bags and accidentally picking the farthest exit in Shinjuku!",
+      "Both share the road radical 辶. 近 has a simple light shape — NEAR! 遠 is packed heavy — FAR!",
+      "Take the 近 shortcut and save your feet!",
+      "Save this: 近 near, 遠 far!"
+    ],
+    "npc_jp_line": "近い出口はこちらです！"
+  },
+  "sfx": [
+    "plaza_ambience",
+    "tired_sigh_soft",
+    "pop_card",
+    "sparkle_ding"
+  ],
+  "caption": {
+    "en": "POV: Walking Toward the Far Exit Instead of the Near One 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 近 (chikai) = NEAR / CLOSE — A short road (辶) with a small axe — right nearby, NEAR!\n• 遠 (tooi) = FAR — A long road (辶) carrying heavy luggage — FAR away!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #shinjuku #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Đi nhầm lối ra XA (遠) thay vì lối ra GẦN (近) ở khu ngầm Shinjuku\n- 近 (ちかい / chikai) = NEAR / CLOSE: A short road (辶) with a small axe — right nearby, NEAR!\n- 遠 (とおい / tooi) = FAR: A long road (辶) carrying heavy luggage — FAR away!\n- Thoại NPC: 近い出口はこちらです！ (Chikai deguchi wa kochira desu!) = Lối ra gần nhất ở ngay đây ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

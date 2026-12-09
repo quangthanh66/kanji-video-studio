@@ -1,0 +1,98 @@
+{
+  "id": "ep27",
+  "day": 27,
+  "status": "planned",
+  "title": "Pouring Cold Water Into Cup Ramen at a Konbini",
+  "title_vi": "Đổ nhầm NƯỚC LẠNH (水) thay vì NƯỚC SÔI (湯) vào mì ly ở Konbini",
+  "output_name": "ep27_water_hotwater_pov3d",
+  "scene_html": "pov3d_scenes/ep27_konbini_kettle.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "水",
+      "kana": "みず",
+      "romaji": "mizu",
+      "meaning": "COLD WATER",
+      "mnemonic": "Looks like a splashing stream of cool WATER"
+    },
+    {
+      "kanji": "湯",
+      "kana": "おゆ",
+      "romaji": "oyu",
+      "meaning": "HOT WATER",
+      "mnemonic": "Water drops (氵) + bright rising sun (昜) = boiling HOT WATER!"
+    }
+  ],
+  "location": {
+    "venue": "Konbini Window Eat-In Counter",
+    "layout": "Completely different Konbini angle: side window eat-in bar (8m wide) looking out at night city, kettle & water dispenser side-by-side",
+    "camera_style": "Side-counter POV holding cup ramen -> reach for blue 水 tap -> switch to steaming red 湯 kettle",
+    "lighting": "Cozy bright indoor glow with starry blue night skyline outside window",
+    "palette": [
+      "#0284c7",
+      "#ef4444",
+      "#10b981",
+      "#fef3c7"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Night-Shift Clerk",
+      "outfitStyle": "clerk",
+      "hairStyle": "cap",
+      "outfitColor": "#10b981",
+      "reaction": "points helpfully to steaming 湯 kettle"
+    },
+    {
+      "role": "Late-Night Student",
+      "outfitStyle": "hoodie",
+      "hairStyle": "spiky",
+      "outfitColor": "#6366f1",
+      "hasGlasses": true,
+      "reaction": "eating steaming cup ramen by window"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Ruining your midnight cup ramen in Japan",
+    "mistake_en": "You hold your cup noodles under the blue 水 (Cold Water) spout instead of the red 湯 (Hot Water) kettle!",
+    "mistake_vi": "Đưa ly mì vào vòi xanh 水 (Nước lạnh) thay vì bình đỏ 湯 (Nước nóng) ở góc ăn tại chỗ!",
+    "npc_line": {
+      "jp": "お湯はこっちですよ！",
+      "romaji": "Oyu wa kocchi desu yo!",
+      "vi": "Nước sôi ở bình bên này cơ bạn ơi!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: about to pour ice-cold water into your midnight cup ramen at a Tokyo konbini!",
+      "Stop! 水 is plain cool water. 湯 adds the blazing sun next to water — boiling HOT water!",
+      "Slide over to the 湯 kettle — steaming noodles in three minutes!",
+      "Save this: 水 cold water, 湯 hot water!"
+    ],
+    "npc_jp_line": "お湯はこっちですよ！"
+  },
+  "sfx": [
+    "kettle_steam",
+    "soft_alert",
+    "pop_card",
+    "pour_water"
+  ],
+  "caption": {
+    "en": "POV: Pouring Cold Water Into Cup Ramen at a Konbini 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 水 (mizu) = COLD WATER — Looks like a splashing stream of cool WATER\n• 湯 (oyu) = HOT WATER — Water drops (氵) + bright rising sun (昜) = boiling HOT WATER!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #konbini #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Đổ nhầm NƯỚC LẠNH (水) thay vì NƯỚC SÔI (湯) vào mì ly ở Konbini\n- 水 (みず / mizu) = COLD WATER: Looks like a splashing stream of cool WATER\n- 湯 (おゆ / oyu) = HOT WATER: Water drops (氵) + bright rising sun (昜) = boiling HOT WATER!\n- Thoại NPC: お湯はこっちですよ！ (Oyu wa kocchi desu yo!) = Nước sôi ở bình bên này cơ bạn ơi!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

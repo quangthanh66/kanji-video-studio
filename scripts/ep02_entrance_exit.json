@@ -1,0 +1,106 @@
+{
+  "id": "ep02",
+  "day": 2,
+  "status": "planned",
+  "title": "Walking Into the Exit-Only Station Gate",
+  "title_vi": "Đi nhầm vào cổng RA ở nhà ga tàu điện",
+  "output_name": "ep02_entrance_exit_pov3d",
+  "scene_html": "pov3d_scenes/ep02_station_gate.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "入口",
+      "kana": "いりぐち",
+      "romaji": "iriguchi",
+      "meaning": "ENTRANCE",
+      "mnemonic": "入 looks like walking IN through a doorway + 口 mouth/opening"
+    },
+    {
+      "kanji": "出口",
+      "kana": "でぐち",
+      "romaji": "deguchi",
+      "meaning": "EXIT",
+      "mnemonic": "出 looks like two mountains stacked — stepping OUT into the open"
+    }
+  ],
+  "location": {
+    "venue": "Tokyo Metro Ticket Gate Concourse",
+    "layout": "Extra-wide airy station hall (10m wide, 4.5m ceiling), 5 IC ticket gates in a row, bright overhead signs",
+    "camera_style": "Diagonal approach from concourse left -> red X beep -> step sideways to green Entrance gate",
+    "lighting": "Crisp airy station daylight + clean white LED ceiling strips",
+    "palette": [
+      "#22c55e",
+      "#ef4444",
+      "#38bdf8",
+      "#f8fafc"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Station Attendant",
+      "outfitStyle": "salaryman",
+      "hairStyle": "cap",
+      "outfitColor": "#1d4ed8",
+      "reaction": "gentle hand wave pointing to green gate"
+    },
+    {
+      "role": "Morning Commuter",
+      "outfitStyle": "salaryman",
+      "hairStyle": "spiky",
+      "outfitColor": "#334155",
+      "hasGlasses": true,
+      "reaction": "pauses politely as gate beeps"
+    },
+    {
+      "role": "Student",
+      "outfitStyle": "casual",
+      "hairStyle": "bob",
+      "outfitColor": "#ec4899",
+      "hasBackpack": true,
+      "reaction": "walks smoothly through entrance"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Triggering the red alarm at a Tokyo station",
+    "mistake_en": "You tap your IC card on the 出口 (Exit) gate — red X flashes and alarms beep!",
+    "mistake_vi": "Quẹt thẻ IC nhầm vào cổng 出口 (Lối ra) — đèn X đỏ nhấp nháy kêu bíp giữa giờ cao điểm!",
+    "npc_line": {
+      "jp": "こちらが入口ですよ！",
+      "romaji": "Kochira ga iriguchi desu yo!",
+      "vi": "Lối vào ở bên này ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: rushing to catch a Tokyo train and the gate slams shut with a red X!",
+      "Look up! 出口 means exit — two mountains stepping out. You want 入口, entrance, walking right in!",
+      "Step over to 入口, tap your card, and breeze right through!",
+      "Remember: 入口 in, 出口 out!"
+    ],
+    "npc_jp_line": "こちらが入口ですよ！"
+  },
+  "sfx": [
+    "station_ambience",
+    "gate_error_beep",
+    "pop_card",
+    "ic_card_ping"
+  ],
+  "caption": {
+    "en": "POV: Walking Into the Exit-Only Station Gate 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 入口 (iriguchi) = ENTRANCE — 入 looks like walking IN through a doorway + 口 mouth/opening\n• 出口 (deguchi) = EXIT — 出 looks like two mountains stacked — stepping OUT into the open\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #tokyometro #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Đi nhầm vào cổng RA ở nhà ga tàu điện\n- 入口 (いりぐち / iriguchi) = ENTRANCE: 入 looks like walking IN through a doorway + 口 mouth/opening\n- 出口 (でぐち / deguchi) = EXIT: 出 looks like two mountains stacked — stepping OUT into the open\n- Thoại NPC: こちらが入口ですよ！ (Kochira ga iriguchi desu yo!) = Lối vào ở bên này ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

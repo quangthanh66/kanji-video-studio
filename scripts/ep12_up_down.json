@@ -1,0 +1,97 @@
+{
+  "id": "ep12",
+  "day": 12,
+  "status": "planned",
+  "title": "Taking the Down Stairs to an Upstairs Platform",
+  "title_vi": "Đi nhầm cầu thang XUỐNG khi sân ga ở tầng TRÊN",
+  "output_name": "ep12_up_down_pov3d",
+  "scene_html": "pov3d_scenes/ep12_platform_stairs.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "上",
+      "kana": "うえ",
+      "romaji": "ue",
+      "meaning": "UP / ABOVE",
+      "mnemonic": "A vertical pole pointing UP above the ground line"
+    },
+    {
+      "kanji": "下",
+      "kana": "した",
+      "romaji": "shita",
+      "meaning": "DOWN / BELOW",
+      "mnemonic": "A vertical pole hanging DOWN below the ceiling line"
+    }
+  ],
+  "location": {
+    "venue": "Multi-Level Train Station Atrium",
+    "layout": "Expansive two-level concourse (10m wide, glass ceiling), clear split stairs going UP right and DOWN left",
+    "camera_style": "Wide concourse approach -> start descending left -> realize & pan up to sunlit 上 stairs",
+    "lighting": "Golden afternoon sun through high station glass windows",
+    "palette": [
+      "#0284c7",
+      "#f59e0b",
+      "#10b981",
+      "#f8fafc"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Station Guide",
+      "outfitStyle": "salaryman",
+      "hairStyle": "cap",
+      "outfitColor": "#1e40af",
+      "reaction": "points cheerfully up the right staircase"
+    },
+    {
+      "role": "Traveler with Suitcase",
+      "outfitStyle": "hoodie",
+      "hairStyle": "wave",
+      "outfitColor": "#f97316",
+      "reaction": "checks sign and heads upstairs"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Going the wrong way inside Shinjuku Station",
+    "mistake_en": "You follow the 下 sign down the stairs when your train is on the upper deck!",
+    "mistake_vi": "Đi theo mũi tên 下 xuống hầm trong khi tàu của bạn đỗ ở sân ga tầng trên!",
+    "npc_line": {
+      "jp": "ホームは上の階ですよ！",
+      "romaji": "Hoomu wa ue no kai desu yo!",
+      "vi": "Sân ga ở tầng trên cơ ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: lost inside a Tokyo station and heading straight down the wrong stairs!",
+      "Easiest kanji pair ever! 上 points UP above the line. 下 points DOWN below the line!",
+      "Turn around, take 上 up to the platform — right on time!",
+      "Remember: 上 up, 下 down!"
+    ],
+    "npc_jp_line": "ホームは上の階ですよ！"
+  },
+  "sfx": [
+    "station_chime",
+    "footsteps_stop",
+    "pop_card",
+    "train_bell"
+  ],
+  "caption": {
+    "en": "POV: Taking the Down Stairs to an Upstairs Platform 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 上 (ue) = UP / ABOVE — A vertical pole pointing UP above the ground line\n• 下 (shita) = DOWN / BELOW — A vertical pole hanging DOWN below the ceiling line\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #shinjuku #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Đi nhầm cầu thang XUỐNG khi sân ga ở tầng TRÊN\n- 上 (うえ / ue) = UP / ABOVE: A vertical pole pointing UP above the ground line\n- 下 (した / shita) = DOWN / BELOW: A vertical pole hanging DOWN below the ceiling line\n- Thoại NPC: ホームは上の階ですよ！ (Hoomu wa ue no kai desu yo!) = Sân ga ở tầng trên cơ ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

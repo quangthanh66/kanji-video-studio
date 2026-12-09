@@ -1,0 +1,97 @@
+{
+  "id": "ep22",
+  "day": 22,
+  "status": "planned",
+  "title": "Tapping Your Card at a Cash-Only Ramen Shop",
+  "title_vi": "Quẹt thẻ ở quán ăn CHỈ NHẬN TIỀN MẶT (現金のみ)",
+  "output_name": "ep22_cash_card_pov3d",
+  "scene_html": "pov3d_scenes/ep22_cash_only.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "現金",
+      "kana": "げんきん",
+      "romaji": "genkin",
+      "meaning": "CASH",
+      "mnemonic": "Present/real (現) + gold/money (金) = physical CASH!"
+    },
+    {
+      "kanji": "カード",
+      "kana": "かーど",
+      "romaji": "kaado",
+      "meaning": "CARD",
+      "mnemonic": "Katakana loanword KA-A-DO = credit / IC card"
+    }
+  ],
+  "location": {
+    "venue": "Cozy Side-Register Ramen Counter",
+    "layout": "Spacious traditional shop side view (8m wide), wooden register counter with blue cash tray & clear 現金のみ sign",
+    "camera_style": "Side-angle checkout POV (totally different layout from Ep 08) -> tap card -> pull out yen bill into tray",
+    "lighting": "Warm golden lantern glow + bright register lamp",
+    "palette": [
+      "#f59e0b",
+      "#0284c7",
+      "#78350f",
+      "#fffbeb"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Shop Owner",
+      "outfitStyle": "chef",
+      "hairStyle": "wave",
+      "outfitColor": "#1e293b",
+      "reaction": "gentle X gesture -> warm bow receiving cash on tray"
+    },
+    {
+      "role": "Next Customer",
+      "outfitStyle": "hoodie",
+      "hairStyle": "bob",
+      "outfitColor": "#10b981",
+      "reaction": "has yen coins ready"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Tapping Apple Pay at a cash-only Tokyo shop",
+    "mistake_en": "You hold your card over the counter — the owner gently points to the 現金のみ (Cash Only) sign!",
+    "mistake_vi": "Đưa thẻ ra quẹt — bác chủ quán cười hiền chỉ vào biển 現金のみ (Chỉ nhận tiền mặt)!",
+    "npc_line": {
+      "jp": "すみません、現金のみです！",
+      "romaji": "Sumimasen, genkin nomi desu!",
+      "vi": "Xin lỗi quán chỉ nhận tiền mặt ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: trying to tap your card at a beloved Tokyo ramen shop!",
+      "Spot this sign early! 現金 has 金 for gold — physical CASH! And カード is card!",
+      "Place your yen right on the little cash tray — pro Japan move!",
+      "Always carry 現金 cash in Japan!"
+    ],
+    "npc_jp_line": "すみません、現金のみです！"
+  },
+  "sfx": [
+    "shop_ambience",
+    "soft_boop",
+    "pop_card",
+    "coin_tray"
+  ],
+  "caption": {
+    "en": "POV: Tapping Your Card at a Cash-Only Ramen Shop 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 現金 (genkin) = CASH — Present/real (現) + gold/money (金) = physical CASH!\n• カード (kaado) = CARD — Katakana loanword KA-A-DO = credit / IC card\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #japaneselanguage #tokyo",
+    "vi_explanation": "Tiêu đề: Quẹt thẻ ở quán ăn CHỈ NHẬN TIỀN MẶT (現金のみ)\n- 現金 (げんきん / genkin) = CASH: Present/real (現) + gold/money (金) = physical CASH!\n- カード (かーど / kaado) = CARD: Katakana loanword KA-A-DO = credit / IC card\n- Thoại NPC: すみません、現金のみです！ (Sumimasen, genkin nomi desu!) = Xin lỗi quán chỉ nhận tiền mặt ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

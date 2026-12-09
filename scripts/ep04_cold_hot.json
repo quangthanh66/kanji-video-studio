@@ -1,0 +1,97 @@
+{
+  "id": "ep04",
+  "day": 4,
+  "status": "planned",
+  "title": "Buying Ice-Cold Coffee on a Freezing Morning",
+  "title_vi": "Mua nhầm cà phê lạnh cóng giữa sáng mùa đông",
+  "output_name": "ep04_cold_hot_pov3d",
+  "scene_html": "pov3d_scenes/ep04_vending_machine.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "冷",
+      "kana": "つめたい",
+      "romaji": "tsumetai",
+      "meaning": "COLD",
+      "mnemonic": "Two ice drops (冫) on the left = freezing cold"
+    },
+    {
+      "kanji": "温",
+      "kana": "あたたかい",
+      "romaji": "atatakai",
+      "meaning": "HOT / WARM",
+      "mnemonic": "Water (氵) + Sun (日) + Bowl (皿) = warm drink"
+    }
+  ],
+  "location": {
+    "venue": "Tokyo Winter Street Vending Machine",
+    "layout": "Wide sunlit street sidewalk (10m open view), blue/red vending machine, trees & crosswalk in background",
+    "camera_style": "Open street walk-up -> press blue button -> shiver reaction -> press red 温 button",
+    "lighting": "Crisp pale-blue winter morning sunlight with soft long shadows",
+    "palette": [
+      "#2563eb",
+      "#ef4444",
+      "#bae6fd",
+      "#f1f5f9"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Morning Jogger",
+      "outfitStyle": "hoodie",
+      "hairStyle": "spiky",
+      "outfitColor": "#059669",
+      "reaction": "chuckles holding a steaming warm can"
+    },
+    {
+      "role": "Waiting Commuter",
+      "outfitStyle": "salaryman",
+      "hairStyle": "bob",
+      "outfitColor": "#475569",
+      "reaction": "nods sympathetically"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Buying iced coffee in 2°C Tokyo weather",
+    "mistake_en": "You press the blue 冷 button thinking it's regular coffee — an ice-cold can drops out!",
+    "mistake_vi": "Bấm nút xanh 冷 tưởng cà phê thường — lon cà phê lạnh ngắt rơi xuống giữa trời 2°C!",
+    "npc_line": {
+      "jp": "あったかいのが最高！",
+      "romaji": "Attakai no ga saikou!",
+      "vi": "Uống nóng mới đã chứ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: it's two degrees in Tokyo and you just bought an ice-cold coffee by mistake!",
+      "Spot the left side! 冷 has two little ice drops — cold! 温 has water plus the sun — warm!",
+      "Hit the red 温 button instead — warm coffee in your hands!",
+      "Save this winter lifesaver: 冷 cold, 温 warm!"
+    ],
+    "npc_jp_line": "あったかいのが最高！"
+  },
+  "sfx": [
+    "winter_breeze",
+    "vending_clunk",
+    "pop_card",
+    "warm_ding"
+  ],
+  "caption": {
+    "en": "POV: Buying Ice-Cold Coffee on a Freezing Morning 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 冷 (tsumetai) = COLD — Two ice drops (冫) on the left = freezing cold\n• 温 (atatakai) = HOT / WARM — Water (氵) + Sun (日) + Bowl (皿) = warm drink\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #vendingmachine #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Mua nhầm cà phê lạnh cóng giữa sáng mùa đông\n- 冷 (つめたい / tsumetai) = COLD: Two ice drops (冫) on the left = freezing cold\n- 温 (あたたかい / atatakai) = HOT / WARM: Water (氵) + Sun (日) + Bowl (皿) = warm drink\n- Thoại NPC: あったかいのが最高！ (Attakai no ga saikou!) = Uống nóng mới đã chứ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "id": "ep14",
+  "day": 14,
+  "status": "planned",
+  "title": "Lining Up at the Sell Counter to Buy a Game",
+  "title_vi": "Xếp hàng nhầm quầy THU MUA khi muốn MUA game ở Akihabara",
+  "output_name": "ep14_buy_sell_pov3d",
+  "scene_html": "pov3d_scenes/ep14_retro_game_shop.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "買",
+      "kana": "かう",
+      "romaji": "kau",
+      "meaning": "BUY",
+      "mnemonic": "A net (罒) over a shell/money (貝) — catching/BUYING goods!"
+    },
+    {
+      "kanji": "売",
+      "kana": "うる",
+      "romaji": "uru",
+      "meaning": "SELL",
+      "mnemonic": "Samurai (士) on top trading away goods — SELL!"
+    }
+  ],
+  "location": {
+    "venue": "Akihabara Retro Game Shop",
+    "layout": "Wide colorful game aisle (8.5m wide), two distinct counters: 'BUY' on left, 'SELL/TRADE-IN' on right",
+    "camera_style": "Wide aisle walk holding game box -> reach 買取/売 counter -> step over to 買/レジ counter",
+    "lighting": "Vibrant bright Akihabara indoor lighting with playful colorful shelves",
+    "palette": [
+      "#7c3aed",
+      "#06b6d4",
+      "#f59e0b",
+      "#f8fafc"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Game Shop Clerk",
+      "outfitStyle": "clerk",
+      "hairStyle": "spiky",
+      "outfitColor": "#7c3aed",
+      "reaction": "chuckles and points to purchase register"
+    },
+    {
+      "role": "Retro Collector",
+      "outfitStyle": "hoodie",
+      "hairStyle": "wave",
+      "outfitColor": "#ef4444",
+      "hasBackpack": true,
+      "reaction": "selling stack of cartridges"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Standing in the wrong line in Akihabara",
+    "mistake_en": "You hand a store game to the 売/買取 (Trade-in) desk — the clerk thinks you're selling it!",
+    "mistake_vi": "Đưa đĩa game vào quầy thu mua (売) — nhân viên tưởng bạn đem đồ tới bán lại!",
+    "npc_line": {
+      "jp": "ご購入は隣のレジです！",
+      "romaji": "Gokounyuu wa tonari no reji desu!",
+      "vi": "Mua hàng ở quầy bên cạnh ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: lining up in Akihabara to buy a retro game, and the clerk asks if you're selling it!",
+      "Watch the top! 買 has a net over money — BUY! 売 has a samurai on top — SELL!",
+      "Slide over to the purchase register — game secured!",
+      "Remember: 買 buy, 売 sell!"
+    ],
+    "npc_jp_line": "ご購入は隣のレジです！"
+  },
+  "sfx": [
+    "retro_chime",
+    "wrong_buzz_soft",
+    "pop_card",
+    "coin_pickup"
+  ],
+  "caption": {
+    "en": "POV: Lining Up at the Sell Counter to Buy a Game 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 買 (kau) = BUY — A net (罒) over a shell/money (貝) — catching/BUYING goods!\n• 売 (uru) = SELL — Samurai (士) on top trading away goods — SELL!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #akihabara #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Xếp hàng nhầm quầy THU MUA khi muốn MUA game ở Akihabara\n- 買 (かう / kau) = BUY: A net (罒) over a shell/money (貝) — catching/BUYING goods!\n- 売 (うる / uru) = SELL: Samurai (士) on top trading away goods — SELL!\n- Thoại NPC: ご購入は隣のレジです！ (Gokounyuu wa tonari no reji desu!) = Mua hàng ở quầy bên cạnh ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

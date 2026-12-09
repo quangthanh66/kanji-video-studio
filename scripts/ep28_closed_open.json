@@ -1,0 +1,90 @@
+{
+  "id": "ep28",
+  "day": 28,
+  "status": "planned",
+  "title": "Pulling a Café Door That Says Closed Today",
+  "title_vi": "Kéo cửa tiệm bánh khi biển treo chữ NGHỈ (休) thay vì ĐANG MỞ (営業中)",
+  "output_name": "ep28_closed_open_pov3d",
+  "scene_html": "pov3d_scenes/ep28_neighborhood_cafe.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "休",
+      "kana": "やすみ",
+      "romaji": "yasumi",
+      "meaning": "CLOSED / REST",
+      "mnemonic": "A person (亻) leaning peacefully against a tree (木) = REST / CLOSED!"
+    },
+    {
+      "kanji": "営業中",
+      "kana": "えいぎょうちゅう",
+      "romaji": "eigyouchuu",
+      "meaning": "OPEN FOR BUSINESS",
+      "mnemonic": "Business (営業) + inside/active (中) = OPEN right now!"
+    }
+  ],
+  "location": {
+    "venue": "Quiet Neighborhood Bakery Alley",
+    "layout": "Wide sunny Japanese side street (9.5m open street), charming wooden café door with flip sign hanging on glass",
+    "camera_style": "Sunny alley walk-up -> try handle on 休 sign -> baker flips sign to 営業中 & welcomes you in",
+    "lighting": "Warm crisp morning sunlight with pastel storefront colors",
+    "palette": [
+      "#10b981",
+      "#f43f5e",
+      "#f59e0b",
+      "#fffbeb"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Neighborhood Baker",
+      "outfitStyle": "chef",
+      "hairStyle": "bun",
+      "outfitColor": "#f59e0b",
+      "reaction": "laughs, unlocks door and flips sign to 営業中!"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Pulling a locked café door in Tokyo at 8:59 AM",
+    "mistake_en": "You pull the door handle while the wooden sign still shows 休 (Rest/Closed)!",
+    "mistake_vi": "Kéo cửa tiệm bánh lúc 8:59 khi biển gỗ vẫn đang treo chữ 休 (Nghỉ)!",
+    "npc_line": {
+      "jp": "ただいま営業中です！どうぞ！",
+      "romaji": "Tadaima eigyouchuu desu! Douzo!",
+      "vi": "Quán mở cửa rồi ạ, mời bạn vào!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: pulling on a Tokyo bakery door one minute before it opens!",
+      "Look at the sign! 休 is a person resting against a tree — CLOSED! 営業中 means OPEN for business!",
+      "Nine o'clock hits, the sign flips to 営業中 — fresh pastries await!",
+      "Remember: 休 closed, 営業中 open!"
+    ],
+    "npc_jp_line": "ただいま営業中です！どうぞ！"
+  },
+  "sfx": [
+    "morning_birds",
+    "door_locked",
+    "pop_card",
+    "shop_bell"
+  ],
+  "caption": {
+    "en": "POV: Pulling a Café Door That Says Closed Today 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 休 (yasumi) = CLOSED / REST — A person (亻) leaning peacefully against a tree (木) = REST / CLOSED!\n• 営業中 (eigyouchuu) = OPEN FOR BUSINESS — Business (営業) + inside/active (中) = OPEN right now!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #tokyo #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Kéo cửa tiệm bánh khi biển treo chữ NGHỈ (休) thay vì ĐANG MỞ (営業中)\n- 休 (やすみ / yasumi) = CLOSED / REST: A person (亻) leaning peacefully against a tree (木) = REST / CLOSED!\n- 営業中 (えいぎょうちゅう / eigyouchuu) = OPEN FOR BUSINESS: Business (営業) + inside/active (中) = OPEN right now!\n- Thoại NPC: ただいま営業中です！どうぞ！ (Tadaima eigyouchuu desu! Douzo!) = Quán mở cửa rồi ạ, mời bạn vào!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

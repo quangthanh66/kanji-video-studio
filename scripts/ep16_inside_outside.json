@@ -1,0 +1,97 @@
+{
+  "id": "ep16",
+  "day": 16,
+  "status": "planned",
+  "title": "Dine-In vs Takeout Tax at a Tokyo Bakery Café",
+  "title_vi": "Chọn nhầm ăn TẠI CHỖ (内) hay MANG VỀ (外) ở tiệm bánh Nhật",
+  "output_name": "ep16_inside_outside_pov3d",
+  "scene_html": "pov3d_scenes/ep16_bakery_cafe.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "内",
+      "kana": "うち / ない",
+      "romaji": "uchi / nai",
+      "meaning": "INSIDE (Dine-in)",
+      "mnemonic": "A person (人) stepping INSIDE a box/room (冂)"
+    },
+    {
+      "kanji": "外",
+      "kana": "そと / がい",
+      "romaji": "soto / gai",
+      "meaning": "OUTSIDE (Takeout)",
+      "mnemonic": "Evening moon (夕) + wand (ト) — stepping OUTSIDE!"
+    }
+  ],
+  "location": {
+    "venue": "Sunlit Tokyo Bakery Café",
+    "layout": "Wide airy glass-walled bakery (8.5m wide), pastry display counter, sunny terrace patio visible outside",
+    "camera_style": "Wide counter POV -> barista points to 店内/店外 card -> select takeout & step out to sunny patio",
+    "lighting": "Golden morning bakery sunlight with warm pastry glow",
+    "palette": [
+      "#d97706",
+      "#fef3c7",
+      "#10b981",
+      "#38bdf8"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Bakery Barista",
+      "outfitStyle": "clerk",
+      "hairStyle": "bun",
+      "outfitColor": "#92400e",
+      "reaction": "holds up clean 内/外 choice card with warm smile"
+    },
+    {
+      "role": "Patio Customer",
+      "outfitStyle": "casual",
+      "hairStyle": "wave",
+      "outfitColor": "#14b8a6",
+      "reaction": "sipping coffee outside"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: The #1 question every Japanese café asks you",
+    "mistake_en": "The barista asks '店内 (Inside)?' — you nod yes even though you wanted takeout!",
+    "mistake_vi": "Nhân viên hỏi '店内 (Ăn tại chỗ)?' — bạn gật đầu bừa dù đang định mang đi!",
+    "npc_line": {
+      "jp": "店内でお召し上がりですか？",
+      "romaji": "Tennai de omeshiagari desu ka?",
+      "vi": "Quý khách dùng tại quán ạ?"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: nodding yes at a Tokyo bakery and getting a tray when you wanted takeout!",
+      "Catch these two! 内 has a person tucked INSIDE a box — dine in! 外 means OUTSIDE — takeout!",
+      "Point to 外 or say takeout — packed neatly in a bag!",
+      "Remember: 内 inside, 外 outside!"
+    ],
+    "npc_jp_line": "店内でお召し上がりですか？"
+  },
+  "sfx": [
+    "cafe_chime",
+    "paper_bag",
+    "pop_card",
+    "happy_bell"
+  ],
+  "caption": {
+    "en": "POV: Dine-In vs Takeout Tax at a Tokyo Bakery Café 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 内 (uchi / nai) = INSIDE (Dine-in) — A person (人) stepping INSIDE a box/room (冂)\n• 外 (soto / gai) = OUTSIDE (Takeout) — Evening moon (夕) + wand (ト) — stepping OUTSIDE!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #tokyocafe #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Chọn nhầm ăn TẠI CHỖ (内) hay MANG VỀ (外) ở tiệm bánh Nhật\n- 内 (うち / ない / uchi / nai) = INSIDE (Dine-in): A person (人) stepping INSIDE a box/room (冂)\n- 外 (そと / がい / soto / gai) = OUTSIDE (Takeout): Evening moon (夕) + wand (ト) — stepping OUTSIDE!\n- Thoại NPC: 店内でお召し上がりですか？ (Tennai de omeshiagari desu ka?) = Quý khách dùng tại quán ạ?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

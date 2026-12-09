@@ -1,0 +1,98 @@
+{
+  "id": "ep01",
+  "day": 1,
+  "status": "rendered_pilot",
+  "title": "Pushing the Pull Door at a Tokyo Konbini",
+  "title_vi": "Đẩy nhầm cửa KÉO ở cửa hàng tiện lợi Tokyo",
+  "output_name": "ep01_pull_push_pov3d",
+  "scene_html": "pov3d_scenes/konbini_pov.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "引",
+      "kana": "ひく",
+      "romaji": "hiku",
+      "meaning": "PULL",
+      "mnemonic": "Looks like pulling back a bowstring (弓 + 丨)"
+    },
+    {
+      "kanji": "押",
+      "kana": "おす",
+      "romaji": "osu",
+      "meaning": "PUSH",
+      "mnemonic": "Has the hand radical (扌) pushing forward"
+    }
+  ],
+  "location": {
+    "venue": "Tokyo Konbini Entrance",
+    "layout": "Wide sunny sidewalk facing glass storefront (8m wide), open street sky, counter & shelves visible inside",
+    "camera_style": "Front-on walk-up -> door rattle -> medium-wide greeting at 3.3m",
+    "lighting": "Bright Tokyo morning daylight (#cde8ff sky, warm sun)",
+    "palette": [
+      "#10b981",
+      "#0ea5e9",
+      "#f59e0b",
+      "#fffdf9"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Konbini Clerk",
+      "outfitStyle": "clerk",
+      "hairStyle": "cap",
+      "outfitColor": "#10b981",
+      "reaction": "awkward tilt -> polite bow & wave"
+    },
+    {
+      "role": "Browsing Shopper",
+      "outfitStyle": "hoodie",
+      "hairStyle": "wave",
+      "outfitColor": "#3b82f6",
+      "hasBackpack": true,
+      "reaction": "turns head surprised"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Pushing the PULL door in Tokyo",
+    "mistake_en": "You push hard twice — the door rattles and everyone inside stares!",
+    "mistake_vi": "Đẩy mạnh 2 lần vào cửa KÉO — cửa rung bần bật, nhân viên và khách bên trong quay ra nhìn!",
+    "npc_line": {
+      "jp": "いらっしゃいませ！",
+      "romaji": "Irasshaimase!",
+      "vi": "Xin chào quý khách!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: you walk up to a Tokyo konbini and push the door... twice.",
+      "Oops! That sign says 引く — pull! Think of pulling back a bowstring. 押す with the hand radical means push!",
+      "Pull it open smoothly — problem solved!",
+      "Save this before your Japan trip: 引く pull, 押す push!"
+    ],
+    "npc_jp_line": "いらっしゃいませ！"
+  },
+  "sfx": [
+    "footsteps",
+    "door_thud",
+    "pop_card",
+    "konbini_chime"
+  ],
+  "caption": {
+    "en": "POV: Pushing the Pull Door at a Tokyo Konbini 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 引 (hiku) = PULL — Looks like pulling back a bowstring (弓 + 丨)\n• 押 (osu) = PUSH — Has the hand radical (扌) pushing forward\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #japaneselanguage #konbini",
+    "vi_explanation": "Tiêu đề: Đẩy nhầm cửa KÉO ở cửa hàng tiện lợi Tokyo\n- 引 (ひく / hiku) = PULL: Looks like pulling back a bowstring (弓 + 丨)\n- 押 (おす / osu) = PUSH: Has the hand radical (扌) pushing forward\n- Thoại NPC: いらっしゃいませ！ (Irasshaimase!) = Xin chào quý khách!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

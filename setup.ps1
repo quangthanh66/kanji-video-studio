@@ -80,8 +80,8 @@ if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
     throw "FFmpeg install finished but ffmpeg is still not on PATH. Open a NEW terminal and run setup.ps1 again."
 }
 Write-Ok ((ffmpeg -hide_banner -version | Select-Object -First 1))
-if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) { Write-Ok "NVIDIA GPU found -> engines will use h264_nvenc" }
-else { Write-Ok "No NVIDIA GPU -> engines will use CPU libx264 (automatic, slower but fine)" }
+if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) { Write-Ok "NVIDIA GPU detected -> render_pov3d.py will use Hardware WebGL + h264_nvenc" }
+else { Write-Ok "Dedicated GPU (AMD/Intel/Other) -> render_pov3d.py will auto-detect Hardware WebGL + h264_amf / h264_qsv / libx264" }
 
 # ---------------------------------------------------------------- 3. venv + packages
 Write-Step "3/6 Virtual environment (.venv) + requirements.txt"
@@ -96,16 +96,22 @@ if ($LASTEXITCODE -ne 0) { throw "pip install -r requirements.txt failed" }
 & $venvPy -c "import PIL, numpy, edge_tts, playwright; print('    OK  imports: pillow', PIL.__version__, '| numpy', numpy.__version__)"
 if ($LASTEXITCODE -ne 0) { throw "Python packages did not import correctly" }
 
-# ---------------------------------------------------------------- 4. Fonts / Chrome
-Write-Step "4/6 Fonts and Chrome"
+# ---------------------------------------------------------------- 4. Fonts / Chrome + Playwright GPU Browser
+Write-Step "4/6 Fonts and GPU Browser (Chrome / Playwright Chromium)"
 foreach ($f in @("YuGothB.ttc", "segoeuib.ttf", "segoeui.ttf")) {
     $p = Join-Path $env:WINDIR "Fonts\$f"
     if (Test-Path $p) { Write-Ok "font $f" }
     else { Write-Warn2 "Missing font $p. Install the Japanese supplemental fonts (Settings > Apps > Optional features > 'Japanese Supplemental Fonts'), or Japanese will render as boxes." }
 }
 $chrome = "C:\Program Files\Google\Chrome\Application\chrome.exe"
-if (Test-Path $chrome) { Write-Ok "Google Chrome (needed only by kanjio_pr_studio.py)" }
-else { Write-Warn2 "Google Chrome not found at $chrome. Only kanjio_pr_studio.py needs it; the video engines do not." }
+if (Test-Path $chrome) {
+    Write-Ok "Google Chrome found -> Hardware WebGL 3D rendering ready"
+} else {
+    Write-Host "    Google Chrome not found -> installing Playwright Chromium for 3D WebGL rendering..."
+    & $venvPy -m playwright install chromium
+    if ($LASTEXITCODE -ne 0) { Write-Warn2 "Playwright Chromium install failed. Install Google Chrome or run: .\.venv\Scripts\python.exe -m playwright install chromium" }
+    else { Write-Ok "Playwright Chromium installed" }
+}
 
 # ---------------------------------------------------------------- 5. SFX
 Write-Step "5/6 SFX / BGM wav files (assets/sfx)"
@@ -114,17 +120,17 @@ if ($LASTEXITCODE -ne 0) { throw "SFX generation failed" }
 Write-Ok ("assets/sfx: " + ((Get-ChildItem assets\sfx -Filter *.wav | ForEach-Object { $_.Name }) -join ", "))
 
 # ---------------------------------------------------------------- 6. Smoke test
-Write-Step "6/6 Smoke test"
+Write-Step "6/6 Smoke test (Style 3 3D POV)"
 if ($SkipSmokeTest) {
     Write-Host "    skipped (-SkipSmokeTest)"
 } else {
-    Write-Host "    Rendering scripts/day06_buy_sell_v4.json (needs internet for the edge-tts voice; 1-3 minutes)..."
-    & $venvPy engine_v4.py scripts/day06_buy_sell_v4.json
+    Write-Host "    Rendering scripts/ep01_pull_push.json on local GPU (Full HD 1080x1920 @ 30fps)..."
+    & $venvPy render_pov3d.py scripts/ep01_pull_push.json
     if ($LASTEXITCODE -ne 0) { throw "Smoke test render failed (see the error above)" }
-    $out = Join-Path $Root "output\day06_en_buy_sell_v4.mp4"
+    $out = Join-Path $Root "output\ep01_pull_push_pov3d.mp4"
     $dur = [double](ffprobe -v error -show_entries format=duration -of csv=p=0 $out)
-    if ($dur -lt 14) { throw "Smoke test video is too short ($dur s)" }
-    Write-Ok ("output\day06_en_buy_sell_v4.mp4 = {0:N2}s" -f $dur)
+    if ($dur -lt 15) { throw "Smoke test video is too short ($dur s)" }
+    Write-Ok ("output\ep01_pull_push_pov3d.mp4 = {0:N2}s" -f $dur)
 }
 
 Write-Host ""
@@ -132,7 +138,6 @@ if ($script:Problems.Count -gt 0) {
     Write-Host "SETUP DONE WITH WARNINGS:" -ForegroundColor Yellow
     $script:Problems | ForEach-Object { Write-Host " - $_" -ForegroundColor Yellow }
 } else {
-    Write-Host "SETUP COMPLETE. Render a video with:" -ForegroundColor Green
-    Write-Host "  .\.venv\Scripts\python.exe engine_v4.py scripts\<script>.json   (KanjiCrack)"
-    Write-Host "  .\.venv\Scripts\python.exe engine_pov.py scripts\<script>.json  (Japan Playbook)"
+    Write-Host "SETUP COMPLETE! Render any episode on your local GPU with:" -ForegroundColor Green
+    Write-Host "  .\.venv\Scripts\python.exe render_pov3d.py scripts\ep01_pull_push.json"
 }

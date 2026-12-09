@@ -1,0 +1,98 @@
+{
+  "id": "ep20",
+  "day": 20,
+  "status": "planned",
+  "title": "Sitting in the Smoking Section of a Retro Café",
+  "title_vi": "Ngồi nhầm khu HÚT THUỐC (喫煙) ở quán cà phê cổ điển Nhật",
+  "output_name": "ep20_nonsmoking_smoking_pov3d",
+  "scene_html": "pov3d_scenes/ep20_kissaten_cafe.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "禁煙",
+      "kana": "きんえん",
+      "romaji": "kinen",
+      "meaning": "NO SMOKING",
+      "mnemonic": "禁 = forbidden (trees over altar) + 煙 = smoke -> NO smoking!"
+    },
+    {
+      "kanji": "喫煙",
+      "kana": "きつえん",
+      "romaji": "kitsuen",
+      "meaning": "SMOKING AREA",
+      "mnemonic": "喫 = mouth (口) inhaling + 煙 = smoke -> smoking allowed!"
+    }
+  ],
+  "location": {
+    "venue": "Retro Tokyo Kissaten Café",
+    "layout": "Spacious split-lounge café (9m wide), airy glass divider separating bright Non-Smoking side & Smoking room",
+    "camera_style": "Wide café entrance walk -> pause at split signs -> step cleanly into bright 禁煙 lounge",
+    "lighting": "Warm sunlit retro café glow with wooden booths",
+    "palette": [
+      "#10b981",
+      "#f59e0b",
+      "#78350f",
+      "#fffbeb"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Café Waiter",
+      "outfitStyle": "salaryman",
+      "hairStyle": "wave",
+      "outfitColor": "#78350f",
+      "reaction": "welcomes you to bright 禁煙 booth"
+    },
+    {
+      "role": "Reading Guest",
+      "outfitStyle": "casual",
+      "hairStyle": "bob",
+      "outfitColor": "#0284c7",
+      "hasGlasses": true,
+      "reaction": "enjoying coffee & book"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Picking the right seat at a retro Tokyo café",
+    "mistake_en": "You walk toward the 喫煙 door thinking the smoke kanji means 'No Smoking'!",
+    "mistake_vi": "Đi thẳng vào phòng 喫煙 vì thấy chữ khói tưởng là khu cấm hút thuốc!",
+    "npc_line": {
+      "jp": "禁煙席へどうぞ！",
+      "romaji": "Kinenseki e douzo!",
+      "vi": "Mời quý khách sang khu không hút thuốc ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: walking into a Tokyo café and almost sitting in the smoking room by mistake!",
+      "Both end in 煙 smoke. 禁煙 starts with 禁 — forbidden! 喫煙 starts with a mouth — smoking!",
+      "Head to the fresh 禁煙 seat and enjoy your coffee!",
+      "Save this: 禁煙 no smoking, 喫煙 smoking!"
+    ],
+    "npc_jp_line": "禁煙席へどうぞ！"
+  },
+  "sfx": [
+    "cafe_jazz_soft",
+    "door_pause",
+    "pop_card",
+    "cup_clink"
+  ],
+  "caption": {
+    "en": "POV: Sitting in the Smoking Section of a Retro Café 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 禁煙 (kinen) = NO SMOKING — 禁 = forbidden (trees over altar) + 煙 = smoke -> NO smoking!\n• 喫煙 (kitsuen) = SMOKING AREA — 喫 = mouth (口) inhaling + 煙 = smoke -> smoking allowed!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #tokyo #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Ngồi nhầm khu HÚT THUỐC (喫煙) ở quán cà phê cổ điển Nhật\n- 禁煙 (きんえん / kinen) = NO SMOKING: 禁 = forbidden (trees over altar) + 煙 = smoke -> NO smoking!\n- 喫煙 (きつえん / kitsuen) = SMOKING AREA: 喫 = mouth (口) inhaling + 煙 = smoke -> smoking allowed!\n- Thoại NPC: 禁煙席へどうぞ！ (Kinenseki e douzo!) = Mời quý khách sang khu không hút thuốc ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

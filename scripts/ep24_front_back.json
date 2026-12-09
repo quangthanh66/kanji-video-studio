@@ -1,0 +1,97 @@
+{
+  "id": "ep24",
+  "day": 24,
+  "status": "planned",
+  "title": "Boarding a Japanese Bus from the Front Door Instead of Back",
+  "title_vi": "Lên nhầm cửa TRƯỚC (前) xe buýt Nhật thay vì cửa SAU (後)",
+  "output_name": "ep24_front_back_pov3d",
+  "scene_html": "pov3d_scenes/ep24_city_bus.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "前",
+      "kana": "まえ",
+      "romaji": "mae",
+      "meaning": "FRONT / BEFORE",
+      "mnemonic": "Leading forward with a moon & blade — FRONT!"
+    },
+    {
+      "kanji": "後",
+      "kana": "うしろ",
+      "romaji": "ushiro",
+      "meaning": "BACK / BEHIND",
+      "mnemonic": "Footsteps trailing behind (彳 + 夂) — BACK!"
+    }
+  ],
+  "location": {
+    "venue": "Sunny Kyoto City Bus Stop",
+    "layout": "Wide tree-lined avenue (12m open street), cute green/cream Japanese bus pulling up with clear 前/後 doors",
+    "camera_style": "Wide sidewalk POV -> step toward front door -> driver points to back door -> smooth board from 後",
+    "lighting": "Bright sunny afternoon with soft tree shadows",
+    "palette": [
+      "#16a34a",
+      "#fef3c7",
+      "#0284c7",
+      "#f8fafc"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Bus Driver",
+      "outfitStyle": "salaryman",
+      "hairStyle": "cap",
+      "outfitColor": "#1e3a8a",
+      "reaction": "friendly gesture toward rear boarding door"
+    },
+    {
+      "role": "Local Grandma/Commuter",
+      "outfitStyle": "casual",
+      "hairStyle": "bun",
+      "outfitColor": "#a855f7",
+      "reaction": "boards smoothly from rear door"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Boarding a Kyoto bus through the wrong door",
+    "mistake_en": "You try to climb in the 前 (Front) door — in Kyoto, you board at the 後 (Back) door!",
+    "mistake_vi": "Định bước lên cửa trước (前) xe buýt Kyoto — nhưng ở đây phải lên cửa sau (後) mới đúng!",
+    "npc_line": {
+      "jp": "後ろのドアからどうぞ！",
+      "romaji": "Ushiro no doa kara douzo!",
+      "vi": "Mời lên từ cửa sau nhé!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: trying to board a Kyoto bus from the front door while everyone walks to the back!",
+      "Spot these two! 前 means FRONT — exit here! 後 has footsteps trailing behind — BACK!",
+      "Board smoothly at the 後 back door — just like a local!",
+      "Remember: 前 front, 後 back!"
+    ],
+    "npc_jp_line": "後ろのドアからどうぞ！"
+  },
+  "sfx": [
+    "bus_airbrake",
+    "soft_beep",
+    "pop_card",
+    "ic_card_ping"
+  ],
+  "caption": {
+    "en": "POV: Boarding a Japanese Bus from the Front Door Instead of Back 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 前 (mae) = FRONT / BEFORE — Leading forward with a moon & blade — FRONT!\n• 後 (ushiro) = BACK / BEHIND — Footsteps trailing behind (彳 + 夂) — BACK!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #kyoto #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Lên nhầm cửa TRƯỚC (前) xe buýt Nhật thay vì cửa SAU (後)\n- 前 (まえ / mae) = FRONT / BEFORE: Leading forward with a moon & blade — FRONT!\n- 後 (うしろ / ushiro) = BACK / BEHIND: Footsteps trailing behind (彳 + 夂) — BACK!\n- Thoại NPC: 後ろのドアからどうぞ！ (Ushiro no doa kara douzo!) = Mời lên từ cửa sau nhé!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

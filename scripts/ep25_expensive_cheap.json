@@ -1,0 +1,97 @@
+{
+  "id": "ep25",
+  "day": 25,
+  "status": "planned",
+  "title": "Grabbing the ¥5,000 Luxury Melon Instead of the Bargain Box",
+  "title_vi": "Nhầm dưa lưới CAO CẤP ¥5,000 (高) với hộp giá RẺ ¥500 (安)",
+  "output_name": "ep25_expensive_cheap_pov3d",
+  "scene_html": "pov3d_scenes/ep25_depachika_fruit.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "高",
+      "kana": "たかい",
+      "romaji": "takai",
+      "meaning": "HIGH / EXPENSIVE",
+      "mnemonic": "Looks like a tall tower stacked sky-HIGH — EXPENSIVE!"
+    },
+    {
+      "kanji": "安",
+      "kana": "やすい",
+      "romaji": "yasui",
+      "meaning": "CHEAP / SAFE",
+      "mnemonic": "A calm figure relaxing under a roof (宀) — peaceful & CHEAP!"
+    }
+  ],
+  "location": {
+    "venue": "Luxury Depachika Food Hall",
+    "layout": "Extra-wide bright department-store fruit hall (9.5m wide), velvet display pedestal for melon vs cheerful bargain table",
+    "camera_style": "Wide boutique walk -> lift luxury melon box -> spot ¥5,000 高 sign -> swap to ¥500 安 fruit cup",
+    "lighting": "Warm luxury spotlighting + airy bright white hall ceiling",
+    "palette": [
+      "#10b981",
+      "#f59e0b",
+      "#fef3c7",
+      "#0f172a"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Fruit Specialist",
+      "outfitStyle": "clerk",
+      "hairStyle": "bob",
+      "outfitColor": "#0f766e",
+      "reaction": "polite bow presenting melon -> happy nod at fruit cup"
+    },
+    {
+      "role": "Amazed Shopper",
+      "outfitStyle": "casual",
+      "hairStyle": "wave",
+      "outfitColor": "#ec4899",
+      "reaction": "eyes wide at ¥5,000 price tag"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Almost buying a ¥5,000 melon in Tokyo",
+    "mistake_en": "You pick up a gorgeous gift melon before spotting the 高級 (High-end) ¥5,000 tag!",
+    "mistake_vi": "Cầm hộp dưa lưới siêu đẹp lên định mua thì tá hỏa thấy biển 高級 (Cao cấp) giá ¥5,000!",
+    "npc_line": {
+      "jp": "こちらは高級メロンです！",
+      "romaji": "Kochira wa koukyuu meron desu!",
+      "vi": "Đây là dưa lưới cao cấp ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: picking up a gift melon in a Tokyo food hall and seeing the five-thousand-yen price tag!",
+      "Easy clue! 高 looks like a tall tower — HIGH or expensive! 安 is calm under a roof — CHEAP!",
+      "Grab the ¥500 安 fruit cup right beside it — wallet saved!",
+      "Remember: 高 expensive, 安 cheap!"
+    ],
+    "npc_jp_line": "こちらは高級メロンです！"
+  },
+  "sfx": [
+    "hall_ambience",
+    "dramatic_boing",
+    "pop_card",
+    "sparkle_ding"
+  ],
+  "caption": {
+    "en": "POV: Grabbing the ¥5,000 Luxury Melon Instead of the Bargain Box 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 高 (takai) = HIGH / EXPENSIVE — Looks like a tall tower stacked sky-HIGH — EXPENSIVE!\n• 安 (yasui) = CHEAP / SAFE — A calm figure relaxing under a roof (宀) — peaceful & CHEAP!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #tokyo #japantravel #japanesefood",
+    "vi_explanation": "Tiêu đề: Nhầm dưa lưới CAO CẤP ¥5,000 (高) với hộp giá RẺ ¥500 (安)\n- 高 (たかい / takai) = HIGH / EXPENSIVE: Looks like a tall tower stacked sky-HIGH — EXPENSIVE!\n- 安 (やすい / yasui) = CHEAP / SAFE: A calm figure relaxing under a roof (宀) — peaceful & CHEAP!\n- Thoại NPC: こちらは高級メロンです！ (Kochira wa koukyuu meron desu!) = Đây là dưa lưới cao cấp ạ!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "id": "ep15",
+  "day": 15,
+  "status": "planned",
+  "title": "Tapping the Wrong Menu Tab at a Family Restaurant",
+  "title_vi": "Bấm nhầm tab ĐỒ ĂN khi đang tìm gọi ĐỒ UỐNG trên máy tính bảng",
+  "output_name": "ep15_drink_eat_pov3d",
+  "scene_html": "pov3d_scenes/ep15_izakaya_tablet.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "飲",
+      "kana": "のむ",
+      "romaji": "nomu",
+      "meaning": "DRINK",
+      "mnemonic": "Food radical (飠) + person opening mouth wide (欠) = DRINK!"
+    },
+    {
+      "kanji": "食",
+      "kana": "たべる",
+      "romaji": "taberu",
+      "meaning": "EAT",
+      "mnemonic": "A roof over a good bowl of rice = EAT!"
+    }
+  ],
+  "location": {
+    "venue": "Spacious Japanese Family Restaurant Booth",
+    "layout": "Bright wide booth overlooking airy dining floor (9m wide), glowing ordering tablet on wood table",
+    "camera_style": "Seated wide table POV -> tapping 食 menu looking for matcha latte -> switch to 飲 tab",
+    "lighting": "Warm cozy evening restaurant lighting with sunlit-style ceiling glow",
+    "palette": [
+      "#f97316",
+      "#0ea5e9",
+      "#10b981",
+      "#fffbeb"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Friend Across Table",
+      "outfitStyle": "casual",
+      "hairStyle": "bob",
+      "outfitColor": "#ec4899",
+      "reaction": "giggles and taps the 飲 tab for you"
+    },
+    {
+      "role": "Friendly Waitress",
+      "outfitStyle": "clerk",
+      "hairStyle": "bun",
+      "outfitColor": "#0ea5e9",
+      "reaction": "arrives with sparkling iced drinks"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Ordering drinks on a Japanese tablet menu",
+    "mistake_en": "You scroll endlessly through 食べ物 (Food) wondering where the drinks are hiding!",
+    "mistake_vi": "Lướt mãi trong mục 食べ物 (Đồ ăn) mà không thấy nước uống đâu!",
+    "npc_line": {
+      "jp": "お飲み物はこちらですよ！",
+      "romaji": "Onomimono wa kochira desu yo!",
+      "vi": "Mục đồ uống ở tab này nè!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: scrolling a Japanese tablet menu for five minutes trying to find a simple drink!",
+      "Spot the difference! 食 is a roof over rice — EAT! 飲 adds a person opening wide — DRINK!",
+      "Tap 飲 and your cold drink arrives right away!",
+      "Save this menu hack: 飲 drink, 食 eat!"
+    ],
+    "npc_jp_line": "お飲み物はこちらですよ！"
+  },
+  "sfx": [
+    "tablet_tap",
+    "soft_boop",
+    "pop_card",
+    "ice_clink"
+  ],
+  "caption": {
+    "en": "POV: Tapping the Wrong Menu Tab at a Family Restaurant 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 飲 (nomu) = DRINK — Food radical (飠) + person opening mouth wide (欠) = DRINK!\n• 食 (taberu) = EAT — A roof over a good bowl of rice = EAT!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japanesefood #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Bấm nhầm tab ĐỒ ĂN khi đang tìm gọi ĐỒ UỐNG trên máy tính bảng\n- 飲 (のむ / nomu) = DRINK: Food radical (飠) + person opening mouth wide (欠) = DRINK!\n- 食 (たべる / taberu) = EAT: A roof over a good bowl of rice = EAT!\n- Thoại NPC: お飲み物はこちらですよ！ (Onomimono wa kochira desu yo!) = Mục đồ uống ở tab này nè!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

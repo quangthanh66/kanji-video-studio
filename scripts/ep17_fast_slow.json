@@ -1,0 +1,97 @@
+{
+  "id": "ep17",
+  "day": 17,
+  "status": "planned",
+  "title": "Express vs Local Train Timing on a JR Platform",
+  "title_vi": "Phân biệt SỚM / NHANH (早) và CHẬM / MUỘN (遅) ở sân ga tàu",
+  "output_name": "ep17_fast_slow_pov3d",
+  "scene_html": "pov3d_scenes/ep17_train_platform.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "早",
+      "kana": "はやい",
+      "romaji": "hayai",
+      "meaning": "EARLY / FAST",
+      "mnemonic": "The sun (日) rising over a flower (十) — EARLY & quick!"
+    },
+    {
+      "kanji": "遅",
+      "kana": "おそい",
+      "romaji": "osoi",
+      "meaning": "LATE / SLOW",
+      "mnemonic": "A sheep trailing down a road (辶) — SLOW & late!"
+    }
+  ],
+  "location": {
+    "venue": "Open-Air JR Train Platform",
+    "layout": "Wide sunny elevated train platform (12m open sky), crisp LED departure board, sleek green train arriving",
+    "camera_style": "Wide platform view looking up at LED board & arriving train -> check delay sign -> board smoothly",
+    "lighting": "Golden late-afternoon sky with warm sunlight across platform",
+    "palette": [
+      "#16a34a",
+      "#f59e0b",
+      "#0f172a",
+      "#bae6fd"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Train Conductor",
+      "outfitStyle": "salaryman",
+      "hairStyle": "cap",
+      "outfitColor": "#1e3a8a",
+      "reaction": "points cleanly at departure board"
+    },
+    {
+      "role": "Commuter",
+      "outfitStyle": "casual",
+      "hairStyle": "bob",
+      "outfitColor": "#f43f5e",
+      "reaction": "checks watch and smiles"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Reading Japan's train status board in 1 second",
+    "mistake_en": "You see 遅れ (Delayed) on the platform board and think it means the train left early!",
+    "mistake_vi": "Thấy bảng điện tử hiện 遅れ (Bị trễ) nhưng tưởng tàu chạy sớm nên hoảng hốt!",
+    "npc_line": {
+      "jp": "まもなく電車が参ります！",
+      "romaji": "Mamonaku densha ga mairimasu!",
+      "vi": "Tàu sắp tiến vào sân ga!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: seeing a kanji flash on a Tokyo train board and panicking that you missed your ride!",
+      "Relax! 遅 has a road radical trailing behind — SLOW or delayed. 早 has the rising sun — EARLY!",
+      "Your train is just two minutes late — right on cue!",
+      "Save this: 早 early, 遅 late!"
+    ],
+    "npc_jp_line": "まもなく電車が参ります！"
+  },
+  "sfx": [
+    "platform_melody",
+    "soft_alert",
+    "pop_card",
+    "train_arrive"
+  ],
+  "caption": {
+    "en": "POV: Express vs Local Train Timing on a JR Platform 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 早 (hayai) = EARLY / FAST — The sun (日) rising over a flower (十) — EARLY & quick!\n• 遅 (osoi) = LATE / SLOW — A sheep trailing down a road (辶) — SLOW & late!\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantrains #japantravel #japaneselanguage",
+    "vi_explanation": "Tiêu đề: Phân biệt SỚM / NHANH (早) và CHẬM / MUỘN (遅) ở sân ga tàu\n- 早 (はやい / hayai) = EARLY / FAST: The sun (日) rising over a flower (十) — EARLY & quick!\n- 遅 (おそい / osoi) = LATE / SLOW: A sheep trailing down a road (辶) — SLOW & late!\n- Thoại NPC: まもなく電車が参ります！ (Mamonaku densha ga mairimasu!) = Tàu sắp tiến vào sân ga!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}
