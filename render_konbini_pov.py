@@ -5,6 +5,7 @@ import os
 import shutil
 import socketserver
 import subprocess
+import sys
 import tempfile
 import threading
 import wave
@@ -18,8 +19,8 @@ from playwright.sync_api import sync_playwright
 from sfx_gen import ensure_all_sfx
 
 W, H = 1080, 1920
-CAP_W, CAP_H = 540, 960
-FPS = 30
+CAP_W, CAP_H = 720, 1280
+FPS = 12
 SR = 44100
 
 
@@ -162,7 +163,7 @@ def start_server(root: Path):
         def log_message(self, *a):
             pass
 
-    srv = socketserver.TCPServer(("127.0.0.1", 0), Quiet)
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Quiet)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv, srv.server_address[1]
 
@@ -336,49 +337,75 @@ def main():
             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
         )
 
-        print("3/3 Rendering continuous 1-shot cel-shaded 3D Konbini POV (30fps)...")
+        print("3/3 Rendering continuous 1-shot HD 3D VRM Konbini POV (resumable 2-worker cache)...")
         srv, port = start_server(Path("pov3d_scenes").resolve())
         url = f"http://127.0.0.1:{port}/konbini_pov.html"
         cover_png = out_mp4.with_name(f"{out_mp4.stem}_cover.png")
+
+        from concurrent.futures import ThreadPoolExecutor
+        import base64
+        from io import BytesIO
+
+        n_frames = int(math.ceil(total_dur * FPS))
+        frames_dir = Path("output/_vrm_frames").resolve()
+        frames_dir.mkdir(parents=True, exist_ok=True)
+        missing = [fi for fi in range(n_frames) if not (frames_dir / f"f_{fi:05d}.jpg").exists()]
+        print(f"  Total frames: {n_frames} | Remaining to render: {len(missing)}")
+
+        if missing:
+            n_workers = 2
+            chunks = [missing[i::n_workers] for i in range(n_workers)]
+            chrome_path = "/usr/bin/google-chrome" if os.path.exists("/usr/bin/google-chrome") else None
+            chrome_args = ["--enable-webgl", "--ignore-gpu-blocklist", "--no-sandbox"]
+            if sys.platform != "win32" and shutil.which("nvidia-smi") is None:
+                chrome_args += ["--use-gl=angle", "--use-angle=swiftshader"]
+
+            def worker(wi, indices):
+                if not indices:
+                    return
+                with sync_playwright() as p:
+                    kw = {"headless": True, "args": chrome_args}
+                    if chrome_path:
+                        kw["executable_path"] = chrome_path
+                    else:
+                        kw["channel"] = "chrome"
+                    browser = p.chromium.launch(**kw)
+                    page = browser.new_page(viewport={"width": CAP_W, "height": CAP_H})
+                    page.goto(url, wait_until="networkidle")
+                    page.wait_for_function("window.__READY === true", timeout=60000)
+                    for cnt, fi in enumerate(indices, 1):
+                        t = fi / FPS
+                        b64 = page.evaluate(f"() => {{ window.renderAt({t:.4f}); return document.querySelector('canvas').toDataURL('image/jpeg', 0.92).split(',')[1]; }}")
+                        im = Image.open(BytesIO(base64.b64decode(b64))).convert("RGB")
+                        if im.size != (W, H):
+                            im = im.resize((W, H), Image.Resampling.LANCZOS)
+                        im = draw_overlay(im, t, placed)
+                        if fi == 16:
+                            im.save(str(cover_png))
+                        im.save(str(frames_dir / f"f_{fi:05d}.jpg"), quality=92)
+                        if cnt % 40 == 0 or cnt == len(indices):
+                            print(f"  Worker {wi + 1}: {cnt}/{len(indices)} frames")
+                    browser.close()
+
+            with ThreadPoolExecutor(max_workers=n_workers) as ex:
+                for f in [ex.submit(worker, wi, ch) for wi, ch in enumerate(chunks)]:
+                    f.result()
+        srv.shutdown()
 
         use_nvenc = shutil.which("nvidia-smi") is not None
         vcodec = ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20"] if use_nvenc else ["-c:v", "libx264", "-preset", "fast", "-crf", "20"]
         ffmpeg_log = tmpdir / "ffmpeg_err.log"
         cmd = [
             "ffmpeg", "-y",
-            "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24", "-r", str(FPS), "-i", "-",
+            "-framerate", str(FPS), "-i", str(frames_dir / "f_%05d.jpg"),
             "-i", mixed_audio,
             *vcodec, "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", "-t", f"{total_dur:.3f}",
             str(out_mp4),
         ]
-        n_frames = int(math.ceil(total_dur * FPS))
-        with sync_playwright() as p:
-            browser = p.chromium.launch(
-                executable_path="/usr/bin/google-chrome",
-                headless=True,
-                args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-webgl", "--ignore-gpu-blocklist", "--no-sandbox"],
-            )
-            page = browser.new_page(viewport={"width": CAP_W, "height": CAP_H})
-            page.goto(url, wait_until="networkidle")
-            page.wait_for_function("window.__READY === true", timeout=15000)
-
-            with open(ffmpeg_log, "wb") as errf:
-                proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=errf)
-                for fi in range(n_frames):
-                    t = fi / FPS
-                    page.evaluate(f"window.renderAt({t:.4f})")
-                    png_bytes = page.screenshot(type="png")
-                    from io import BytesIO
-                    im = Image.open(BytesIO(png_bytes)).convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
-                    im = draw_overlay(im, t, placed)
-                    if fi == 30:  # crisp 1.0s approaching shot as cover!
-                        im.save(str(cover_png))
-                    proc.stdin.write(im.tobytes())
-                proc.stdin.close()
-                if proc.wait() != 0:
-                    raise RuntimeError(f"FFmpeg failed:\n{ffmpeg_log.read_text(errors='ignore')}")
-            browser.close()
-        srv.shutdown()
+        with open(ffmpeg_log, "wb") as errf:
+            res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=errf)
+            if res.returncode != 0:
+                raise RuntimeError(f"FFmpeg failed:\n{ffmpeg_log.read_text(errors='ignore')}")
 
     final_dur = get_dur(str(out_mp4))
     assert final_dur >= speech_end + 0.35, f"QA FAILED: {final_dur:.2f}s < {speech_end + 0.35:.2f}s"
