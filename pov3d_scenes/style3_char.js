@@ -233,10 +233,11 @@ export function createStyle3Character({
     fingers.position.set(0, -0.036, 0.004);
     fingers.scale.set(1.15, 0.9, 0.72);
     hand.add(fingers);
-    // Thumb always faces INWARD (toward body) and slightly forward (+Z)
-    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.019, 0.030, 8, 10), skin);
-    thumb.position.set(-side * 0.050, 0.004, 0.026);
-    thumb.rotation.z = side * 0.62;
+    // Anatomical palm-forward hand: thumb sits on +side when hanging down,
+    // so when the arm bends upward to wave (rotation.z), the thumb points INWARD toward the face!
+    const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.019, 0.032, 8, 10), skin);
+    thumb.position.set(side * 0.050, -0.008, 0.022);
+    thumb.rotation.z = -side * 0.58;
     hand.add(thumb);
     elbow.add(hand);
 
@@ -267,57 +268,108 @@ export function createStyle3Character({
     headRig.add(ear);
   }
 
-  // Hair base dome
-  const hairBack = new THREE.Mesh(
-    new THREE.SphereGeometry(0.340, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.56),
-    hairMat
-  );
-  hairBack.position.set(0, 0.325, -0.028); hairBack.rotation.x = -0.20; hairBack.castShadow = true;
-  headRig.add(hairBack);
-
   if (hair === 'cap') {
-    // Cleanly fitted cap with zero hair clipping
-    const capTop = new THREE.Mesh(
-      new THREE.SphereGeometry(0.358, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.44),
+    // Neat hair tucked cleanly UNDER the cap (back + subtle side fringes below rim)
+    const underHair = new THREE.Mesh(
+      new THREE.SphereGeometry(0.332, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.56),
+      hairMat
+    );
+    underHair.position.set(0, 0.295, -0.045); underHair.rotation.x = -0.34;
+    headRig.add(underHair);
+
+    // Unified seamless cap: full crown + solid headband + attached visor brim (zero hair gap!)
+    const capGroup = new THREE.Group();
+    capGroup.position.set(0, 0.405, -0.005);
+    capGroup.rotation.x = -0.10;
+
+    const capCrown = new THREE.Mesh(
+      new THREE.SphereGeometry(0.352, 32, 20, 0, Math.PI * 2, 0, Math.PI * 0.50),
       topMat
     );
-    capTop.position.set(0, 0.355, -0.01); capTop.rotation.x = -0.14; capTop.castShadow = true;
-    headRig.add(capTop);
+    capCrown.castShadow = true;
+    capGroup.add(capCrown);
+
+    // Solid rim band joining crown and brim cleanly all the way around
+    const capBand = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.351, 0.354, 0.068, 32),
+      topMat
+    );
+    capBand.position.y = 0.022;
+    capGroup.add(capBand);
+
+    const capStripe = new THREE.Mesh(
+      new THREE.TorusGeometry(0.354, 0.012, 10, 32),
+      accMat
+    );
+    capStripe.rotation.x = Math.PI / 2;
+    capStripe.position.y = 0.048;
+    capGroup.add(capStripe);
+
     const capBtn = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 10), accMat);
-    capBtn.position.set(0, 0.71, -0.04);
-    headRig.add(capBtn);
+    capBtn.position.set(0, 0.358, 0);
+    capGroup.add(capBtn);
+
+    // Visor brim attached directly to the front of capBand (same Y!)
     const brim = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.338, 0.348, 0.030, 28, 1, false, -0.82, 1.64),
+      new THREE.CylinderGeometry(0.345, 0.355, 0.032, 28, 1, false, -0.78, 1.56),
       topMat
     );
-    brim.position.set(0, 0.435, 0.148); brim.rotation.x = 0.08;
-    headRig.add(brim);
-  } else if (hair === 'bun') {
-    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), hairMat);
-    bun.position.set(0, 0.64, -0.16); bun.castShadow = true;
-    headRig.add(bun);
-    const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.20, 20, 16), hairMat);
-    bangs.scale.set(1.38, 0.42, 0.85); bangs.position.set(0, 0.53, 0.12);
-    headRig.add(bangs);
-  } else if (hair === 'bob') {
-    const bobL = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.22, 10, 14), hairMat);
-    bobL.position.set(-0.27, 0.23, -0.04); bobL.rotation.z = 0.08; headRig.add(bobL);
-    const bobR = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.22, 10, 14), hairMat);
-    bobR.position.set(0.27, 0.23, -0.04); bobR.rotation.z = -0.08; headRig.add(bobR);
-    const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), hairMat);
-    bangs.scale.set(1.36, 0.44, 0.88); bangs.position.set(0, 0.54, 0.11);
-    headRig.add(bangs);
-  } else if (hair === 'spiky') {
-    for (const [x, y, z, rz] of [[-0.12, 0.59, 0.08, 0.35], [0.02, 0.63, 0.10, -0.05], [0.15, 0.58, 0.07, -0.35]]) {
-      const sp = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 12), hairMat);
-      sp.position.set(x, y, z); sp.rotation.z = rz; sp.rotation.x = 0.25;
-      headRig.add(sp);
-    }
+    brim.position.set(0, 0.005, 0.145);
+    brim.rotation.x = 0.08;
+    brim.castShadow = true;
+    capGroup.add(brim);
+
+    headRig.add(capGroup);
   } else {
-    // Default soft stylized wave
-    const wave = new THREE.Mesh(new THREE.SphereGeometry(0.225, 24, 18), hairMat);
-    wave.scale.set(1.34, 0.50, 0.90); wave.position.set(0.04, 0.55, 0.11); wave.rotation.z = -0.18;
-    headRig.add(wave);
+    // Hair base dome for non-cap styles
+    const hairBack = new THREE.Mesh(
+      new THREE.SphereGeometry(0.338, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.56),
+      hairMat
+    );
+    hairBack.position.set(0, 0.325, -0.028); hairBack.rotation.x = -0.20; hairBack.castShadow = true;
+    headRig.add(hairBack);
+
+    if (hair === 'bun') {
+      const bun = new THREE.Mesh(new THREE.SphereGeometry(0.135, 20, 16), hairMat);
+      bun.position.set(0, 0.64, -0.16); bun.castShadow = true;
+      headRig.add(bun);
+      const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.20, 20, 16), hairMat);
+      bangs.scale.set(1.38, 0.42, 0.85); bangs.position.set(0, 0.53, 0.12);
+      headRig.add(bangs);
+    } else if (hair === 'bob') {
+      const bobL = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.22, 10, 14), hairMat);
+      bobL.position.set(-0.27, 0.23, -0.04); bobL.rotation.z = 0.08; headRig.add(bobL);
+      const bobR = new THREE.Mesh(new THREE.CapsuleGeometry(0.095, 0.22, 10, 14), hairMat);
+      bobR.position.set(0.27, 0.23, -0.04); bobR.rotation.z = -0.08; headRig.add(bobR);
+      const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 16), hairMat);
+      bangs.scale.set(1.36, 0.44, 0.88); bangs.position.set(0, 0.54, 0.11);
+      headRig.add(bangs);
+    } else if (hair === 'spiky') {
+      // Soft fluffy parted puffs (Memoji / Nintendo style — NO sharp cones!)
+      const puffs = [
+        [-0.14, 0.54, 0.10, 0.145, 1.15, 0.85, 0.95],
+        [0.02,  0.58, 0.11, 0.165, 1.20, 0.82, 0.95],
+        [0.16,  0.53, 0.08, 0.140, 1.10, 0.85, 0.95],
+        [-0.04, 0.57, -0.06, 0.180, 1.35, 0.78, 1.05],
+      ];
+      for (const [x, y, z, r, sx, sy, sz] of puffs) {
+        const pf = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 16), hairMat);
+        pf.position.set(x, y, z);
+        pf.scale.set(sx, sy, sz);
+        pf.castShadow = true;
+        headRig.add(pf);
+      }
+    } else if (hair === 'round') {
+      // Clean smooth rounded fringe
+      const bangs = new THREE.Mesh(new THREE.SphereGeometry(0.21, 24, 18), hairMat);
+      bangs.scale.set(1.36, 0.46, 0.88); bangs.position.set(0, 0.54, 0.11);
+      headRig.add(bangs);
+    } else {
+      // Default soft stylized wave
+      const wave = new THREE.Mesh(new THREE.SphereGeometry(0.225, 24, 18), hairMat);
+      wave.scale.set(1.34, 0.50, 0.90); wave.position.set(0.04, 0.55, 0.11); wave.rotation.z = -0.18;
+      headRig.add(wave);
+    }
   }
 
   const nose = new THREE.Mesh(
