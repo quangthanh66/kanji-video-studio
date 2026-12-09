@@ -156,16 +156,19 @@ export function createStyle3Character({
   const hairBack = new THREE.Mesh(new THREE.SphereGeometry(0.345, 32, 24, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
   hairBack.position.set(0, 0.32, -0.03); hairBack.rotation.x = -0.22; hairBack.castShadow = true;
   headRig.add(hairBack);
-  const wave = new THREE.Mesh(new THREE.SphereGeometry(0.23, 24, 18), hairMat);
-  wave.scale.set(1.35, 0.52, 0.92); wave.position.set(0.04, 0.55, 0.11); wave.rotation.z = -0.18;
-  headRig.add(wave);
-
-  if (hasCap) {
-    const capTop = new THREE.Mesh(new THREE.SphereGeometry(0.35, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.42), topMat);
-    capTop.position.set(0, 0.36, -0.02); capTop.rotation.x = -0.20;
+  if (!hasCap) {
+    const wave = new THREE.Mesh(new THREE.SphereGeometry(0.23, 24, 18), hairMat);
+    wave.scale.set(1.35, 0.52, 0.92); wave.position.set(0.04, 0.55, 0.11); wave.rotation.z = -0.18;
+    headRig.add(wave);
+  } else {
+    const capTop = new THREE.Mesh(new THREE.SphereGeometry(0.362, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.44), topMat);
+    capTop.position.set(0, 0.35, -0.01); capTop.rotation.x = -0.14; capTop.castShadow = true;
     headRig.add(capTop);
-    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.028, 28, 1, false, -0.85, 1.7), topMat);
-    brim.position.set(0, 0.44, 0.16);
+    const capBtn = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), accMat);
+    capBtn.position.set(0, 0.71, -0.04);
+    headRig.add(capBtn);
+    const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.35, 0.032, 28, 1, false, -0.82, 1.64), topMat);
+    brim.position.set(0, 0.43, 0.15); brim.rotation.x = 0.08;
     headRig.add(brim);
   }
 

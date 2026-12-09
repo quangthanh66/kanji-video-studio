@@ -50,7 +50,7 @@ function makeSkyTex() {
 scene.background = makeSkyTex();
 scene.fog = new THREE.Fog(0xe4f2ff, 15, 36);
 
-const camera = new THREE.PerspectiveCamera(48, W / H, 0.08, 60);
+const camera = new THREE.PerspectiveCamera(52, W / H, 0.08, 60);
 
 // Warm cozy Overcooked / Nintendo diorama 3-point lighting
 scene.add(new THREE.HemisphereLight(0xf6faff, 0xd9cbb8, 1.1));
@@ -252,14 +252,14 @@ const backWall = new THREE.Mesh(
 backWall.position.set(0, 1.7, -4.45);
 scene.add(backWall);
 
-const counter = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.90, 0.84), new THREE.MeshStandardMaterial({ color: 0xfffdf9, roughness: 0.42 }));
-counter.position.set(0.85, 0.45, -2.45); counter.receiveShadow = true; counter.castShadow = true;
+const counter = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.68, 0.84), new THREE.MeshStandardMaterial({ color: 0xfffdf9, roughness: 0.42 }));
+counter.position.set(0.85, 0.34, -2.45); counter.receiveShadow = true; counter.castShadow = true;
 scene.add(counter);
-const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.78, 0.09, 0.90), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.35 }));
-counterTop.position.set(0.85, 0.93, -2.45);
+const counterTop = new THREE.Mesh(new THREE.BoxGeometry(2.78, 0.08, 0.90), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.35 }));
+counterTop.position.set(0.85, 0.71, -2.45);
 scene.add(counterTop);
-const register = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.32, 0.34), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 }));
-register.position.set(1.62, 1.13, -2.42);
+const register = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.30, 0.34), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 }));
+register.position.set(1.62, 0.90, -2.42);
 scene.add(register);
 
 // Colorful rounded drink bottles on left shelves
@@ -387,11 +387,11 @@ window.renderAt = function(t) {
     povHand.position.set(0.42 - 0.32 * pullP, 1.22, 0.32 + 0.52 * pullP);
     povHand.rotation.set(0, -0.25 - 0.5 * pullP, 0);
 
-    camX = 0.08 * (1 - walkP) + 0.34 * walkP;
-    camY = 1.50 - 0.06 * walkP + Math.abs(Math.sin(lt * 6.5)) * 0.02 * (walkP < 0.95 ? 1 : 0);
-    camZ = 1.78 - 3.30 * walkP;
-    lookX = 0.42 * walkP;
-    lookY = 1.38;
+    camX = 0.08 * (1 - walkP) + 0.14 * walkP;
+    camY = 1.50 - 0.04 * walkP + Math.abs(Math.sin(lt * 6.5)) * 0.02 * (walkP < 0.95 ? 1 : 0);
+    camZ = 1.78 - 1.63 * walkP; // stops at z = 0.15 (~3.3m from clerk — clean medium shot)
+    lookX = 0.08 * (1 - walkP) + 0.42 * walkP;
+    lookY = 1.24;
     lookZ = -3.15;
 
     // Clerk bows politely & speaks "Irasshaimase!"
@@ -399,12 +399,12 @@ window.renderAt = function(t) {
     clerk.torsoRig.rotation.x = bow;
     clerk.setMood((lt > 1.8 && lt < 3.4 && Math.sin(t * 18) > 0) ? 'talk' : 'smile', blink);
   } else {
-    // Inside bright Konbini — Clerk waves happily with properly bent elbow!
+    // Inside bright Konbini — steady medium-wide shot showing clerk, waving arm, apron & counter!
     const lt = t - 16.8;
-    camX = 0.34 + Math.sin(t * 1.6) * 0.015;
-    camY = 1.44 + Math.cos(t * 1.4) * 0.01;
-    camZ = -1.52 - 0.14 * smooth(lt / 2.5);
-    lookX = 0.42; lookY = 1.38; lookZ = -3.15;
+    camX = 0.14 + Math.sin(t * 1.6) * 0.015;
+    camY = 1.46 + Math.cos(t * 1.4) * 0.01;
+    camZ = 0.15; // steady ~3.3m distance (no close-up zoom)
+    lookX = 0.42; lookY = 1.24; lookZ = -3.15;
     doorAngle = 1.48;
     povHand.visible = false;
 
