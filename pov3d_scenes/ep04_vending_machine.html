@@ -313,9 +313,9 @@ jogger.root.position.set(1.75, 0.0, 0.25);
 jogger.root.rotation.y = -0.45; // 3/4 front-facing toward viewer!
 scene.add(jogger.root);
 
-// Upright warm paper coffee cup (attached to elbow so rotation.x = +1.20 cancels shoulder+elbow to exact 0° vertical!)
+// Upright warm paper coffee cup nestled cleanly against the inner palm (zero finger clipping!)
 const joggerCup = new THREE.Group();
-joggerCup.position.set(0, -0.245, 0.045);
+joggerCup.position.set(0.072, -0.235, 0.055);
 joggerCup.rotation.set(1.20, 0, 0);
 const jCupBody = new THREE.Mesh(
   new THREE.CylinderGeometry(0.058, 0.044, 0.15, 16),
