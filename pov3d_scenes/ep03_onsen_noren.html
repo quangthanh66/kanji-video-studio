@@ -164,12 +164,12 @@ function makeOnsenSignTex() {
   c.width = 1024; c.height = 256;
   const ctx = c.getContext('2d');
   ctx.fillStyle = PAL.signBg; ctx.fillRect(0, 0, 1024, 256);
-  ctx.strokeStyle = PAL.signBorder; ctx.lineWidth = 14;
-  ctx.strokeRect(16, 16, 992, 224);
+  ctx.strokeStyle = PAL.signBorder; ctx.lineWidth = 12;
+  ctx.strokeRect(20, 20, 984, 216);
   ctx.fillStyle = PAL.signText;
-  ctx.font = 'bold 92px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.font = 'bold 68px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText('♨  SAKURA ONSEN  温泉', 512, 128);
+  ctx.fillText('SAKURA ONSEN  温泉', 512, 130, 880);
   const t = new THREE.CanvasTexture(c);
   t.anisotropy = maxAniso;
   t.colorSpace = THREE.SRGBColorSpace;
@@ -257,10 +257,12 @@ for (const dx of [-1.05, 1.05]) {
   }
 }
 
-// Warm wooden Sakura Onsen signboard centered high above both doorways
+// Warm wooden Sakura Onsen signboard (texture ONLY on front +Z face; solid wood on sides/bottom/top!)
+const signSideMat = new THREE.MeshStandardMaterial({ color: PAL.signBg, roughness: PAL.rough });
+const signFrontMat = new THREE.MeshStandardMaterial({ map: makeOnsenSignTex(), roughness: PAL.rough });
 const onsenSign = new THREE.Mesh(
   new THREE.BoxGeometry(2.75, 0.64, 0.14),
-  new THREE.MeshStandardMaterial({ map: makeOnsenSignTex(), roughness: 0.42 })
+  [signSideMat, signSideMat, signSideMat, signSideMat, signFrontMat, signSideMat]
 );
 onsenSign.position.set(0, 3.38, 0.18);
 scene.add(onsenSign);
@@ -305,9 +307,11 @@ function makeNorenCurtain(xPos, bgHex, kanji, kana, eng) {
   rod.rotation.z = Math.PI / 2;
   pivot.add(rod);
 
+  const fabricEdge = new THREE.MeshStandardMaterial({ color: bgHex, roughness: PAL.rough });
+  const fabricFace = new THREE.MeshStandardMaterial({ map: makeNorenTex(bgHex, kanji, kana, eng), roughness: PAL.rough });
   const cloth = new THREE.Mesh(
     new THREE.BoxGeometry(1.36, 1.38, 0.032),
-    new THREE.MeshStandardMaterial({ map: makeNorenTex(bgHex, kanji, kana, eng), roughness: PAL.rough })
+    [fabricEdge, fabricEdge, fabricEdge, fabricEdge, fabricFace, fabricFace]
   );
   cloth.position.y = -0.71;
   cloth.castShadow = true;
