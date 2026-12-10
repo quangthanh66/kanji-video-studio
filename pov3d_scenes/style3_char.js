@@ -32,7 +32,12 @@ export function createStyle3Character({
   hasBackpack = false,
   hasGlasses = false,
   shoeColor = 0xffffff,
+  paletteMode = null,   // 'vivid' (original backup) | 'japan_logic' (matte muted warm tone)
 } = {}) {
+  const urlTheme = (typeof window !== 'undefined' && window.location)
+    ? new URLSearchParams(window.location.search).get('theme')
+    : null;
+  const isJL = (paletteMode || urlTheme) === 'japan_logic';
   const style = outfitStyle || (isClerk ? 'clerk' : 'hoodie');
 
   // Locked Brand Rule:
@@ -57,17 +62,30 @@ export function createStyle3Character({
 
   const root = new THREE.Group();
 
-  // Balanced soft-vinyl PBR materials
-  const skin = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.42, metalness: 0.02 });
-  const topMat = new THREE.MeshStandardMaterial({ color: outfitColor, roughness: 0.48, metalness: 0.02 });
-  const accMat = new THREE.MeshStandardMaterial({ color: accentColor, roughness: 0.50, metalness: 0.02 });
-  const pantsMat = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.56, metalness: 0.02 });
-  const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.38, metalness: 0.04 });
-  const whiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.36 });
-  const shoeMat = new THREE.MeshStandardMaterial({ color: shoeColor, roughness: 0.38 });
-  const eyeMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.08, metalness: 0.05 });
-  const blushMat = new THREE.MeshStandardMaterial({ color: 0xff8fa3, roughness: 0.72 });
-  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42 });
+  // Helper: softly mute saturation when in 'japan_logic' matte retro mode
+  function toneColor(hex) {
+    const c = new THREE.Color(hex);
+    if (isJL) {
+      const hsl = {};
+      c.getHSL(hsl);
+      c.setHSL(hsl.h, hsl.s * 0.68, Math.min(0.86, hsl.l * 0.96));
+    }
+    return c;
+  }
+
+  // Materials: 'japan_logic' = ultra-calm matte clay/picture-book (zero plastic glare); 'vivid' = original soft-vinyl backup
+  const rBase = isJL ? 0.86 : 0.46;
+  const mBase = isJL ? 0.0 : 0.02;
+  const skin = new THREE.MeshStandardMaterial({ color: isJL ? 0xe4ba98 : skinColor, roughness: isJL ? 0.84 : 0.42, metalness: mBase });
+  const topMat = new THREE.MeshStandardMaterial({ color: toneColor(outfitColor), roughness: rBase, metalness: mBase });
+  const accMat = new THREE.MeshStandardMaterial({ color: toneColor(accentColor), roughness: rBase, metalness: mBase });
+  const pantsMat = new THREE.MeshStandardMaterial({ color: toneColor(pantsColor), roughness: isJL ? 0.88 : 0.56, metalness: mBase });
+  const hairMat = new THREE.MeshStandardMaterial({ color: isJL ? 0x2b221c : hairColor, roughness: isJL ? 0.86 : 0.38, metalness: isJL ? 0.0 : 0.04 });
+  const whiteMat = new THREE.MeshStandardMaterial({ color: isJL ? 0xf3eee1 : 0xffffff, roughness: isJL ? 0.86 : 0.36 });
+  const shoeMat = new THREE.MeshStandardMaterial({ color: isJL ? 0xf1ece0 : shoeColor, roughness: isJL ? 0.82 : 0.38 });
+  const eyeMat = new THREE.MeshStandardMaterial({ color: isJL ? 0x1b2029 : 0x0f172a, roughness: isJL ? 0.25 : 0.08, metalness: mBase });
+  const blushMat = new THREE.MeshStandardMaterial({ color: isJL ? 0xd8929b : 0xff8fa3, roughness: 0.88 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: isJL ? 0x2a313c : 0x1e293b, roughness: isJL ? 0.85 : 0.42 });
 
   // ------------------------------------------------------------------
   // 1. Pelvis Bridge + 2-Segment Articulated Legs (grounded at y = 0)

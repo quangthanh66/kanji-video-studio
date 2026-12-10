@@ -319,7 +319,7 @@ def map_scene_time(t: float, tl: dict, total_dur: float) -> float:
     return dst[-1]
 
 
-def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path, tl: dict, total_dur: float):
+def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path, tl: dict, total_dur: float, theme: str = "japan_logic"):
     frames_dir.mkdir(parents=True, exist_ok=True)
 
     class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -334,7 +334,7 @@ def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path, t
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
 
-    url = f"http://127.0.0.1:{port}/{scene_html.name}"
+    url = f"http://127.0.0.1:{port}/{scene_html.name}?theme={theme}"
     on_win = sys.platform == "win32"
 
     if not on_win and not shutil.which("nvidia-smi"):
@@ -368,12 +368,24 @@ def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path, t
     srv.shutdown()
 
 
-def composite_overlays(frames_dir: Path, out_dir: Path, total_frames: int, ep: dict, tl: dict, sub_events: list):
+def composite_overlays(frames_dir: Path, out_dir: Path, total_frames: int, ep: dict, tl: dict, sub_events: list, theme: str = "japan_logic"):
     out_dir.mkdir(parents=True, exist_ok=True)
     k1, k2 = ep["kanji_pair"][0], ep["kanji_pair"][1]
     hook_txt = ep["story_beats"]["hook_en"]
     npc_jp = ep["story_beats"]["npc_line"]["jp"]
     npc_rom = ep["story_beats"]["npc_line"]["romaji"]
+    is_jl = (theme == "japan_logic")
+
+    # Theme-calibrated UI colors (Japan Logic = calm matte high-contrast; Vivid = original backup)
+    c_pill_bg = (24, 32, 48) if is_jl else (15, 23, 42)
+    c_pill_border = None if is_jl else YELLOW
+    c_pill_bw = 0 if is_jl else 4
+    c_err = (181, 64, 54) if is_jl else RED
+    c_ok = (61, 138, 108) if is_jl else GREEN
+    c_sky = (44, 74, 130) if is_jl else SKY
+    c_card_bg = (249, 246, 238) if is_jl else WHITE
+    c_bubble_border = (30, 36, 48) if is_jl else GREEN
+    c_sub_accent = (248, 224, 142) if is_jl else YELLOW
 
     fe_pill = fnt(FONT_EN_BOLD, 32)
     fj_pill = fnt(FONT_JP_BOLD, 32)
@@ -394,22 +406,22 @@ def composite_overlays(frames_dir: Path, out_dir: Path, total_frames: int, ep: d
         im = Image.open(frames_dir / f"f_{i:05d}.png").convert("RGB")
         draw = ImageDraw.Draw(im)
 
-        # Compact top status pill (clear of overhead signage)
+        # Compact top status pill (Japan Logic: clean matte dark charcoal pill with crisp white text)
         if t < t_mistake:
-            draw_card(draw, (76, 82, W - 76, 152), fill=(15, 23, 42), radius=35, border=YELLOW, bw=4, shadow=6)
+            draw_card(draw, (76, 82, W - 76, 152), fill=c_pill_bg, radius=24 if is_jl else 35, border=c_pill_border, bw=c_pill_bw, shadow=0 if is_jl else 6)
             draw_centered_mixed(draw, W // 2, 117, hook_txt, fe_pill, fj_pill, WHITE)
         elif t < t_break:
-            draw_card(draw, (170, 82, W - 170, 152), fill=RED, radius=35, border=WHITE, bw=4, shadow=6)
+            draw_card(draw, (170, 82, W - 170, 152), fill=c_err, radius=24 if is_jl else 35, border=WHITE if not is_jl else c_bubble_border, bw=4, shadow=0 if is_jl else 6)
             draw_centered_mixed(draw, W // 2, 117, "WAIT! CHECK THE KANJI!", fe_pill, fj_pill, WHITE)
         elif t < t_fix:
-            draw_card(draw, (150, 82, W - 150, 152), fill=(15, 23, 42), radius=35, border=SKY, bw=4, shadow=6)
-            draw_centered_mixed(draw, W // 2, 117, "1-SECOND KANJI TRICK", fe_pill, fj_pill, YELLOW)
+            draw_card(draw, (150, 82, W - 150, 152), fill=c_pill_bg, radius=24 if is_jl else 35, border=None if is_jl else SKY, bw=0 if is_jl else 4, shadow=0 if is_jl else 6)
+            draw_centered_mixed(draw, W // 2, 117, "1-SECOND KANJI TRICK", fe_pill, fj_pill, WHITE if is_jl else YELLOW)
         elif t < t_end:
-            draw_card(draw, (150, 82, W - 150, 152), fill=GREEN, radius=35, border=WHITE, bw=4, shadow=6)
+            draw_card(draw, (150, 82, W - 150, 152), fill=c_ok, radius=24 if is_jl else 35, border=c_bubble_border if is_jl else WHITE, bw=4, shadow=0 if is_jl else 6)
             draw_centered_mixed(draw, W // 2, 117, f"{k1['kanji']} ({k1['romaji']})  vs  {k2['kanji']} ({k2['romaji']})", fe_pill, fj_pill, WHITE)
         else:
-            draw_card(draw, (140, 82, W - 140, 152), fill=(15, 23, 42), radius=35, border=YELLOW, bw=4, shadow=6)
-            draw_centered_mixed(draw, W // 2, 117, "SAVE THIS FOR JAPAN!", fe_pill, fj_pill, YELLOW)
+            draw_card(draw, (140, 82, W - 140, 152), fill=c_pill_bg, radius=24 if is_jl else 35, border=c_pill_border, bw=c_pill_bw, shadow=0 if is_jl else 6)
+            draw_centered_mixed(draw, W // 2, 117, "SAVE THIS FOR JAPAN!", fe_pill, fj_pill, WHITE if is_jl else YELLOW)
 
         show_cards = (t_break <= t < t_fix) or (t >= t_end)
         show_npc = (t_npc <= t < t_end)
@@ -429,39 +441,46 @@ def composite_overlays(frames_dir: Path, out_dir: Path, total_frames: int, ep: d
             for idx, ln in enumerate(sub_lines):
                 draw_centered_mixed(
                     draw, W // 2, start_y + idx * line_h, ln,
-                    fe_sub, fj_sub, YELLOW if (t >= t_break and t < t_fix) else WHITE,
-                    stroke=7, sfill=INK
+                    fe_sub, fj_sub, c_sub_accent if (t >= t_break and t < t_fix) else WHITE,
+                    stroke=7, sfill=c_pill_bg
                 )
 
         # Kanji Breakdown Cards (lower third during breakdown & ending recap)
         if show_cards:
             cy0, cy1 = 1330, 1660
-            draw_card(draw, (56, cy0, 520, cy1), fill=WHITE, radius=32, border=SKY, bw=6, shadow=12)
-            draw_centered_mixed(draw, 288, cy0 + 96, k1["kanji"], fe_lbl, fj_big, INK)
-            draw_centered_mixed(draw, 288, cy0 + 210, f"{k1['kana']} ({k1['romaji']})", fe_lbl, fj_lbl, SKY)
-            draw_centered_mixed(draw, 288, cy0 + 275, k1["meaning"], fe_lbl, fj_lbl, INK)
+            draw_card(draw, (56, cy0, 520, cy1), fill=c_card_bg, radius=28, border=c_sky, bw=5, shadow=6 if is_jl else 12)
+            draw_centered_mixed(draw, 288, cy0 + 96, k1["kanji"], fe_lbl, fj_big, c_pill_bg)
+            draw_centered_mixed(draw, 288, cy0 + 210, f"{k1['kana']} ({k1['romaji']})", fe_lbl, fj_lbl, c_sky)
+            draw_centered_mixed(draw, 288, cy0 + 275, k1["meaning"], fe_lbl, fj_lbl, c_pill_bg)
 
-            draw_card(draw, (560, cy0, W - 56, cy1), fill=WHITE, radius=32, border=RED, bw=6, shadow=12)
-            draw_centered_mixed(draw, 792, cy0 + 96, k2["kanji"], fe_lbl, fj_big, INK)
-            draw_centered_mixed(draw, 792, cy0 + 210, f"{k2['kana']} ({k2['romaji']})", fe_lbl, fj_lbl, RED)
-            draw_centered_mixed(draw, 792, cy0 + 275, k2["meaning"], fe_lbl, fj_lbl, INK)
+            draw_card(draw, (560, cy0, W - 56, cy1), fill=c_card_bg, radius=28, border=c_err, bw=5, shadow=6 if is_jl else 12)
+            draw_centered_mixed(draw, 792, cy0 + 96, k2["kanji"], fe_lbl, fj_big, c_pill_bg)
+            draw_centered_mixed(draw, 792, cy0 + 210, f"{k2['kana']} ({k2['romaji']})", fe_lbl, fj_lbl, c_err)
+            draw_centered_mixed(draw, 792, cy0 + 275, k2["meaning"], fe_lbl, fj_lbl, c_pill_bg)
 
-        # NPC Japanese Speech Bubble during greeting
+        # NPC Japanese Speech Bubble (Japan Logic: crisp white comic bubble with dark charcoal border!)
         if show_npc:
-            draw_card(draw, (110, 1465, W - 110, 1620), fill=WHITE, radius=30, border=GREEN, bw=5, shadow=10)
-            draw_centered_mixed(draw, W // 2, 1516, npc_jp, fe_sub, fj_sub, INK)
-            draw_centered_mixed(draw, W // 2, 1576, npc_rom, fe_pill, fj_pill, GREEN)
+            draw_card(draw, (110, 1465, W - 110, 1625), fill=c_card_bg, radius=32, border=c_bubble_border, bw=5, shadow=4 if is_jl else 10)
+            draw_centered_mixed(draw, W // 2, 1518, npc_jp, fe_sub, fj_sub, c_pill_bg)
+            draw_centered_mixed(draw, W // 2, 1580, f"({npc_rom})", fe_pill, fj_pill, c_sky if is_jl else GREEN)
 
         im.save(out_dir / f"c_{i:05d}.png")
 
 
 def main():
-    if len(sys.argv) < 2:
-        print("Usage: python render_pov3d.py scripts/ep03_men_women.json")
+    args = sys.argv[1:]
+    theme = "japan_logic"  # Default: calm matte Japan Logic tone; pass --theme vivid to revert to original backup!
+    if "--theme" in args:
+        idx = args.index("--theme")
+        theme = args[idx + 1]
+        args = args[:idx] + args[idx + 2:]
+
+    if len(args) < 1:
+        print("Usage: python render_pov3d.py scripts/ep03_men_women.json [--theme japan_logic|vivid]")
         sys.exit(1)
 
     root = Path(__file__).resolve().parent
-    ep_path = Path(sys.argv[1])
+    ep_path = Path(args[0])
     if not ep_path.is_absolute():
         ep_path = root / ep_path
     ep = json.loads(ep_path.read_text(encoding="utf-8"))
@@ -479,7 +498,7 @@ def main():
 
     enc_name, enc_args = detect_gpu_encoder()
     print(f"=== KanjiCrack 3D POV Renderer ({ep['id'].upper()}: {ep['title']}) ===")
-    print(f"    Resolution: {W}x{H} @ {FPS}fps | Encoder: {enc_name}")
+    print(f"    Resolution: {W}x{H} @ {FPS}fps | Encoder: {enc_name} | Theme: {theme}")
 
     with tempfile.TemporaryDirectory(prefix=f"kc_{ep['id']}_") as tmp_str:
         tmp = Path(tmp_str)
@@ -501,7 +520,6 @@ def main():
 
         # Snappy ZERO-dead-air Reels timeline (~15-18s total!)
         t0 = 0.20
-        # Mistake SFX hits right in the back half of line 0 (~1.8-2.2s) for instant 3-sec hook!
         t_mistake = max(1.65, t0 + durs[0] * 0.62)
         t_break = t0 + durs[0] + 0.24
         t_fix = t_break + durs[1] + 0.22
@@ -562,8 +580,8 @@ def main():
         print("3/4 Rendering Style 3 3D frames via Three.js...")
         raw_dir = tmp / "raw_frames"
         comp_dir = tmp / "comp_frames"
-        render_three_frames(scene_html, total_frames, raw_dir, tl, total_dur)
-        composite_overlays(raw_dir, comp_dir, total_frames, ep, tl, sub_events)
+        render_three_frames(scene_html, total_frames, raw_dir, tl, total_dur, theme=theme)
+        composite_overlays(raw_dir, comp_dir, total_frames, ep, tl, sub_events, theme=theme)
 
         # Encode Full HD MP4 (NO cover PNG exported per owner's preference)
         print(f"4/4 Encoding Full HD MP4 ({enc_name})...")

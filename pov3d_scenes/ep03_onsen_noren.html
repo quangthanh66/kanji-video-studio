@@ -29,30 +29,63 @@ renderer.toneMappingExposure = 1.12;
 document.body.appendChild(renderer.domElement);
 
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const urlTheme = new URLSearchParams(window.location.search).get('theme') || 'vivid';
+const isJL = urlTheme === 'japan_logic';
+
+// Dual Palette System:
+// - 'vivid':       original bright Style 3 backup
+// - 'japan_logic': exact matte muted warm palette sampled from @thejapanlogic
+const PAL = isJL ? {
+  bg: 0xefebd8,
+  plaster: 0xefebd8,
+  cedar: 0x8a6543,
+  lightWood: 0xbe9763,
+  woodA: '#c49d68', woodB: '#b8905c', woodGroove: '#8f6b44',
+  shojiBg: '#f3eedc', shojiLine: '#7d5c3e',
+  tatami: 0x99ab86, tatamiBorder: 0x4b5c3e,
+  blueNoren: '#2c4a82', redNoren: '#b54036', norenWhite: '#f4efe2',
+  signBg: '#5b3f2b', signBorder: '#e5d8b8', signText: '#f4efe2',
+  stone: 0xd8d3c8, lantern: 0xf4ecd2, lanternEmissive: 0xd9a738,
+  rough: 0.88, exposure: 1.04, hemiInt: 1.42, sunInt: 0.92,
+} : {
+  bg: 0xfef3c7,
+  plaster: 0xfef9e7,
+  cedar: 0x8d5524,
+  lightWood: 0xb07d4f,
+  woodA: '#d9aa78', woodB: '#cc9966', woodGroove: '#b07d4f',
+  shojiBg: '#fffbeb', shojiLine: '#92400e',
+  tatami: 0xb7c997, tatamiBorder: 0x365314,
+  blueNoren: '#1d4ed8', redNoren: '#dc2626', norenWhite: '#ffffff',
+  signBg: '#78350f', signBorder: '#fde68a', signText: '#fef3c7',
+  stone: 0xe7e5e4, lantern: 0xfef3c7, lanternEmissive: 0xf59e0b,
+  rough: 0.60, exposure: 1.12, hemiInt: 1.25, sunInt: 1.35,
+};
+
+renderer.toneMappingExposure = PAL.exposure;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xfef3c7);
-scene.fog = new THREE.Fog(0xfef3c7, 16, 36);
+scene.background = new THREE.Color(PAL.bg);
+scene.fog = new THREE.Fog(PAL.bg, 16, 36);
 
 // Locked spacious 56-degree vertical FOV (anti-cramped standard)
 const camera = new THREE.PerspectiveCamera(56, W / H, 0.08, 60);
 
-// Warm golden-evening Japanese ryokan / onsen lighting
-scene.add(new THREE.HemisphereLight(0xfffbeb, 0xc9a374, 1.25));
-const warmSun = new THREE.DirectionalLight(0xffedd5, 1.35);
+// Lighting calibrated to active theme
+scene.add(new THREE.HemisphereLight(0xfdfbf2, 0xc4b59d, PAL.hemiInt));
+const warmSun = new THREE.DirectionalLight(0xfff4e0, PAL.sunInt);
 warmSun.position.set(4, 9, 6);
 warmSun.castShadow = true;
 warmSun.shadow.mapSize.set(1024, 1024);
 scene.add(warmSun);
 
-const lanternLightL = new THREE.PointLight(0xfbbf24, 1.6, 14);
+const lanternLightL = new THREE.PointLight(PAL.lanternEmissive, isJL ? 0.85 : 1.6, 14);
 lanternLightL.position.set(-2.6, 2.9, 1.8);
 scene.add(lanternLightL);
 
-const lanternLightR = new THREE.PointLight(0xfbbf24, 1.6, 14);
+const lanternLightR = new THREE.PointLight(PAL.lanternEmissive, isJL ? 0.85 : 1.6, 14);
 lanternLightR.position.set(2.6, 2.9, 1.8);
 scene.add(lanternLightR);
 
-const bathGlow = new THREE.PointLight(0xfde68a, 1.4, 12);
+const bathGlow = new THREE.PointLight(0xf5e8c7, isJL ? 0.75 : 1.4, 12);
 bathGlow.position.set(0, 2.8, -2.5);
 scene.add(bathGlow);
 
@@ -63,11 +96,11 @@ function makeWoodFloorTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#d4a373'; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = PAL.woodA; ctx.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 8; i++) {
-    ctx.fillStyle = i % 2 === 0 ? '#d9aa78' : '#cc9966';
+    ctx.fillStyle = i % 2 === 0 ? PAL.woodA : PAL.woodB;
     ctx.fillRect(i * 64, 0, 62, 512);
-    ctx.fillStyle = '#b07d4f';
+    ctx.fillStyle = PAL.woodGroove;
     ctx.fillRect(i * 64 + 62, 0, 2, 512);
   }
   const t = new THREE.CanvasTexture(c);
@@ -82,8 +115,8 @@ function makeShojiWallTex() {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#fffbeb'; ctx.fillRect(0, 0, 512, 512);
-  ctx.strokeStyle = '#92400e'; ctx.lineWidth = 10;
+  ctx.fillStyle = PAL.shojiBg; ctx.fillRect(0, 0, 512, 512);
+  ctx.strokeStyle = PAL.shojiLine; ctx.lineWidth = 10;
   for (let x = 0; x <= 512; x += 128) {
     ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke();
   }
@@ -102,26 +135,21 @@ function makeNorenTex(bgHex, kanji, kana, eng) {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 1024;
   const ctx = c.getContext('2d');
-  // Rich indigo or crimson fabric
   ctx.fillStyle = bgHex;
   ctx.fillRect(0, 0, 1024, 1024);
-  // Subtle cloth border lines
-  ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+  ctx.strokeStyle = 'rgba(244,239,226,0.32)';
   ctx.lineWidth = 18;
   ctx.strokeRect(36, 36, 952, 952);
-  // Crisp white circular crest in center
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = PAL.norenWhite;
   ctx.beginPath();
   ctx.arc(512, 470, 310, 0, Math.PI * 2);
   ctx.fill();
-  // Big crisp Kanji inside circle
   ctx.fillStyle = bgHex;
   ctx.font = 'bold 390px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText(kanji, 512, 478);
-  // Clean kana + English label along bottom of noren
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = PAL.norenWhite;
   ctx.font = 'bold 84px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
   ctx.fillText(`${kana} • ${eng}`, 512, 885);
 
@@ -135,10 +163,10 @@ function makeOnsenSignTex() {
   const c = document.createElement('canvas');
   c.width = 1024; c.height = 256;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#78350f'; ctx.fillRect(0, 0, 1024, 256);
-  ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 14;
+  ctx.fillStyle = PAL.signBg; ctx.fillRect(0, 0, 1024, 256);
+  ctx.strokeStyle = PAL.signBorder; ctx.lineWidth = 14;
   ctx.strokeRect(16, 16, 992, 224);
-  ctx.fillStyle = '#fef3c7';
+  ctx.fillStyle = PAL.signText;
   ctx.font = 'bold 92px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText('♨  SAKURA ONSEN  温泉', 512, 128);
@@ -153,15 +181,15 @@ function makeOnsenSignTex() {
 // ============================================================
 const floor = new THREE.Mesh(
   new THREE.PlaneGeometry(11, 18),
-  new THREE.MeshStandardMaterial({ map: makeWoodFloorTex(), roughness: 0.55 })
+  new THREE.MeshStandardMaterial({ map: makeWoodFloorTex(), roughness: PAL.rough })
 );
 floor.rotation.x = -Math.PI / 2;
 floor.receiveShadow = true;
 scene.add(floor);
 
 // Soft woven tatami center runner
-const tatamiMat = new THREE.MeshStandardMaterial({ color: 0xb7c997, roughness: 0.78 });
-const tatamiBorderMat = new THREE.MeshStandardMaterial({ color: 0x365314, roughness: 0.65 });
+const tatamiMat = new THREE.MeshStandardMaterial({ color: PAL.tatami, roughness: 0.90 });
+const tatamiBorderMat = new THREE.MeshStandardMaterial({ color: PAL.tatamiBorder, roughness: 0.85 });
 const runner = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.016, 10.5), tatamiMat);
 runner.position.set(0, 0.008, 3.6);
 runner.receiveShadow = true;
@@ -173,9 +201,9 @@ for (const bx of [-1.32, 1.32]) {
 }
 
 // High warm cedar ceiling (4.4m) with wooden rafters
-const cedarMat = new THREE.MeshStandardMaterial({ color: 0x8d5524, roughness: 0.62 });
-const lightWoodMat = new THREE.MeshStandardMaterial({ color: 0xb07d4f, roughness: 0.55 });
-const plasterMat = new THREE.MeshStandardMaterial({ color: 0xfef9e7, roughness: 0.80 });
+const cedarMat = new THREE.MeshStandardMaterial({ color: PAL.cedar, roughness: PAL.rough });
+const lightWoodMat = new THREE.MeshStandardMaterial({ color: PAL.lightWood, roughness: PAL.rough });
+const plasterMat = new THREE.MeshStandardMaterial({ color: PAL.plaster, roughness: 0.92 });
 
 const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(11, 18), lightWoodMat);
 ceiling.rotation.x = Math.PI / 2;
@@ -279,7 +307,7 @@ function makeNorenCurtain(xPos, bgHex, kanji, kana, eng) {
 
   const cloth = new THREE.Mesh(
     new THREE.BoxGeometry(1.36, 1.38, 0.032),
-    new THREE.MeshStandardMaterial({ map: makeNorenTex(bgHex, kanji, kana, eng), roughness: 0.72 })
+    new THREE.MeshStandardMaterial({ map: makeNorenTex(bgHex, kanji, kana, eng), roughness: PAL.rough })
   );
   cloth.position.y = -0.71;
   cloth.castShadow = true;
@@ -289,8 +317,8 @@ function makeNorenCurtain(xPos, bgHex, kanji, kana, eng) {
   return pivot;
 }
 
-const blueNoren = makeNorenCurtain(-1.05, '#1d4ed8', '男', 'おとこ', 'MEN');
-const redNoren  = makeNorenCurtain( 1.05, '#dc2626', '女', 'おんな', 'WOMEN');
+const blueNoren = makeNorenCurtain(-1.05, PAL.blueNoren, '男', 'おとこ', 'MEN');
+const redNoren  = makeNorenCurtain( 1.05, PAL.redNoren,  '女', 'おんな', 'WOMEN');
 
 // Low warm cedar reception counter on right (height 0.70m -> matches Style 3 proportions!)
 const desk = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.68, 0.82), cedarMat);
