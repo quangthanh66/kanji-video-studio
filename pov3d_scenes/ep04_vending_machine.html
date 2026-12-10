@@ -144,77 +144,104 @@ sidewalk.rotation.x = -Math.PI / 2;
 sidewalk.receiveShadow = true;
 scene.add(sidewalk);
 
-// Background Tokyo neighborhood building facade (clean matte plaster)
+// Background Tokyo neighborhood buildings set further back for strong silhouette contrast!
 const bldg1 = new THREE.Mesh(
-  new THREE.BoxGeometry(10, 6.5, 4),
-  new THREE.MeshStandardMaterial({ color: PAL.buildingA, roughness: 0.92 })
+  new THREE.BoxGeometry(11, 6.5, 4),
+  new THREE.MeshStandardMaterial({ color: isJL ? 0xc2c8ce : 0xcbd5e1, roughness: 0.92 })
 );
-bldg1.position.set(-2.5, 3.25, -3.2);
+bldg1.position.set(-3.2, 3.25, -5.8);
 scene.add(bldg1);
 
 const bldg2 = new THREE.Mesh(
-  new THREE.BoxGeometry(8, 5.5, 4),
-  new THREE.MeshStandardMaterial({ color: PAL.buildingB, roughness: 0.92 })
+  new THREE.BoxGeometry(9, 5.8, 4),
+  new THREE.MeshStandardMaterial({ color: isJL ? 0xd3cab8 : 0xe2e8f0, roughness: 0.92 })
 );
-bldg2.position.set(6.5, 2.75, -3.4);
+bldg2.position.set(6.8, 2.9, -5.6);
 scene.add(bldg2);
 
-// Soft snow drifts along building edge
+// Soft snow drifts along sidewalk edge
 const snowMat = new THREE.MeshStandardMaterial({ color: 0xf7f6f0, roughness: 0.92 });
-for (const sx of [-4.2, -2.0, 2.8, 5.0]) {
+for (const sx of [-4.2, -2.1, 2.9, 5.0]) {
   const drift = new THREE.Mesh(new THREE.SphereGeometry(0.65, 16, 12), snowMat);
   drift.scale.set(1.8, 0.25, 0.9);
-  drift.position.set(sx, 0.08, -1.05);
+  drift.position.set(sx, 0.08, -1.65);
   scene.add(drift);
 }
 
 // ============================================================
 // ICONIC JAPANESE STREET VENDING MACHINE (z = -0.55)
+// High-contrast red-trimmed body, glass bezel, labeled cans, coin/bill/LED panel, pickup flap + recycle bin!
 // ============================================================
 const vmGroup = new THREE.Group();
 vmGroup.position.set(-0.25, 0, -0.55);
 
 const vmBodyMat = new THREE.MeshStandardMaterial({ color: PAL.vmBody, roughness: PAL.rough });
 const vmRedMat = new THREE.MeshStandardMaterial({ color: PAL.vmAccent, roughness: PAL.rough });
-const vmDarkMat = new THREE.MeshStandardMaterial({ color: 0x2a313c, roughness: 0.85 });
+const vmDarkMat = new THREE.MeshStandardMaterial({ color: 0x232934, roughness: 0.85 });
+const silverMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.45, metalness: 0.35 });
+const whiteLblMat = new THREE.MeshStandardMaterial({ color: 0xf9f7f2, roughness: 0.85 });
 
-const vmMain = new THREE.Mesh(new THREE.BoxGeometry(1.78, 2.55, 0.95), vmBodyMat);
-vmMain.position.y = 1.275; vmMain.castShadow = true; vmMain.receiveShadow = true;
-vmGroup.add(vmMain);
+// Outer red-trimmed vending machine casing (unmistakable Japanese silhouette!)
+const vmSideTrim = new THREE.Mesh(new THREE.BoxGeometry(1.90, 2.66, 0.98), vmRedMat);
+vmSideTrim.position.y = 1.33; vmSideTrim.castShadow = true; vmSideTrim.receiveShadow = true;
+vmGroup.add(vmSideTrim);
+
+const vmFrontFace = new THREE.Mesh(new THREE.BoxGeometry(1.76, 2.54, 0.06), vmBodyMat);
+vmFrontFace.position.set(0, 1.31, 0.48);
+vmGroup.add(vmFrontFace);
 
 // Front-only header signboard
 const hdrFront = new THREE.MeshStandardMaterial({ map: makeVMHeaderTex(), roughness: PAL.rough });
 const vmHdr = new THREE.Mesh(
-  new THREE.BoxGeometry(1.72, 0.36, 0.06),
+  new THREE.BoxGeometry(1.74, 0.34, 0.05),
   [vmRedMat, vmRedMat, vmRedMat, vmRedMat, hdrFront, vmRedMat]
 );
-vmHdr.position.set(0, 2.30, 0.48);
+vmHdr.position.set(0, 2.36, 0.51);
 vmGroup.add(vmHdr);
 
-// Recessed bright display showcase with colorful coffee cans
+// Dark outer bezel frame around recessed display showcase window
+const glassBezel = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.98, 0.06), vmDarkMat);
+glassBezel.position.set(0, 1.66, 0.50);
+vmGroup.add(glassBezel);
+
 const showcaseBg = new THREE.Mesh(
-  new THREE.BoxGeometry(1.56, 0.92, 0.08),
-  new THREE.MeshStandardMaterial({ color: 0xf5f2e8, roughness: 0.85 })
+  new THREE.BoxGeometry(1.54, 0.88, 0.04),
+  new THREE.MeshStandardMaterial({ color: 0xfaf7ee, roughness: 0.82 })
 );
-showcaseBg.position.set(0, 1.62, 0.45);
+showcaseBg.position.set(0, 1.66, 0.52);
 vmGroup.add(showcaseBg);
 
-const canColors = [0x3b6e9c, 0x4b8b7b, 0x2c4a82, 0xb54036, 0xc4932e, 0x8a5a44];
+// 2 rows of detailed Japanese drink cans (silver rims + white label bands + color-coded price rail!)
+const canColors = [0x2c5e8a, 0x4b8b7b, 0x3b6e9c, 0xb54036, 0xc4932e, 0x7c4a32];
 for (let row = 0; row < 2; row++) {
-  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.04, 0.16), vmDarkMat);
-  shelf.position.set(0, 1.32 + row * 0.42, 0.48);
+  const shelfY = 1.36 + row * 0.42;
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.035, 0.14), vmDarkMat);
+  shelf.position.set(0, shelfY, 0.54);
   vmGroup.add(shelf);
+  // Blue COLD rail on left half, Red HOT rail on right half
+  const railL = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.045, 0.03), new THREE.MeshStandardMaterial({ color: PAL.coldHex, roughness: 0.8 }));
+  railL.position.set(-0.37, shelfY - 0.045, 0.59); vmGroup.add(railL);
+  const railR = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.045, 0.03), new THREE.MeshStandardMaterial({ color: PAL.hotHex, roughness: 0.8 }));
+  railR.position.set( 0.37, shelfY - 0.045, 0.59); vmGroup.add(railR);
+
   for (let col = 0; col < 6; col++) {
-    const can = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.065, 0.065, 0.22, 16),
+    const cx = -0.58 + col * 0.232;
+    const canBody = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.060, 0.060, 0.20, 16),
       new THREE.MeshStandardMaterial({ color: canColors[(row * 3 + col) % canColors.length], roughness: 0.72 })
     );
-    can.position.set(-0.58 + col * 0.23, 1.45 + row * 0.42, 0.50);
-    vmGroup.add(can);
+    canBody.position.set(cx, shelfY + 0.12, 0.56);
+    vmGroup.add(canBody);
+    const canRim = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.060, 0.025, 16), silverMat);
+    canRim.position.set(cx, shelfY + 0.23, 0.56);
+    vmGroup.add(canRim);
+    const canLbl = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.065, 16), whiteLblMat);
+    canLbl.position.set(cx, shelfY + 0.12, 0.56);
+    vmGroup.add(canLbl);
   }
 }
 
-// BIG, ULTRA-READABLE BLUE 冷 (COLD) & RED 温 (HOT) BUTTON PANELS!
+// BIG, ULTRA-READABLE BLUE 冷 (COLD) & RED 温 (HOT) BUTTON PANELS + Coin/Bill Slot!
 const coldTexNorm = makeButtonBarTex('冷', 'つめたい', 'COLD', PAL.coldHex, false);
 const coldTexGlow = makeButtonBarTex('冷', 'つめたい', 'COLD', PAL.coldHex, true);
 const hotTexNorm  = makeButtonBarTex('温', 'あたたかい', 'HOT', PAL.hotHex, false);
@@ -222,24 +249,49 @@ const hotTexGlow  = makeButtonBarTex('温', 'あたたかい', 'HOT', PAL.hotHex
 
 const coldBtnMat = new THREE.MeshBasicMaterial({ map: coldTexNorm });
 const coldBtn = new THREE.Mesh(
-  new THREE.BoxGeometry(0.68, 0.46, 0.07),
+  new THREE.BoxGeometry(0.56, 0.42, 0.07),
   [vmDarkMat, vmDarkMat, vmDarkMat, vmDarkMat, coldBtnMat, vmDarkMat]
 );
-coldBtn.position.set(-0.38, 0.90, 0.49);
+coldBtn.position.set(-0.48, 0.90, 0.52);
 vmGroup.add(coldBtn);
 
 const hotBtnMat = new THREE.MeshBasicMaterial({ map: hotTexNorm });
 const hotBtn = new THREE.Mesh(
-  new THREE.BoxGeometry(0.68, 0.46, 0.07),
+  new THREE.BoxGeometry(0.56, 0.42, 0.07),
   [vmDarkMat, vmDarkMat, vmDarkMat, vmDarkMat, hotBtnMat, vmDarkMat]
 );
-hotBtn.position.set(0.38, 0.90, 0.49);
+hotBtn.position.set(0.14, 0.90, 0.52);
 vmGroup.add(hotBtn);
 
-// Pickup dispense slot
-const slot = new THREE.Mesh(new THREE.BoxGeometry(1.24, 0.36, 0.12), vmDarkMat);
-slot.position.set(0, 0.34, 0.46);
+// Iconic Coin Slot + Bill Acceptor + Digital Price Readout Panel on right
+const payPanel = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.42, 0.06), vmDarkMat);
+payPanel.position.set(0.64, 0.90, 0.52);
+vmGroup.add(payPanel);
+const ledPrice = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.02), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+ledPrice.position.set(0.64, 1.02, 0.555); vmGroup.add(ledPrice);
+const coinSlot = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.025, 16), silverMat);
+coinSlot.rotation.x = Math.PI / 2; coinSlot.position.set(0.64, 0.89, 0.555); vmGroup.add(coinSlot);
+const billSlot = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.035, 0.025), silverMat);
+billSlot.position.set(0.64, 0.77, 0.555); vmGroup.add(billSlot);
+
+// Pickup dispense chute with metallic silver flap
+const slot = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.38, 0.10), vmDarkMat);
+slot.position.set(0, 0.34, 0.50);
 vmGroup.add(slot);
+const flap = new THREE.Mesh(new THREE.BoxGeometry(1.26, 0.28, 0.03), silverMat);
+flap.position.set(0, 0.35, 0.54);
+vmGroup.add(flap);
+
+// Classic Japanese Empty-Can Recycling Bin right next to the vending machine!
+const bin = new THREE.Group();
+bin.position.set(-1.35, 0, 0.05);
+const binBody = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.92, 0.56), new THREE.MeshStandardMaterial({ color: 0xe8e4d8, roughness: 0.88 }));
+binBody.position.y = 0.46; binBody.castShadow = true; bin.add(binBody);
+const binLid = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.14, 0.60), new THREE.MeshStandardMaterial({ color: PAL.coldHex, roughness: 0.85 }));
+binLid.position.y = 0.96; bin.add(binLid);
+const binHole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.04, 16), vmDarkMat);
+binHole.rotation.x = Math.PI / 2; binHole.position.set(0, 0.76, 0.28); bin.add(binHole);
+vmGroup.add(bin);
 
 scene.add(vmGroup);
 
@@ -383,13 +435,13 @@ window.renderAt = function(t) {
   let lookX = -0.10, lookY = 1.25, lookZ = -0.5;
 
   if (t < 3.4) {
-    // Approach the snowy Tokyo street vending machine!
+    // Wide 3/4 establishing shot showing full Japanese vending machine + recycling bin + snowy street!
     const p = smooth(t / 3.4);
-    camX = 0.15 - 0.35 * p;
-    camY = 1.50 - 0.14 * p + Math.abs(Math.sin(t * 6.8)) * 0.02;
-    camZ = 4.6 - 2.35 * p; // arrives at z = 2.25
-    lookX = 0.10 - 0.35 * p;
-    lookY = 1.35 - 0.22 * p;
+    camX = 0.72 - 0.92 * p;
+    camY = 1.54 - 0.18 * p + Math.abs(Math.sin(t * 6.8)) * 0.02;
+    camZ = 5.45 - 3.20 * p; // arrives smoothly at z = 2.25
+    lookX = 0.05 - 0.30 * p;
+    lookY = 1.36 - 0.23 * p;
     lookZ = -0.5;
     povHand.visible = false;
   } else if (t < 7.0) {

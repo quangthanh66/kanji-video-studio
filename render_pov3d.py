@@ -117,20 +117,23 @@ def draw_centered_mixed(draw, cx, cy, txt, fe, fj, fill, stroke=0, sfill=INK):
             runs.append((buf, cur))
             buf, cur = ch, jp
     runs.append((buf, cur))
-    tw, mh = 0, 0
-    for s, jp in runs:
-        bb = draw.textbbox((0, 0), s, font=fj if jp else fe, stroke_width=stroke)
-        tw += bb[2] - bb[0]
-        mh = max(mh, bb[3] - bb[1])
-    x = cx - tw // 2
-    y = cy - mh // 2 - 4
+    tw = 0
+    min_top, max_bot = 10**9, -10**9
+    run_bbs = []
     for s, jp in runs:
         f = fj if jp else fe
         bb = draw.textbbox((0, 0), s, font=f, stroke_width=stroke)
+        run_bbs.append((s, f, bb))
+        tw += bb[2] - bb[0]
+        min_top = min(min_top, bb[1])
+        max_bot = max(max_bot, bb[3])
+    x = cx - tw // 2
+    y = cy - (min_top + max_bot) // 2
+    for s, f, bb in run_bbs:
         if stroke > 0:
             # 2-pass broadcast rendering: outline first, clean solid fill on top
-            draw.text((x, y), s, font=f, fill=sfill, stroke_width=stroke, stroke_fill=sfill)
-        draw.text((x, y), s, font=f, fill=fill)
+            draw.text((x - bb[0], y), s, font=f, fill=sfill, stroke_width=stroke, stroke_fill=sfill)
+        draw.text((x - bb[0], y), s, font=f, fill=fill)
         x += bb[2] - bb[0]
 
 
