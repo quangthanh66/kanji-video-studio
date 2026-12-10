@@ -1,15 +1,15 @@
 r"""
 KanjiCrack — Portable Local-GPU 3D POV Renderer (Full HD 1080x1920 @ 30fps)
 Usage:
-    .\.venv\Scripts\python.exe render_pov3d.py scripts/ep01_pull_push.json
+    .\.venv\Scripts\python.exe render_pov3d.py scripts/ep03_men_women.json
 
-Features:
-- Auto-detects dedicated GPU on Windows/Linux:
-  * Hardware-accelerated WebGL in Chrome / Playwright Chromium (no SwiftShader on GPU PCs)
-  * Auto-selects best hardware H.264 encoder: h264_nvenc (NVIDIA) -> h264_amf (AMD) -> h264_qsv (Intel) -> libx264
-- Bilingual neural voice: en-US-AvaMultilingualNeural (native EN + inline JP kana/kanji) + ja-JP-NanamiNeural for NPCs
-- Crisp PIL kinetic overlay cards (Hook, Mistake, Kanji Breakdown, Fix, Ending Recap) with mixed EN/JP font rendering
-- Mandatory QA PASSED assertion (never cuts off speech)
+Upgraded Viral Reels Pacing & Polish:
+- Snappy 15-17s pacing (ZERO dead air) with proportional 3D scene timeline remapping
+- Bold kinetic subtitles synced to every voice line (catches muted scrollers in 0.5s)
+- Subtle cozy Japanese pentatonic marimba BGM underneath dialogue & Foley
+- Auto-detects local dedicated GPU: Hardware WebGL + h264_nvenc / h264_amf / h264_qsv / libx264
+- Bilingual neural voice: en-US-AvaMultilingualNeural (native EN + inline JP) + ja-JP-NanamiNeural
+- Mandatory QA PASSED assertion (FinalVideo >= SpeechEnd + 0.35s); no cover PNG exported
 """
 import asyncio
 import http.server
@@ -76,6 +76,28 @@ def is_jp(ch):
     return 0x3040 <= c <= 0x30FF or 0x4E00 <= c <= 0x9FFF
 
 
+def measure_mixed(draw, txt, fe, fj, stroke=0):
+    if not txt:
+        return 0, 0
+    runs = []
+    cur = is_jp(txt[0])
+    buf = txt[0]
+    for ch in txt[1:]:
+        jp = is_jp(ch)
+        if jp == cur:
+            buf += ch
+        else:
+            runs.append((buf, cur))
+            buf, cur = ch, jp
+    runs.append((buf, cur))
+    tw, mh = 0, 0
+    for s, jp in runs:
+        bb = draw.textbbox((0, 0), s, font=fj if jp else fe, stroke_width=stroke)
+        tw += bb[2] - bb[0]
+        mh = max(mh, bb[3] - bb[1])
+    return tw, mh
+
+
 def draw_centered_mixed(draw, cx, cy, txt, fe, fj, fill, stroke=0, sfill=INK):
     if not txt:
         return
@@ -104,6 +126,22 @@ def draw_centered_mixed(draw, cx, cy, txt, fe, fj, fill, stroke=0, sfill=INK):
         x += bb[2] - bb[0]
 
 
+def wrap_mixed_lines(draw, text, fe, fj, max_w=920, stroke=5):
+    words = text.split()
+    lines = []
+    cur = ""
+    for w in words:
+        cand = f"{cur} {w}".strip()
+        if measure_mixed(draw, cand, fe, fj, stroke=stroke)[0] <= max_w or not cur:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = w
+    if cur:
+        lines.append(cur)
+    return lines
+
+
 def draw_card(draw, xy, fill=WHITE, radius=28, border=None, bw=0, shadow=10):
     x0, y0, x1, y1 = [int(v) for v in xy]
     if shadow > 0:
@@ -125,11 +163,10 @@ def ensure_pov_foley(sfx_dir: Path):
     # Cheerful Japanese shop chime
     chime_p = sfx_dir / "konbini_chime.wav"
     if not chime_p.exists():
-        notes = [(740, 0.24), (587.3, 0.24), (440, 0.24), (587.3, 0.24), (659.3, 0.42)]
+        notes = [(740, 0.22), (587.3, 0.22), (440, 0.22), (587.3, 0.22), (659.3, 0.36)]
         segs = []
         for freq, dur in notes:
-            n = int(SR * dur)
-            t = np.linspace(0, dur, n, False)
+            t = np.linspace(0, dur, int(SR * dur), False)
             env = np.minimum(1.0, t / 0.012) * np.exp(-t * 5.2)
             tone = (0.7 * np.sin(2 * math.pi * freq * t) + 0.25 * np.sin(2 * math.pi * freq * 2 * t)) * env
             segs.append(tone)
@@ -138,7 +175,7 @@ def ensure_pov_foley(sfx_dir: Path):
     # Crisp alert/thud
     thud_p = sfx_dir / "door_thud.wav"
     if not thud_p.exists():
-        dur = 0.28
+        dur = 0.26
         t = np.linspace(0, dur, int(SR * dur), False)
         sig = np.sin(2 * math.pi * (120 * np.exp(-t * 14) + 45) * t) * np.exp(-t * 18)
         rattle = np.random.default_rng(42).normal(0, 1, len(t)) * np.exp(-t * 25) * 0.22
@@ -149,11 +186,11 @@ def ensure_pov_foley(sfx_dir: Path):
     if not err_p.exists():
         segs = []
         for _ in range(2):
-            dur = 0.14
+            dur = 0.13
             t = np.linspace(0, dur, int(SR * dur), False)
             tone = (0.65 * np.sin(2 * math.pi * 620 * t) + 0.35 * np.sin(2 * math.pi * 930 * t)) * np.exp(-t * 6.0)
             segs.append(tone)
-            segs.append(np.zeros(int(SR * 0.06)))
+            segs.append(np.zeros(int(SR * 0.05)))
         save_wav(err_p, np.concatenate(segs) * 0.72)
 
     # Iconic Japanese IC card (Suica/Pasmo) happy "PI-PI!" ping
@@ -161,17 +198,17 @@ def ensure_pov_foley(sfx_dir: Path):
     if not ic_p.exists():
         segs = []
         for freq in [1760.0, 2349.3]:
-            dur = 0.085
+            dur = 0.08
             t = np.linspace(0, dur, int(SR * dur), False)
             env = np.minimum(1.0, t / 0.006) * np.exp(-t * 18.0)
             segs.append(np.sin(2 * math.pi * freq * t) * env)
-            segs.append(np.zeros(int(SR * 0.025)))
+            segs.append(np.zeros(int(SR * 0.02)))
         save_wav(ic_p, np.concatenate(segs) * 0.68)
 
     # Comic halt / record scratch alert
     scr_p = sfx_dir / "record_scratch.wav"
     if not scr_p.exists():
-        dur = 0.30
+        dur = 0.28
         t = np.linspace(0, dur, int(SR * dur), False)
         freq = 920.0 * np.exp(-t * 6.5) + 180.0
         sig = np.sin(2 * math.pi * np.cumsum(freq) / SR) * np.exp(-t * 5.0)
@@ -180,13 +217,52 @@ def ensure_pov_foley(sfx_dir: Path):
     # Cozy Japanese Onsen zen water-bell chime
     wc_p = sfx_dir / "water_chime.wav"
     if not wc_p.exists():
-        notes = [(523.25, 0.28), (659.25, 0.28), (783.99, 0.50)]
+        notes = [(523.25, 0.24), (659.25, 0.24), (783.99, 0.44)]
         segs = []
         for freq, dur in notes:
             t = np.linspace(0, dur, int(SR * dur), False)
             env = np.minimum(1.0, t / 0.015) * np.exp(-t * 4.5)
             segs.append((0.75 * np.sin(2 * math.pi * freq * t) + 0.2 * np.sin(2 * math.pi * freq * 2 * t)) * env)
         save_wav(wc_p, np.concatenate(segs) * 0.60)
+
+
+def synth_upbeat_bgm(total_dur: float) -> np.ndarray:
+    """Generate a light, cheerful Japanese pentatonic marimba + warm pad BGM bed."""
+    n_total = int(total_dur * SR)
+    bgm = np.zeros(n_total, dtype=np.float32)
+    # 118 BPM eighth-note bouncy Japanese pentatonic groove (C5, D5, E5, G5, A5)
+    step = 60.0 / 118.0 / 2.0
+    melody = [523.25, 659.25, 783.99, 659.25, 880.00, 783.99, 659.25, 587.33,
+              523.25, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33, 523.25]
+    bass = [261.63, 220.00, 174.61, 196.00]
+    n_steps = int(total_dur / step) + 1
+    for i in range(n_steps):
+        t0 = i * step
+        i0 = int(t0 * SR)
+        if i0 >= n_total:
+            break
+        # Soft marimba pluck
+        f = melody[i % len(melody)]
+        dur = min(step * 1.4, (n_total - i0) / SR)
+        n = int(dur * SR)
+        t = np.linspace(0, dur, n, False)
+        env = np.minimum(1.0, t / 0.008) * np.exp(-t * 9.5)
+        pluck = (0.75 * np.sin(2 * math.pi * f * t) + 0.2 * np.sin(2 * math.pi * f * 2 * t)) * env
+        bgm[i0:i0 + n] += pluck * 0.35
+
+        # Gentle warm bass pulse on every 4th step
+        if i % 4 == 0:
+            bf = bass[(i // 4) % len(bass)]
+            bdur = min(step * 3.8, (n_total - i0) / SR)
+            bn = int(bdur * SR)
+            bt = np.linspace(0, bdur, bn, False)
+            benv = np.minimum(1.0, bt / 0.03) * np.exp(-bt * 2.5)
+            bgm[i0:i0 + bn] += np.sin(2 * math.pi * bf * bt) * benv * 0.28
+
+    # Smooth fade-out on last 0.6s
+    fade_n = min(int(0.6 * SR), n_total)
+    bgm[-fade_n:] *= np.linspace(1.0, 0.0, fade_n)
+    return bgm
 
 
 def detect_gpu_encoder() -> tuple[str, list[str]]:
@@ -226,7 +302,24 @@ def synth_voice(text, voice, rate, out_wav: Path):
         return wf.getnframes() / wf.getframerate()
 
 
-def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path):
+def map_scene_time(t: float, tl: dict, total_dur: float) -> float:
+    """
+    Proportionally remap fast real-world audio time (15-17s) onto the 3D scene's
+    canonical timeline [0 -> 3.4 -> 7.0 -> 12.8 -> 16.8 -> 21.0] so every 3D beat
+    stays 100% synced with zero dead air!
+    """
+    src = [0.0, tl["mistake"], tl["breakdown"], tl["fix"], tl["end"], total_dur]
+    dst = [0.0, 3.4,           7.0,             12.8,      16.8,      21.0]
+    if t <= src[0]:
+        return dst[0]
+    for i in range(len(src) - 1):
+        if t <= src[i + 1]:
+            span = max(1e-5, src[i + 1] - src[i])
+            return dst[i] + (t - src[i]) / span * (dst[i + 1] - dst[i])
+    return dst[-1]
+
+
+def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path, tl: dict, total_dur: float):
     frames_dir.mkdir(parents=True, exist_ok=True)
 
     class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -244,8 +337,6 @@ def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path):
     url = f"http://127.0.0.1:{port}/{scene_html.name}"
     on_win = sys.platform == "win32"
 
-    # On Windows/macOS local GPU machines, use real hardware GPU WebGL!
-    launch_args = []
     if not on_win and not shutil.which("nvidia-smi"):
         launch_args = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
         print("  -> Headless CPU mode (SwiftShader WebGL)")
@@ -265,8 +356,9 @@ def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path):
 
         for i in range(total_frames):
             out_p = frames_dir / f"f_{i:05d}.png"
-            t = i / FPS
-            page.evaluate(f"window.renderAt({t:.4f})")
+            t_real = i / FPS
+            t_scene = map_scene_time(t_real, tl, total_dur)
+            page.evaluate(f"window.renderAt({t_scene:.4f})")
             page.screenshot(path=str(out_p))
             if i % 60 == 0 or i == total_frames - 1:
                 pct = int((i + 1) * 100 / total_frames)
@@ -276,51 +368,74 @@ def render_three_frames(scene_html: Path, total_frames: int, frames_dir: Path):
     srv.shutdown()
 
 
-def composite_overlays(frames_dir: Path, out_dir: Path, total_frames: int, ep: dict, timeline: dict):
+def composite_overlays(frames_dir: Path, out_dir: Path, total_frames: int, ep: dict, tl: dict, sub_events: list):
     out_dir.mkdir(parents=True, exist_ok=True)
     k1, k2 = ep["kanji_pair"][0], ep["kanji_pair"][1]
     hook_txt = ep["story_beats"]["hook_en"]
     npc_jp = ep["story_beats"]["npc_line"]["jp"]
     npc_rom = ep["story_beats"]["npc_line"]["romaji"]
 
-    fe_pill = fnt(FONT_EN_BOLD, 34)
-    fj_pill = fnt(FONT_JP_BOLD, 34)
-    fe_sub = fnt(FONT_EN_BOLD, 42)
-    fj_sub = fnt(FONT_JP_BOLD, 42)
-    fj_big = fnt(FONT_JP_BOLD, 120)
-    fe_lbl = fnt(FONT_EN_BOLD, 38)
-    fj_lbl = fnt(FONT_JP_BOLD, 34)
+    fe_pill = fnt(FONT_EN_BOLD, 32)
+    fj_pill = fnt(FONT_JP_BOLD, 32)
+    fe_sub = fnt(FONT_EN_BOLD, 46)
+    fj_sub = fnt(FONT_JP_BOLD, 46)
+    fj_big = fnt(FONT_JP_BOLD, 118)
+    fe_lbl = fnt(FONT_EN_BOLD, 36)
+    fj_lbl = fnt(FONT_JP_BOLD, 32)
 
-    t_mistake = timeline["mistake"]
-    t_break = timeline["breakdown"]
-    t_fix = timeline["fix"]
-    t_end = timeline["end"]
+    t_mistake = tl["mistake"]
+    t_break = tl["breakdown"]
+    t_fix = tl["fix"]
+    t_npc = tl["npc"]
+    t_end = tl["end"]
 
     for i in range(total_frames):
         t = i / FPS
         im = Image.open(frames_dir / f"f_{i:05d}.png").convert("RGB")
         draw = ImageDraw.Draw(im)
 
-        # Top pill badge
+        # Compact top status pill (clear of overhead signage)
         if t < t_mistake:
-            draw_card(draw, (70, 96, W - 70, 178), fill=(15, 23, 42), radius=41, border=YELLOW, bw=4, shadow=8)
-            draw_centered_mixed(draw, W // 2, 137, hook_txt, fe_pill, fj_pill, WHITE)
+            draw_card(draw, (76, 82, W - 76, 152), fill=(15, 23, 42), radius=35, border=YELLOW, bw=4, shadow=6)
+            draw_centered_mixed(draw, W // 2, 117, hook_txt, fe_pill, fj_pill, WHITE)
         elif t < t_break:
-            draw_card(draw, (140, 96, W - 140, 178), fill=RED, radius=41, border=WHITE, bw=4, shadow=8)
-            draw_centered_mixed(draw, W // 2, 137, f"OOPS! Check the Kanji!", fe_pill, fj_pill, WHITE)
+            draw_card(draw, (170, 82, W - 170, 152), fill=RED, radius=35, border=WHITE, bw=4, shadow=6)
+            draw_centered_mixed(draw, W // 2, 117, "WAIT! CHECK THE KANJI!", fe_pill, fj_pill, WHITE)
         elif t < t_fix:
-            draw_card(draw, (90, 96, W - 90, 178), fill=(15, 23, 42), radius=41, border=SKY, bw=4, shadow=8)
-            draw_centered_mixed(draw, W // 2, 137, "1-SECOND KANJI TRICK", fe_pill, fj_pill, YELLOW)
+            draw_card(draw, (150, 82, W - 150, 152), fill=(15, 23, 42), radius=35, border=SKY, bw=4, shadow=6)
+            draw_centered_mixed(draw, W // 2, 117, "1-SECOND KANJI TRICK", fe_pill, fj_pill, YELLOW)
         elif t < t_end:
-            draw_card(draw, (140, 96, W - 140, 178), fill=GREEN, radius=41, border=WHITE, bw=4, shadow=8)
-            draw_centered_mixed(draw, W // 2, 137, f"{k1['kanji']} ({k1['romaji']})  vs  {k2['kanji']} ({k2['romaji']})", fe_pill, fj_pill, WHITE)
+            draw_card(draw, (150, 82, W - 150, 152), fill=GREEN, radius=35, border=WHITE, bw=4, shadow=6)
+            draw_centered_mixed(draw, W // 2, 117, f"{k1['kanji']} ({k1['romaji']})  vs  {k2['kanji']} ({k2['romaji']})", fe_pill, fj_pill, WHITE)
         else:
-            draw_card(draw, (110, 96, W - 110, 178), fill=(15, 23, 42), radius=41, border=YELLOW, bw=4, shadow=8)
-            draw_centered_mixed(draw, W // 2, 137, f"SAVE THIS FOR JAPAN!", fe_pill, fj_pill, YELLOW)
+            draw_card(draw, (140, 82, W - 140, 152), fill=(15, 23, 42), radius=35, border=YELLOW, bw=4, shadow=6)
+            draw_centered_mixed(draw, W // 2, 117, "SAVE THIS FOR JAPAN!", fe_pill, fj_pill, YELLOW)
 
-        # Kanji Breakdown Cards (lower third during breakdown & recap)
-        if (t_break <= t < t_fix) or (t >= t_end):
-            cy0, cy1 = 1320, 1650
+        show_cards = (t_break <= t < t_fix) or (t >= t_end)
+        show_npc = (t_npc <= t < t_end)
+
+        # Bold Kinetic Subtitles synced to active narrator line (ZERO overlap with cards/bubbles!)
+        active_sub = None
+        for s0, s1, txt in sub_events:
+            if s0 <= t <= s1:
+                active_sub = txt
+                break
+
+        if active_sub and not show_npc:
+            sub_lines = wrap_mixed_lines(draw, active_sub, fe_sub, fj_sub, max_w=930, stroke=6)
+            base_y = 1190 if show_cards else 1480
+            line_h = 62
+            start_y = base_y - (len(sub_lines) - 1) * line_h // 2
+            for idx, ln in enumerate(sub_lines):
+                draw_centered_mixed(
+                    draw, W // 2, start_y + idx * line_h, ln,
+                    fe_sub, fj_sub, YELLOW if (t >= t_break and t < t_fix) else WHITE,
+                    stroke=7, sfill=INK
+                )
+
+        # Kanji Breakdown Cards (lower third during breakdown & ending recap)
+        if show_cards:
+            cy0, cy1 = 1330, 1660
             draw_card(draw, (56, cy0, 520, cy1), fill=WHITE, radius=32, border=SKY, bw=6, shadow=12)
             draw_centered_mixed(draw, 288, cy0 + 96, k1["kanji"], fe_lbl, fj_big, INK)
             draw_centered_mixed(draw, 288, cy0 + 210, f"{k1['kana']} ({k1['romaji']})", fe_lbl, fj_lbl, SKY)
@@ -331,18 +446,18 @@ def composite_overlays(frames_dir: Path, out_dir: Path, total_frames: int, ep: d
             draw_centered_mixed(draw, 792, cy0 + 210, f"{k2['kana']} ({k2['romaji']})", fe_lbl, fj_lbl, RED)
             draw_centered_mixed(draw, 792, cy0 + 275, k2["meaning"], fe_lbl, fj_lbl, INK)
 
-        # NPC Japanese Speech Bubble during resolution
-        if t_fix + 1.2 <= t < t_end:
-            draw_card(draw, (110, 1460, W - 110, 1615), fill=WHITE, radius=30, border=GREEN, bw=5, shadow=10)
-            draw_centered_mixed(draw, W // 2, 1512, npc_jp, fe_sub, fj_sub, INK)
-            draw_centered_mixed(draw, W // 2, 1572, npc_rom, fe_pill, fj_pill, GREEN)
+        # NPC Japanese Speech Bubble during greeting
+        if show_npc:
+            draw_card(draw, (110, 1465, W - 110, 1620), fill=WHITE, radius=30, border=GREEN, bw=5, shadow=10)
+            draw_centered_mixed(draw, W // 2, 1516, npc_jp, fe_sub, fj_sub, INK)
+            draw_centered_mixed(draw, W // 2, 1576, npc_rom, fe_pill, fj_pill, GREEN)
 
         im.save(out_dir / f"c_{i:05d}.png")
 
 
 def main():
     if len(sys.argv) < 2:
-        print("Usage: python render_pov3d.py scripts/ep01_pull_push.json")
+        print("Usage: python render_pov3d.py scripts/ep03_men_women.json")
         sys.exit(1)
 
     root = Path(__file__).resolve().parent
@@ -354,7 +469,6 @@ def main():
     scene_html = root / ep["scene_html"]
     if not scene_html.exists():
         print(f"ERROR: 3D scene file not built yet: {scene_html}")
-        print("Ask your AI agent to generate this episode's Style 3 Three.js scene HTML first.")
         sys.exit(2)
 
     out_dir = root / "output"
@@ -374,34 +488,41 @@ def main():
         npc_voice = v_cfg.get("npc_voice", "ja-JP-NanamiNeural")
         lines = v_cfg["narration_lines"]
 
-        print("1/4 Generating bilingual EN+JP neural voices...")
+        print("1/4 Generating snappy bilingual EN+JP neural voices (+14% Reels pace)...")
         durs = []
         wavs = []
         for idx, line in enumerate(lines):
             wp = tmp / f"v_{idx}.wav"
-            d = synth_voice(line, narrator, "+4%", wp)
+            d = synth_voice(line, narrator, "+14%", wp)
             durs.append(d)
             wavs.append(wp)
         npc_wav = tmp / "v_npc.wav"
-        npc_dur = synth_voice(v_cfg["npc_jp_line"], npc_voice, "+0%", npc_wav)
+        npc_dur = synth_voice(v_cfg["npc_jp_line"], npc_voice, "+4%", npc_wav)
 
-        # Build clean non-overlapping speech timeline
-        t0 = 0.35
-        t_mistake = max(3.2, t0 + durs[0] + 0.35)
-        t_break = max(7.0, t_mistake + 0.4)
-        t_fix = max(12.8, t_break + durs[1] + 0.45)
-        t_npc = t_fix + durs[2] + 0.25
-        t_end = max(17.0, t_npc + npc_dur + 0.30)
+        # Snappy ZERO-dead-air Reels timeline (~15-18s total!)
+        t0 = 0.20
+        # Mistake SFX hits right in the back half of line 0 (~1.8-2.2s) for instant 3-sec hook!
+        t_mistake = max(1.65, t0 + durs[0] * 0.62)
+        t_break = t0 + durs[0] + 0.24
+        t_fix = t_break + durs[1] + 0.22
+        t_npc = t_fix + durs[2] + 0.16
+        t_end = t_npc + npc_dur + 0.18
         speech_end = t_end + durs[3]
-        total_dur = speech_end + 0.85
+        total_dur = speech_end + 0.60
         total_frames = int(math.ceil(total_dur * FPS))
 
-        timeline = {"mistake": t_mistake, "breakdown": t_break, "fix": t_fix, "end": t_end}
-        print(f"    Speech ends at {speech_end:.2f}s -> Video duration: {total_dur:.2f}s ({total_frames} frames)")
+        tl = {"mistake": t_mistake, "breakdown": t_break, "fix": t_fix, "npc": t_npc, "end": t_end}
+        sub_events = [
+            (t0, t0 + durs[0] + 0.10, lines[0]),
+            (t_break, t_break + durs[1] + 0.10, lines[1]),
+            (t_fix, t_fix + durs[2] + 0.10, lines[2]),
+            (t_end, speech_end + 0.35, lines[3]),
+        ]
+        print(f"    Snappy Reels Pace -> SpeechEnd={speech_end:.2f}s | Video={total_dur:.2f}s ({total_frames} frames)")
 
-        # Mix audio track
-        print("2/4 Mixing bilingual dialogue + Foley + subtle BGM...")
-        audio = np.zeros(int(total_dur * SR), dtype=np.float32)
+        # Mix audio track (Dialogue + Foley + Light Upbeat Japanese BGM!)
+        print("2/4 Mixing bilingual dialogue + Foley + upbeat Japanese BGM...")
+        audio = synth_upbeat_bgm(total_dur) * 0.11
 
         def place_wav(path: Path, start_s: float, gain: float = 1.0):
             with wave.open(str(path), "rb") as wf:
@@ -430,8 +551,8 @@ def main():
         place_wav(mistake_sfx, t_mistake, 0.78)
         place_wav(wavs[1], t_break, 1.0)
         place_wav(wavs[2], t_fix, 1.0)
-        place_wav(success_sfx, t_fix + 0.95, 0.65)
-        place_wav(npc_wav, t_npc, 0.95)
+        place_wav(success_sfx, t_fix + 0.55, 0.62)
+        place_wav(npc_wav, t_npc, 0.96)
         place_wav(wavs[3], t_end, 1.0)
 
         mix_wav = tmp / "mix.wav"
@@ -441,14 +562,12 @@ def main():
         print("3/4 Rendering Style 3 3D frames via Three.js...")
         raw_dir = tmp / "raw_frames"
         comp_dir = tmp / "comp_frames"
-        render_three_frames(scene_html, total_frames, raw_dir)
-        composite_overlays(raw_dir, comp_dir, total_frames, ep, timeline)
+        render_three_frames(scene_html, total_frames, raw_dir, tl, total_dur)
+        composite_overlays(raw_dir, comp_dir, total_frames, ep, tl, sub_events)
 
-        # Encode Full HD MP4 + Cover PNG
+        # Encode Full HD MP4 (NO cover PNG exported per owner's preference)
         print(f"4/4 Encoding Full HD MP4 ({enc_name})...")
         out_mp4 = out_dir / f"{ep['output_name']}.mp4"
-        out_cov = out_dir / f"{ep['output_name']}_cover.png"
-        shutil.copy2(comp_dir / f"c_{int(min(total_frames - 1, (t_break + 1.0) * FPS)):05d}.png", out_cov)
 
         subprocess.run(
             [
@@ -475,7 +594,6 @@ def main():
         assert final_dur >= speech_end + 0.35, f"QA FAILED: {final_dur:.2f}s < {speech_end + 0.35:.2f}s"
         print(f"QA PASSED! SpeechEnd={speech_end:.2f}s | FinalVideo={final_dur:.2f}s (+{final_dur - speech_end:.2f}s clean tail)")
         print(f"DONE! Video saved to: {out_mp4}")
-        print(f"Cover saved to:       {out_cov}")
 
 
 if __name__ == "__main__":
