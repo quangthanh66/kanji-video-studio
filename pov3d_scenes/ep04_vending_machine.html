@@ -313,13 +313,27 @@ jogger.root.position.set(1.75, 0.0, 0.25);
 jogger.root.rotation.y = -0.45; // 3/4 front-facing toward viewer!
 scene.add(jogger.root);
 
-// Warm red coffee can in jogger's left hand
-const joggerCan = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.052, 0.052, 0.16, 14),
-  new THREE.MeshStandardMaterial({ color: 0xb54036, roughness: 0.72 })
+// Upright warm paper coffee cup (attached to elbow so rotation.x = +1.20 cancels shoulder+elbow to exact 0° vertical!)
+const joggerCup = new THREE.Group();
+joggerCup.position.set(0, -0.245, 0.045);
+joggerCup.rotation.set(1.20, 0, 0);
+const jCupBody = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.058, 0.044, 0.15, 16),
+  new THREE.MeshStandardMaterial({ color: 0xb54036, roughness: 0.82 })
 );
-joggerCan.position.set(0, -0.05, 0.03);
-jogger.armL.hand.add(joggerCan);
+joggerCup.add(jCupBody);
+const jSleeve = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.054, 0.049, 0.055, 16),
+  new THREE.MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.86 })
+);
+joggerCup.add(jSleeve);
+const jLid = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.062, 0.062, 0.022, 16),
+  new THREE.MeshStandardMaterial({ color: 0x232934, roughness: 0.75 })
+);
+jLid.position.y = 0.082;
+joggerCup.add(jLid);
+jogger.armL.elbow.add(joggerCup);
 
 const commuter = createStyle3Character({
   outfitStyle: 'casual',
@@ -333,24 +347,7 @@ commuter.root.rotation.y = 0.22; // front-facing walking down sidewalk (NEVER ba
 scene.add(commuter.root);
 
 // ============================================================
-// Falling Winter Snowflakes + Steam / Frost Puffs!
-// ============================================================
-const snowFlakes = [];
-const flakeGeo = new THREE.SphereGeometry(0.026, 6, 6);
-for (let i = 0; i < 65; i++) {
-  const sf = new THREE.Mesh(flakeGeo, snowMat);
-  sf.userData = {
-    x: (Math.sin(i * 19.3) * 5.2),
-    y0: (i * 0.13) % 5.5,
-    z: -1.5 + ((i * 0.41) % 6.5),
-    sp: 0.55 + (i % 5) * 0.12,
-  };
-  scene.add(sf);
-  snowFlakes.push(sf);
-}
-
-// ============================================================
-// Matching Style 3 POV Hand + Cold/Hot Coffee Can + Steam Puffs
+// Matching Style 3 POV Hand + REAL Iced Coffee Cup (with Ice Cubes!) / Hot Coffee Cup!
 // ============================================================
 const povHand = new THREE.Group();
 const pSleeve = new THREE.Mesh(
@@ -372,18 +369,63 @@ const pPalm = new THREE.Mesh(
 pPalm.scale.set(1.0, 0.82, 1.12);
 povHand.add(pPalm);
 
-// Coffee can held by POV hand (switches between icy blue COLD can & warm red HOT can!)
-const povCanMat = new THREE.MeshStandardMaterial({ color: 0x2c5e8a, roughness: 0.65 });
-const povCan = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.18, 16), povCanMat);
-povCan.position.set(-0.02, 0.04, -0.06);
-povCan.visible = false;
-povHand.add(povCan);
+// 1) ICED COFFEE CUP (Act 1 Mistake): clear frosted cup + brown iced coffee + floating ICE CUBES + straw!
+const icedCup = new THREE.Group();
+icedCup.position.set(-0.02, 0.06, -0.06);
+const iceOuter = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.068, 0.050, 0.18, 18),
+  new THREE.MeshStandardMaterial({ color: 0xdbeafe, transparent: true, opacity: 0.45, roughness: 0.35 })
+);
+icedCup.add(iceOuter);
+const iceLiquid = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.060, 0.045, 0.135, 16),
+  new THREE.MeshStandardMaterial({ color: 0x4e2d18, roughness: 0.65 })
+);
+iceLiquid.position.y = -0.012;
+icedCup.add(iceLiquid);
+// 4 translucent ice cubes visibly floating on top of the iced coffee!
+const iceCubeMat = new THREE.MeshStandardMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.85, roughness: 0.20 });
+for (const [ix, iy, iz, ry] of [[-0.022, 0.062, 0.015, 0.4], [0.024, 0.065, -0.010, 1.1], [0.002, 0.068, 0.024, 0.8], [-0.012, 0.060, -0.022, 0.2]]) {
+  const cube = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.028, 0.032), iceCubeMat);
+  cube.position.set(ix, iy, iz); cube.rotation.set(0.25, ry, 0.18);
+  icedCup.add(cube);
+}
+const straw = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.006, 0.006, 0.16, 8),
+  new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.5 })
+);
+straw.position.set(0.022, 0.115, 0.0); straw.rotation.z = -0.22;
+icedCup.add(straw);
+icedCup.visible = false;
+povHand.add(icedCup);
 
-// Rising warm steam / icy frost puffs above held can
-const puffMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.68, roughness: 0.9 });
+// 2) HOT COFFEE CUP (Act 3 Right Way): warm matte red paper cup + white sleeve + lid + gentle steam!
+const hotCup = new THREE.Group();
+hotCup.position.set(-0.02, 0.06, -0.06);
+const hBody = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.065, 0.048, 0.17, 18),
+  new THREE.MeshStandardMaterial({ color: 0xb54036, roughness: 0.82 })
+);
+hotCup.add(hBody);
+const hSleeve = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.061, 0.054, 0.062, 18),
+  new THREE.MeshStandardMaterial({ color: 0xf4efe2, roughness: 0.86 })
+);
+hotCup.add(hSleeve);
+const hLid = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.069, 0.069, 0.024, 18),
+  new THREE.MeshStandardMaterial({ color: 0x232934, roughness: 0.78 })
+);
+hLid.position.y = 0.094;
+hotCup.add(hLid);
+hotCup.visible = false;
+povHand.add(hotCup);
+
+// Rising warm steam puffs above hot coffee cup
+const puffMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.58, roughness: 0.9 });
 const puffs = [];
 for (let i = 0; i < 4; i++) {
-  const pf = new THREE.Mesh(new THREE.SphereGeometry(0.042 + i * 0.01, 10, 10), puffMat);
+  const pf = new THREE.Mesh(new THREE.SphereGeometry(0.036 + i * 0.008, 10, 10), puffMat);
   pf.visible = false;
   povHand.add(pf);
   puffs.push(pf);
@@ -399,13 +441,6 @@ function smooth(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
 window.renderAt = function(t) {
   const blink = (t % 2.9) > 2.75;
 
-  // Gentle falling snow
-  for (const sf of snowFlakes) {
-    const d = sf.userData;
-    const y = ((d.y0 - t * d.sp) % 5.5 + 5.5) % 5.5;
-    sf.position.set(d.x + Math.sin(t * 1.4 + d.y0) * 0.18, y, d.z);
-  }
-
   // Female commuter walks gently front-facing on left sidewalk
   const cZ = Math.min(4.8, -0.6 + t * 0.28);
   commuter.root.position.z = cZ;
@@ -416,8 +451,8 @@ window.renderAt = function(t) {
   commuter.armR.shoulder.rotation.set(cWalk * 0.5, 0, 0.14);
   commuter.setMood('smile', blink);
 
-  // Default relaxed Jogger pose (hands in natural side-profile)
-  jogger.armL.shoulder.rotation.set(-0.45, 0, -0.18); // holding warm can comfortably
+  // Default relaxed Jogger pose (holding upright hot coffee cup cleanly!)
+  jogger.armL.shoulder.rotation.set(-0.45, 0, -0.18);
   jogger.armL.elbow.rotation.set(-0.75, 0, 0);
   jogger.armL.hand.rotation.y = Math.PI / 2;
   jogger.armR.shoulder.rotation.set(0, 0, 0.14);
@@ -428,24 +463,25 @@ window.renderAt = function(t) {
 
   coldBtnMat.map = coldTexNorm;
   hotBtnMat.map  = hotTexNorm;
-  povCan.visible = false;
+  icedCup.visible = false;
+  hotCup.visible = false;
   puffs.forEach(p => { p.visible = false; });
 
   let camX = 0.0, camY = 1.48, camZ = 4.6;
   let lookX = -0.10, lookY = 1.25, lookZ = -0.5;
 
   if (t < 3.4) {
-    // Wide 3/4 establishing shot showing full Japanese vending machine + recycling bin + snowy street!
+    // Wide 3/4 establishing shot showing full Japanese vending machine + recycling bin!
     const p = smooth(t / 3.4);
     camX = 0.72 - 0.92 * p;
     camY = 1.54 - 0.18 * p + Math.abs(Math.sin(t * 6.8)) * 0.02;
-    camZ = 5.45 - 3.20 * p; // arrives smoothly at z = 2.25
+    camZ = 5.45 - 3.20 * p;
     lookX = 0.05 - 0.30 * p;
     lookY = 1.36 - 0.23 * p;
     lookZ = -0.5;
     povHand.visible = false;
   } else if (t < 7.0) {
-    // ACT 1 MISTAKE: Press BLUE 冷 (COLD) button -> icy blue can drops -> hand SHIVERS!
+    // ACT 1 MISTAKE: Press BLUE 冷 (COLD) button -> ICED COFFEE CUP WITH ICE CUBES -> hand SHIVERS!
     const lt = t - 3.4;
     const press = Math.sin(clamp01(lt / 0.85) * Math.PI);
     const shiverPhase = lt > 1.15;
@@ -465,22 +501,20 @@ window.renderAt = function(t) {
       povHand.position.set(-0.56, 0.94, 0.65 - 0.48 * press);
       povHand.rotation.set(0.08, 0.12, 0);
     } else {
-      // Shivering holding icy blue COLD can!
+      // Shivering holding clear iced coffee cup with visible ice cubes + straw!
       povHand.position.set(-0.08 + shiver, 1.02 + shiver * 0.5, camZ - 0.72);
-      povHand.rotation.set(0.15, 0.1, shiver * 2.5);
-      povCan.visible = true;
-      povCanMat.color.setHex(0x38bdf8);
+      povHand.rotation.set(0.10, 0.1, shiver * 2.2);
+      icedCup.visible = true;
     }
 
     jogger.headRig.rotation.y = 0.28 * smooth((lt - 1.0) / 0.6);
     jogger.setMood(lt > 1.1 ? 'surprised' : 'smile', false);
   } else if (t < 12.8) {
-    // Breakdown view (framed cleanly if ever viewed directly)
     camX = -0.25; camY = 1.38; camZ = 2.95;
     lookX = -0.25; lookY = 1.10; lookZ = -0.5;
     povHand.visible = false;
   } else if (t < 16.8) {
-    // ACT 3 RIGHT WAY: Press RED 温 (HOT) button -> steaming warm coffee can!
+    // ACT 3 RIGHT WAY: Press RED 温 (HOT) button -> steaming upright HOT COFFEE CUP!
     const lt = t - 12.8;
     const press = Math.sin(clamp01(lt / 0.95) * Math.PI);
     const warmPhase = lt > 1.25;
@@ -490,8 +524,8 @@ window.renderAt = function(t) {
 
     camX = -0.20 + 0.45 * panP;
     camY = 1.38 + 0.08 * panP;
-    camZ = 2.45 + 0.85 * panP; // pulls back to z = 3.30 (~3.15m from Jogger -> ZERO close-up face zoom!)
-    lookX = 0.10 + 1.55 * panP; // pans cleanly to Jogger at x = 1.65
+    camZ = 2.45 + 0.85 * panP;
+    lookX = 0.10 + 1.55 * panP;
     lookY = 1.08 + 0.22 * panP;
     lookZ = -0.40 + 0.65 * panP;
 
@@ -501,14 +535,12 @@ window.renderAt = function(t) {
       povHand.rotation.set(0.08, -0.08, 0);
     } else {
       povHand.position.set(camX - 0.22, 1.04 + Math.sin(t * 2.5) * 0.015, camZ - 0.78);
-      povHand.rotation.set(0.12, 0.15, 0);
-      povCan.visible = true;
-      povCanMat.color.setHex(0xb54036);
-      // Rising cozy steam puffs!
+      povHand.rotation.set(0.08, 0.15, 0);
+      hotCup.visible = true;
       puffs.forEach((pf, idx) => {
         pf.visible = true;
         const cyc = ((t * 1.6 + idx * 0.25) % 1.0);
-        pf.position.set(-0.02 + Math.sin(cyc * 5 + idx) * 0.025, 0.14 + cyc * 0.22, -0.06);
+        pf.position.set(-0.02 + Math.sin(cyc * 5 + idx) * 0.025, 0.18 + cyc * 0.22, -0.06);
         pf.scale.setScalar(0.6 + cyc * 0.8);
       });
     }
@@ -528,19 +560,18 @@ window.renderAt = function(t) {
 
     povHand.visible = true;
     povHand.position.set(camX - 0.22, 1.04 + Math.sin(t * 2.5) * 0.015, camZ - 0.78);
-    povHand.rotation.set(0.12, 0.15, 0);
-    povCan.visible = true;
-    povCanMat.color.setHex(0xb54036);
+    povHand.rotation.set(0.08, 0.15, 0);
+    hotCup.visible = true;
     puffs.forEach((pf, idx) => {
       pf.visible = true;
       const cyc = ((t * 1.6 + idx * 0.25) % 1.0);
-      pf.position.set(-0.02 + Math.sin(cyc * 5 + idx) * 0.025, 0.14 + cyc * 0.22, -0.06);
+      pf.position.set(-0.02 + Math.sin(cyc * 5 + idx) * 0.025, 0.18 + cyc * 0.22, -0.06);
       pf.scale.setScalar(0.6 + cyc * 0.8);
     });
 
     jogger.armR.shoulder.rotation.set(-0.35, 0, 1.25);
     jogger.armR.elbow.rotation.set(0, 0, 1.02 + Math.sin(t * 7.5) * 0.22);
-    jogger.armR.hand.rotation.y = 0; // open palm toward camera!
+    jogger.armR.hand.rotation.y = 0;
     jogger.headRig.rotation.z = -0.05 + Math.sin(t * 2.2) * 0.04;
     jogger.setMood('smile', blink);
   }

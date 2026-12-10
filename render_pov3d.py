@@ -78,7 +78,7 @@ def fnt(path, size):
 
 def is_jp(ch):
     c = ord(ch)
-    return 0x3040 <= c <= 0x30FF or 0x4E00 <= c <= 0x9FFF
+    return (0x3000 <= c <= 0x30FF) or (0x4E00 <= c <= 0x9FFF) or (0xFF00 <= c <= 0xFFEF)
 
 
 def measure_mixed(draw, txt, fe, fj, stroke=0):
