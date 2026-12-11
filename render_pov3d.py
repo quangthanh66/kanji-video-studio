@@ -341,6 +341,20 @@ def ensure_pov_foley(sfx_dir: Path):
             segs.append((0.75 * np.sin(2 * math.pi * freq * t) + 0.25 * np.sin(2 * math.pi * freq * 2 * t)) * env)
         save_wav(ding_p, np.concatenate(segs) * 0.65)
 
+    # Supermarket self-checkout scanner beep + gentle error double-beep
+    scan_p = sfx_dir / "scanner_beep.wav"
+    if not scan_p.exists():
+        notes = [(1850.0, 0.09), (0.0, 0.05), (920.0, 0.14), (0.0, 0.04), (920.0, 0.16)]
+        segs = []
+        for freq, dur in notes:
+            t = np.linspace(0, dur, int(SR * dur), False)
+            if freq <= 0:
+                segs.append(np.zeros_like(t))
+            else:
+                env = np.minimum(1.0, t / 0.005) * np.minimum(1.0, (dur - t) / 0.015)
+                segs.append(np.sin(2 * math.pi * freq * t) * env * 0.55)
+        save_wav(scan_p, np.concatenate(segs))
+
     # Keep earlier SFX too
     thud_p = sfx_dir / "door_thud.wav"
     if not thud_p.exists():
@@ -415,6 +429,117 @@ def synth_voice(text, voice, rate, out_wav: Path):
         return wf.getnframes() / wf.getframerate()
 
 
+def map_ep3_scene_time(t: float, tl: dict, total_dur: float) -> float:
+    """Exact 10K-view Ep 03 continuous 1-shot time remapping onto [0..21s]."""
+    src = [0.0, tl["mistake"], tl["breakdown"], tl["fix"], tl["end"], total_dur]
+    dst = [0.0, 3.4,           7.0,             12.8,      16.8,      21.0]
+    if t <= src[0]:
+        return dst[0]
+    for i in range(len(src) - 1):
+        if t <= src[i + 1]:
+            span = max(1e-5, src[i + 1] - src[i])
+            return dst[i] + (t - src[i]) / span * (dst[i + 1] - dst[i])
+    return dst[-1]
+
+
+def composite_ep3_overlays(frames_dir: Path, out_dir: Path, total_frames: int, ep: dict, tl: dict, sub_events: list, theme: str = "japan_logic"):
+    """Exact 10K-view Ep 03 continuous 1-shot overlay composer (zero dark-screen cut!)."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    k1, k2 = ep["kanji_pair"][0], ep["kanji_pair"][1]
+    hook_txt = ep["story_beats"]["hook_en"]
+    npc_jp = ep["story_beats"]["npc_line"]["jp"]
+    npc_rom = ep["story_beats"]["npc_line"]["romaji"]
+    is_jl = (theme == "japan_logic")
+
+    c_pill_bg = (24, 32, 48) if is_jl else (15, 23, 42)
+    c_pill_border = None if is_jl else YELLOW
+    c_pill_bw = 0 if is_jl else 4
+    c_err = (181, 64, 54) if is_jl else RED
+    c_ok = (61, 138, 108) if is_jl else GREEN
+    c_sky = (44, 74, 130) if is_jl else SKY
+    c_card_bg = (249, 246, 238) if is_jl else WHITE
+    c_bubble_border = (30, 36, 48) if is_jl else GREEN
+    c_sub_accent = (248, 224, 142) if is_jl else YELLOW
+
+    fe_pill = fnt(FONT_EN_BOLD, 32)
+    fj_pill = fnt(FONT_JP_BOLD, 32)
+    fe_sub = fnt(FONT_EN_BOLD, 46)
+    fj_sub = fnt(FONT_JP_BOLD, 46)
+    # Slightly compact Kanji size for 2-character compounds (e.g. 無料 / 有料) so they fit cleanly in cards!
+    kanji_sz = 104 if max(len(k1["kanji"]), len(k2["kanji"])) >= 2 else 118
+    fj_big = fnt(FONT_JP_BOLD, kanji_sz)
+    fe_lbl = fnt(FONT_EN_BOLD, 36)
+    fj_lbl = fnt(FONT_JP_BOLD, 32)
+
+    t_mistake = tl["mistake"]
+    t_break = tl["breakdown"]
+    t_fix = tl["fix"]
+    t_npc = tl["npc"]
+    t_end = tl["end"]
+
+    for i in range(total_frames):
+        t = i / FPS
+        im = Image.open(frames_dir / f"f_{i:05d}.png").convert("RGB")
+        draw = ImageDraw.Draw(im)
+
+        # Compact top status pill (exact Ep 03 layout!)
+        if t < t_mistake:
+            draw_card(draw, (76, 82, W - 76, 152), fill=c_pill_bg, radius=24 if is_jl else 35, border=c_pill_border, bw=c_pill_bw, shadow=0 if is_jl else 6)
+            draw_centered_mixed(draw, W // 2, 117, hook_txt, fe_pill, fj_pill, WHITE)
+        elif t < t_break:
+            draw_card(draw, (170, 82, W - 170, 152), fill=c_err, radius=24 if is_jl else 35, border=WHITE if not is_jl else c_bubble_border, bw=4, shadow=0 if is_jl else 6)
+            draw_centered_mixed(draw, W // 2, 117, "WAIT! CHECK THE KANJI!", fe_pill, fj_pill, WHITE)
+        elif t < t_fix:
+            draw_card(draw, (150, 82, W - 150, 152), fill=c_pill_bg, radius=24 if is_jl else 35, border=None if is_jl else SKY, bw=0 if is_jl else 4, shadow=0 if is_jl else 6)
+            draw_centered_mixed(draw, W // 2, 117, "1-SECOND KANJI TRICK", fe_pill, fj_pill, WHITE if is_jl else YELLOW)
+        elif t < t_end:
+            draw_card(draw, (120, 82, W - 120, 152), fill=c_ok, radius=24 if is_jl else 35, border=c_bubble_border if is_jl else WHITE, bw=4, shadow=0 if is_jl else 6)
+            draw_centered_mixed(draw, W // 2, 117, f"{k1['kanji']} ({k1['romaji']})  vs  {k2['kanji']} ({k2['romaji']})", fe_pill, fj_pill, WHITE)
+        else:
+            draw_card(draw, (140, 82, W - 140, 152), fill=c_pill_bg, radius=24 if is_jl else 35, border=c_pill_border, bw=c_pill_bw, shadow=0 if is_jl else 6)
+            draw_centered_mixed(draw, W // 2, 117, "SAVE THIS FOR JAPAN!", fe_pill, fj_pill, WHITE if is_jl else YELLOW)
+
+        show_cards = (t_break <= t < t_fix) or (t >= t_end)
+        show_npc = (t_npc <= t < t_end)
+
+        active_sub = None
+        for s0, s1, txt in sub_events:
+            if s0 <= t <= s1:
+                active_sub = txt
+                break
+
+        if active_sub and not show_npc:
+            sub_lines = wrap_mixed_lines(draw, active_sub, fe_sub, fj_sub, max_w=930, stroke=6)
+            base_y = 1190 if show_cards else 1480
+            line_h = 62
+            start_y = base_y - (len(sub_lines) - 1) * line_h // 2
+            for idx, ln in enumerate(sub_lines):
+                draw_centered_mixed(
+                    draw, W // 2, start_y + idx * line_h, ln,
+                    fe_sub, fj_sub, c_sub_accent if (t >= t_break and t < t_fix) else WHITE,
+                    stroke=7, sfill=c_pill_bg
+                )
+
+        if show_cards:
+            cy0, cy1 = 1330, 1660
+            draw_card(draw, (56, cy0, 520, cy1), fill=c_card_bg, radius=28, border=c_sky, bw=5, shadow=6 if is_jl else 12)
+            draw_centered_mixed(draw, 288, cy0 + 96, k1["kanji"], fe_lbl, fj_big, c_pill_bg)
+            draw_centered_mixed(draw, 288, cy0 + 210, f"{k1['kana']} ({k1['romaji']})", fe_lbl, fj_lbl, c_sky)
+            draw_centered_mixed(draw, 288, cy0 + 275, k1["meaning"], fe_lbl, fj_lbl, c_pill_bg)
+
+            draw_card(draw, (560, cy0, W - 56, cy1), fill=c_card_bg, radius=28, border=c_err, bw=5, shadow=6 if is_jl else 12)
+            draw_centered_mixed(draw, 792, cy0 + 96, k2["kanji"], fe_lbl, fj_big, c_pill_bg)
+            draw_centered_mixed(draw, 792, cy0 + 210, f"{k2['kana']} ({k2['romaji']})", fe_lbl, fj_lbl, c_err)
+            draw_centered_mixed(draw, 792, cy0 + 275, k2["meaning"], fe_lbl, fj_lbl, c_pill_bg)
+
+        if show_npc:
+            draw_card(draw, (110, 1465, W - 110, 1625), fill=c_card_bg, radius=32, border=c_bubble_border, bw=5, shadow=4 if is_jl else 10)
+            draw_centered_mixed(draw, W // 2, 1518, npc_jp, fe_sub, fj_sub, c_pill_bg)
+            draw_centered_mixed(draw, W // 2, 1580, f"({npc_rom})", fe_pill, fj_pill, c_sky if is_jl else GREEN)
+
+        im.save(out_dir / f"c_{i:05d}.png")
+
+
 def map_4act_scene_time(t: float, tl: dict) -> float:
     """
     Maps 4-Act viral timeline onto the 3D scene's canonical [0..21s]:
@@ -426,14 +551,13 @@ def map_4act_scene_time(t: float, tl: dict) -> float:
         return (t / max(1e-5, tl["rewind_start"])) * 6.8
     if t < tl["right_banner_end"]:
         p = (t - tl["rewind_start"]) / max(1e-5, tl["right_banner_end"] - tl["rewind_start"])
-        # Rewind during first 65%, then hold briefly on "THE RIGHT WAY" banner
         rp = min(1.0, p / 0.65)
         return 6.8 - rp * 4.2
     p = (t - tl["right_banner_end"]) / max(1e-5, tl["explain_start"] - tl["right_banner_end"])
     return 12.8 + min(1.0, p) * 7.8
 
 
-def render_three_frames(scene_html: Path, n_3d_frames: int, frames_dir: Path, tl: dict, theme: str):
+def render_three_frames(scene_html: Path, n_3d_frames: int, frames_dir: Path, tl: dict, theme: str, time_mapper):
     frames_dir.mkdir(parents=True, exist_ok=True)
 
     class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -468,7 +592,7 @@ def render_three_frames(scene_html: Path, n_3d_frames: int, frames_dir: Path, tl
 
         for i in range(n_3d_frames):
             t_real = i / FPS
-            t_scene = map_4act_scene_time(t_real, tl)
+            t_scene = time_mapper(t_real)
             page.evaluate(f"window.renderAt({t_scene:.4f})")
             page.screenshot(path=str(frames_dir / f"f_{i:05d}.png"))
             if i % 60 == 0 or i == n_3d_frames - 1:
@@ -487,8 +611,14 @@ def main():
         theme = args[idx + 1]
         args = args[:idx] + args[idx + 2:]
 
+    fmt_override = None
+    if "--format" in args:
+        idx = args.index("--format")
+        fmt_override = args[idx + 1]
+        args = args[:idx] + args[idx + 2:]
+
     if len(args) < 1:
-        print("Usage: python render_pov3d.py scripts/ep04_cold_hot.json [--theme japan_logic|vivid]")
+        print("Usage: python render_pov3d.py scripts/ep06_free_paid.json [--theme japan_logic|vivid] [--format ep3|4act]")
         sys.exit(1)
 
     root = Path(__file__).resolve().parent
@@ -496,6 +626,7 @@ def main():
     if not ep_path.is_absolute():
         ep_path = root / ep_path
     ep = json.loads(ep_path.read_text(encoding="utf-8"))
+    fmt = fmt_override or ep.get("render_format", "ep3")
 
     scene_html = root / ep["scene_html"]
     if not scene_html.exists():
@@ -509,8 +640,8 @@ def main():
     ensure_pov_foley(sfx_dir)
 
     enc_name, enc_args = detect_gpu_encoder()
-    print(f"=== KanjiCrack 4-Act Viral 3D POV Renderer ({ep['id'].upper()}: {ep['title']}) ===")
-    print(f"    Resolution: {W}x{H} @ {FPS}fps | Encoder: {enc_name} | Theme: {theme}")
+    print(f"=== KanjiCrack 3D POV Renderer ({ep['id'].upper()}: {ep['title']}) ===")
+    print(f"    Resolution: {W}x{H} @ {FPS}fps | Encoder: {enc_name} | Theme: {theme} | Format: {fmt}")
 
     with tempfile.TemporaryDirectory(prefix=f"kc_{ep['id']}_") as tmp_str:
         tmp = Path(tmp_str)
@@ -530,151 +661,205 @@ def main():
         npc_wav = tmp / "v_npc.wav"
         npc_dur = synth_voice(v_cfg["npc_jp_line"], npc_voice, "+4%", npc_wav)
 
-        # ------------------------------------------------------------------
-        # VIRAL 4-ACT TIMELINE (Tight ~14.5-16s total, Act 4 <= 4s for max completion!)
-        #   Act 1: Mistake (lines[0]) -> WRONG WAY stamp
-        #   Act 2: VHS Rewind (0.55s) -> THE RIGHT WAY green banner (0.45s)
-        #   Act 3: Correct Action (lines[2]) + NPC Japanese line -> RIGHT WAY stamp
-        #   Act 4: Compact Dark-Grid Explanation Track (lines[1] only, ~3.5s!)
-        # ------------------------------------------------------------------
-        t0 = 0.16
-        t_wrong_stamp = t0 + durs[0] * 0.66
-        t_rewind_start = t0 + durs[0] + 0.30
-        t_rewind_end = t_rewind_start + 0.55
-        t_right_banner_end = t_rewind_end + 0.45
-        t_act3_voice = t_right_banner_end + 0.06
-        t_npc = t_act3_voice + durs[2] + 0.12
-        t_right_stamp = t_npc + npc_dur * 0.45
-        t_explain_start = t_npc + npc_dur + 0.38
-        speech_end = t_explain_start + 0.06 + durs[1]
-        total_dur = speech_end + 0.55
-        total_frames = int(math.ceil(total_dur * FPS))
-        n_3d_frames = int(math.ceil(t_explain_start * FPS))
-
-        tl = {
-            "wrong_stamp": t_wrong_stamp,
-            "rewind_start": t_rewind_start,
-            "rewind_end": t_rewind_end,
-            "right_banner_end": t_right_banner_end,
-            "npc": t_npc,
-            "right_stamp": t_right_stamp,
-            "explain_start": t_explain_start,
-        }
-        sub_events = [
-            (t0, t_rewind_start - 0.05, lines[0]),
-            (t_act3_voice, t_npc - 0.05, lines[2]),
-            (t_explain_start, speech_end + 0.35, lines[1]),
-        ]
-        print(f"    4-Act Pace: Mistake(0-{t_rewind_start:.1f}s) -> Rewind({t_rewind_start:.1f}-{t_rewind_end:.1f}s) -> RightWay({t_right_banner_end:.1f}-{t_explain_start:.1f}s) -> Explain({t_explain_start:.1f}-{total_dur:.1f}s)")
-
-        # Mix Audio
-        print("2/4 Mixing bilingual dialogue + Stamp/Rewind Foley + Japanese BGM...")
-        audio = synth_upbeat_bgm(total_dur) * 0.10
-
-        def place_wav(path: Path, start_s: float, gain: float = 1.0):
-            if not path.exists():
-                return
-            with wave.open(str(path), "rb") as wf:
-                raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
-            i0 = int(start_s * SR)
-            i1 = min(len(audio), i0 + len(raw))
-            if i1 > i0:
-                audio[i0:i1] += raw[: i1 - i0] * gain
-
-        wrong_sfx = "vending_clunk.wav" if ep["id"] == "ep04" else "door_thud.wav"
-        place_wav(wavs[0], t0, 1.0)
-        place_wav(sfx_dir / wrong_sfx, t_wrong_stamp - 0.22, 0.78)
-        place_wav(sfx_dir / "stamp_slam.wav", t_wrong_stamp, 0.85)
-        place_wav(sfx_dir / "vhs_rewind.wav", t_rewind_start, 0.75)
-        place_wav(sfx_dir / "happy_ding.wav", t_rewind_end, 0.55)
-        place_wav(wavs[2], t_act3_voice, 1.0)
-        place_wav(npc_wav, t_npc, 0.96)
-        place_wav(sfx_dir / "stamp_slam.wav", t_right_stamp, 0.72)
-        place_wav(sfx_dir / "happy_ding.wav", t_right_stamp + 0.05, 0.58)
-        place_wav(wavs[1], t_explain_start + 0.06, 1.0)
-
-        mix_wav = tmp / "mix.wav"
-        save_wav(mix_wav, audio)
-
-        # Render 3D Frames (only Acts 1-3 need Three.js — Act 4 is crisp vector explanation track -> even FASTER!)
-        print("3/4 Rendering Style 3 3D frames + VHS Rewind + Explanation Track...")
         raw_dir = tmp / "raw_frames"
         comp_dir = tmp / "comp_frames"
         comp_dir.mkdir(parents=True, exist_ok=True)
-        render_three_frames(scene_html, n_3d_frames, raw_dir, tl, theme=theme)
+        mix_wav = tmp / "mix.wav"
 
-        hook_txt = ep["story_beats"]["hook_en"]
-        npc_jp = ep["story_beats"]["npc_line"]["jp"]
-        npc_rom = ep["story_beats"]["npc_line"]["romaji"]
-        npc_vi_en = ep["story_beats"]["npc_line"].get("en", npc_rom)
+        def make_placer(audio_buf):
+            def place_wav(path: Path, start_s: float, gain: float = 1.0):
+                if not path.exists():
+                    return
+                with wave.open(str(path), "rb") as wf:
+                    raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
+                i0 = int(start_s * SR)
+                i1 = min(len(audio_buf), i0 + len(raw))
+                if i1 > i0:
+                    audio_buf[i0:i1] += raw[: i1 - i0] * gain
+            return place_wav
 
-        fe_pill = fnt(FONT_EN_BOLD, 34)
-        fj_pill = fnt(FONT_JP_BOLD, 34)
-        fe_sub = fnt(FONT_EN_BOLD, 44)
-        fj_sub = fnt(FONT_JP_BOLD, 44)
+        if fmt == "ep3":
+            # ------------------------------------------------------------------
+            # EXACT 10K-VIEW EP 03 CONTINUOUS 1-SHOT 3D POV TIMELINE (~16-20s)
+            # ------------------------------------------------------------------
+            t0 = 0.20
+            t_mistake = max(1.65, t0 + durs[0] * 0.62)
+            t_break = t0 + durs[0] + 0.24
+            t_fix = t_break + durs[1] + 0.22
+            t_npc = t_fix + durs[2] + 0.16
+            t_end = t_npc + npc_dur + 0.18
+            speech_end = t_end + durs[3]
+            total_dur = speech_end + 0.60
+            total_frames = int(math.ceil(total_dur * FPS))
 
-        for i in range(total_frames):
-            t = i / FPS
-            active_sub = None
-            for s0, s1, txt in sub_events:
-                if s0 <= t <= s1:
-                    active_sub = txt
-                    break
+            tl = {"mistake": t_mistake, "breakdown": t_break, "fix": t_fix, "npc": t_npc, "end": t_end}
+            sub_events = [
+                (t0, t0 + durs[0] + 0.10, lines[0]),
+                (t_break, t_break + durs[1] + 0.10, lines[1]),
+                (t_fix, t_fix + durs[2] + 0.10, lines[2]),
+                (t_end, speech_end + 0.35, lines[3]),
+            ]
+            print(f"    Ep03 Continuous Pace -> SpeechEnd={speech_end:.2f}s | Video={total_dur:.2f}s ({total_frames} frames)")
 
-            if t >= t_explain_start:
-                # ACT 4: Dedicated Dark-Grid Explanation Screen!
-                im = render_explanation_frame(ep, active_sub)
-                im.save(comp_dir / f"c_{i:05d}.png")
-                continue
+            print("2/4 Mixing bilingual dialogue + Foley + upbeat Japanese BGM...")
+            audio = synth_upbeat_bgm(total_dur) * 0.11
+            place_wav = make_placer(audio)
 
-            im = Image.open(raw_dir / f"f_{min(i, n_3d_frames - 1):05d}.png").convert("RGB")
+            sfx_list = ep.get("sfx", [])
+            if "scanner_beep" in sfx_list:
+                mistake_sfx = sfx_dir / "scanner_beep.wav"
+            elif "gate_error_beep" in sfx_list:
+                mistake_sfx = sfx_dir / "gate_error_beep.wav"
+            elif "record_scratch" in sfx_list:
+                mistake_sfx = sfx_dir / "record_scratch.wav"
+            else:
+                mistake_sfx = sfx_dir / "door_thud.wav"
 
-            if t_rewind_start <= t < t_rewind_end:
-                # ACT 2a: VHS Glitch Rewind Effect!
-                im = apply_vhs_rewind_glitch(im, i)
-                im.save(comp_dir / f"c_{i:05d}.png")
-                continue
+            if "cash_chime" in sfx_list:
+                success_sfx = sfx_dir / "happy_ding.wav"
+            elif "ic_card_ping" in sfx_list:
+                success_sfx = sfx_dir / "ic_card_ping.wav"
+            elif "water_chime" in sfx_list:
+                success_sfx = sfx_dir / "water_chime.wav"
+            else:
+                success_sfx = sfx_dir / "konbini_chime.wav"
 
-            draw = ImageDraw.Draw(im)
+            place_wav(wavs[0], t0, 1.0)
+            place_wav(mistake_sfx, t_mistake, 0.78)
+            place_wav(wavs[1], t_break, 1.0)
+            place_wav(wavs[2], t_fix, 1.0)
+            place_wav(success_sfx, t_fix + 0.55, 0.62)
+            place_wav(npc_wav, t_npc, 0.96)
+            place_wav(wavs[3], t_end, 1.0)
+            save_wav(mix_wav, audio)
 
-            # Safe-zone Japan-Logic top POV pill (y = 185..258 -> NEVER clipped on Reels 4:5 grid!)
-            if t < t_rewind_start:
-                draw_card(draw, (76, 185, W - 76, 258), fill=INK, radius=22)
-                draw_centered_mixed(draw, W // 2, 221, hook_txt, fe_pill, fj_pill, WHITE)
+            print("3/4 Rendering continuous Style 3 3D frames via Three.js...")
+            render_three_frames(
+                scene_html, total_frames, raw_dir, tl, theme=theme,
+                time_mapper=lambda t_real: map_ep3_scene_time(t_real, tl, total_dur),
+            )
+            composite_ep3_overlays(raw_dir, comp_dir, total_frames, ep, tl, sub_events, theme=theme)
+        else:
+            # ------------------------------------------------------------------
+            # 4-ACT VIRAL TIMELINE (Optional --format 4act)
+            # ------------------------------------------------------------------
+            t0 = 0.16
+            t_wrong_stamp = t0 + durs[0] * 0.66
+            t_rewind_start = t0 + durs[0] + 0.30
+            t_rewind_end = t_rewind_start + 0.55
+            t_right_banner_end = t_rewind_end + 0.45
+            t_act3_voice = t_right_banner_end + 0.06
+            t_npc = t_act3_voice + durs[2] + 0.12
+            t_right_stamp = t_npc + npc_dur * 0.45
+            t_explain_start = t_npc + npc_dur + 0.38
+            speech_end = t_explain_start + 0.06 + durs[1]
+            total_dur = speech_end + 0.55
+            total_frames = int(math.ceil(total_dur * FPS))
+            n_3d_frames = int(math.ceil(t_explain_start * FPS))
 
-            # ACT 1: Tilted Red "WRONG WAY" Stamp!
-            if t_wrong_stamp <= t < t_rewind_start:
-                p = min(1.0, (t - t_wrong_stamp) / 0.14)
-                sc = 1.18 - 0.18 * p
-                paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=880, scale=sc)
+            tl = {
+                "wrong_stamp": t_wrong_stamp,
+                "rewind_start": t_rewind_start,
+                "rewind_end": t_rewind_end,
+                "right_banner_end": t_right_banner_end,
+                "npc": t_npc,
+                "right_stamp": t_right_stamp,
+                "explain_start": t_explain_start,
+            }
+            sub_events = [
+                (t0, t_rewind_start - 0.05, lines[0]),
+                (t_act3_voice, t_npc - 0.05, lines[2]),
+                (t_explain_start, speech_end + 0.35, lines[1]),
+            ]
+            print(f"    4-Act Pace: Mistake(0-{t_rewind_start:.1f}s) -> Rewind({t_rewind_start:.1f}-{t_rewind_end:.1f}s) -> RightWay({t_right_banner_end:.1f}-{t_explain_start:.1f}s) -> Explain({t_explain_start:.1f}-{total_dur:.1f}s)")
+
+            print("2/4 Mixing bilingual dialogue + Stamp/Rewind Foley + Japanese BGM...")
+            audio = synth_upbeat_bgm(total_dur) * 0.10
+            place_wav = make_placer(audio)
+
+            wrong_sfx = "vending_clunk.wav" if ep["id"] == "ep04" else "door_thud.wav"
+            place_wav(wavs[0], t0, 1.0)
+            place_wav(sfx_dir / wrong_sfx, t_wrong_stamp - 0.22, 0.78)
+            place_wav(sfx_dir / "stamp_slam.wav", t_wrong_stamp, 0.85)
+            place_wav(sfx_dir / "vhs_rewind.wav", t_rewind_start, 0.75)
+            place_wav(sfx_dir / "happy_ding.wav", t_rewind_end, 0.55)
+            place_wav(wavs[2], t_act3_voice, 1.0)
+            place_wav(npc_wav, t_npc, 0.96)
+            place_wav(sfx_dir / "stamp_slam.wav", t_right_stamp, 0.72)
+            place_wav(sfx_dir / "happy_ding.wav", t_right_stamp + 0.05, 0.58)
+            place_wav(wavs[1], t_explain_start + 0.06, 1.0)
+            save_wav(mix_wav, audio)
+
+            print("3/4 Rendering Style 3 3D frames + VHS Rewind + Explanation Track...")
+            render_three_frames(
+                scene_html, n_3d_frames, raw_dir, tl, theme=theme,
+                time_mapper=lambda t_real: map_4act_scene_time(t_real, tl),
+            )
+
+            hook_txt = ep["story_beats"]["hook_en"]
+            npc_jp = ep["story_beats"]["npc_line"]["jp"]
+            npc_rom = ep["story_beats"]["npc_line"]["romaji"]
+            npc_vi_en = ep["story_beats"]["npc_line"].get("en", npc_rom)
+
+            fe_pill = fnt(FONT_EN_BOLD, 34)
+            fj_pill = fnt(FONT_JP_BOLD, 34)
+            fe_sub = fnt(FONT_EN_BOLD, 44)
+            fj_sub = fnt(FONT_JP_BOLD, 44)
+
+            for i in range(total_frames):
+                t = i / FPS
+                active_sub = None
+                for s0, s1, txt in sub_events:
+                    if s0 <= t <= s1:
+                        active_sub = txt
+                        break
+
+                if t >= t_explain_start:
+                    im = render_explanation_frame(ep, active_sub)
+                    im.save(comp_dir / f"c_{i:05d}.png")
+                    continue
+
+                im = Image.open(raw_dir / f"f_{min(i, n_3d_frames - 1):05d}.png").convert("RGB")
+
+                if t_rewind_start <= t < t_rewind_end:
+                    im = apply_vhs_rewind_glitch(im, i)
+                    im.save(comp_dir / f"c_{i:05d}.png")
+                    continue
+
                 draw = ImageDraw.Draw(im)
 
-            # ACT 2b: Bold Green "THE RIGHT WAY" Banner!
-            if t_rewind_end <= t < t_right_banner_end:
-                draw_card(draw, (86, 860, W - 86, 1025), fill=GREEN, radius=26, border=INK, bw=8)
-                draw_centered_mixed(draw, W // 2, 942, "THE RIGHT WAY", fnt(FONT_EN_BOLD, 82), fnt(FONT_JP_BOLD, 82), WHITE)
+                if t < t_rewind_start:
+                    draw_card(draw, (76, 185, W - 76, 258), fill=INK, radius=22)
+                    draw_centered_mixed(draw, W // 2, 221, hook_txt, fe_pill, fj_pill, WHITE)
 
-            # ACT 3: Tilted Green "RIGHT WAY" Stamp (positioned above NPC face!)
-            if t >= t_right_stamp:
-                p = min(1.0, (t - t_right_stamp) / 0.14)
-                sc = 1.16 - 0.16 * p
-                paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=7.5, cy=540, scale=sc)
-                draw = ImageDraw.Draw(im)
+                if t_wrong_stamp <= t < t_rewind_start:
+                    p = min(1.0, (t - t_wrong_stamp) / 0.14)
+                    sc = 1.18 - 0.18 * p
+                    paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=880, scale=sc)
+                    draw = ImageDraw.Draw(im)
 
-            # Crisp White Comic NPC Speech Bubble during Japanese line
-            if t_npc <= t < t_explain_start:
-                draw_card(draw, (110, 1445, W - 110, 1605), fill=(250, 248, 242), radius=30, border=INK, bw=5)
-                draw_centered_mixed(draw, W // 2, 1498, npc_jp, fnt(FONT_EN_BOLD, 44), fnt(FONT_JP_BOLD, 44), INK)
-                draw_centered_mixed(draw, W // 2, 1560, f"({npc_vi_en})", fnt(FONT_EN_BOLD, 32), fnt(FONT_JP_BOLD, 32), (65, 76, 92))
-            elif active_sub and not (t_rewind_end <= t < t_right_banner_end):
-                # Clean 2-pass subtitles in lower-third safe zone
-                sub_lines = wrap_mixed_lines(draw, active_sub, fe_sub, fj_sub, max_w=920, stroke=6)
-                line_h = 58
-                start_y = 1490 - (len(sub_lines) - 1) * line_h // 2
-                for idx, ln in enumerate(sub_lines):
-                    draw_centered_mixed(draw, W // 2, start_y + idx * line_h, ln, fe_sub, fj_sub, WHITE, stroke=7, sfill=INK)
+                if t_rewind_end <= t < t_right_banner_end:
+                    draw_card(draw, (86, 860, W - 86, 1025), fill=GREEN, radius=26, border=INK, bw=8)
+                    draw_centered_mixed(draw, W // 2, 942, "THE RIGHT WAY", fnt(FONT_EN_BOLD, 82), fnt(FONT_JP_BOLD, 82), WHITE)
 
-            im.save(comp_dir / f"c_{i:05d}.png")
+                if t >= t_right_stamp:
+                    p = min(1.0, (t - t_right_stamp) / 0.14)
+                    sc = 1.16 - 0.16 * p
+                    paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=7.5, cy=540, scale=sc)
+                    draw = ImageDraw.Draw(im)
+
+                if t_npc <= t < t_explain_start:
+                    draw_card(draw, (110, 1445, W - 110, 1605), fill=(250, 248, 242), radius=30, border=INK, bw=5)
+                    draw_centered_mixed(draw, W // 2, 1498, npc_jp, fnt(FONT_EN_BOLD, 44), fnt(FONT_JP_BOLD, 44), INK)
+                    draw_centered_mixed(draw, W // 2, 1560, f"({npc_vi_en})", fnt(FONT_EN_BOLD, 32), fnt(FONT_JP_BOLD, 32), (65, 76, 92))
+                elif active_sub and not (t_rewind_end <= t < t_right_banner_end):
+                    sub_lines = wrap_mixed_lines(draw, active_sub, fe_sub, fj_sub, max_w=920, stroke=6)
+                    line_h = 58
+                    start_y = 1490 - (len(sub_lines) - 1) * line_h // 2
+                    for idx, ln in enumerate(sub_lines):
+                        draw_centered_mixed(draw, W // 2, start_y + idx * line_h, ln, fe_sub, fj_sub, WHITE, stroke=7, sfill=INK)
+
+                im.save(comp_dir / f"c_{i:05d}.png")
 
         # Encode Full HD MP4 (NO cover PNG)
         print(f"4/4 Encoding Full HD MP4 ({enc_name})...")

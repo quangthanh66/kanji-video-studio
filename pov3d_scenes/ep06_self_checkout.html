@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 06: Japanese Supermarket Self-Checkout (無料 / 有料)</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #efebd8; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+
+const W = window.innerWidth || 1080;
+const H = window.innerHeight || 1920;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const urlTheme = new URLSearchParams(window.location.search).get('theme') || 'japan_logic';
+const isJL = urlTheme === 'japan_logic';
+
+// Dual Palette System: 'japan_logic' (calm matte warm tone matching 10K-view Ep 03) | 'vivid' (backup)
+const PAL = isJL ? {
+  bg: 0xf1ece0, fog: 0xf1ece0,
+  tileA: '#f2eee2', tileB: '#e6e0ce', grout: '#d2cab6',
+  wall: 0xefeae0, wood: 0xc49c6c, counter: 0xe6dfd0, counterTop: 0xd5c9b4,
+  freeHex: '#2c4a82', paidHex: '#b54036', greenHex: '#3d8a6c',
+  rough: 0.87, exposure: 1.05, hemiInt: 1.48, sunInt: 0.92,
+} : {
+  bg: 0xf8fafc, fog: 0xf8fafc,
+  tileA: '#ffffff', tileB: '#f1f5f9', grout: '#cbd5e1',
+  wall: 0xf8fafc, wood: 0xd97706, counter: 0xe2e8f0, counterTop: 0xcbd5e1,
+  freeHex: '#0284c7', paidHex: '#ef4444', greenHex: '#16a34a',
+  rough: 0.50, exposure: 1.12, hemiInt: 1.30, sunInt: 1.30,
+};
+
+renderer.toneMappingExposure = PAL.exposure;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAL.bg);
+scene.fog = new THREE.Fog(PAL.fog, 12, 30);
+
+// Spacious 56-degree vertical FOV (exact Ep 03 anti-cramped standard)
+const camera = new THREE.PerspectiveCamera(56, W / H, 0.08, 50);
+
+scene.add(new THREE.HemisphereLight(0xfffdf5, 0xc4baa4, PAL.hemiInt));
+const sun = new THREE.DirectionalLight(0xfff6e5, PAL.sunInt);
+sun.position.set(4, 9, 6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(1024, 1024);
+scene.add(sun);
+
+// ============================================================
+// CRISP FRONT-ONLY CANVAS TEXTURES (Zero smeared edges!)
+// ============================================================
+function makeTileTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = PAL.tileA; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = PAL.tileB;
+  ctx.fillRect(0, 0, 256, 256); ctx.fillRect(256, 256, 256, 256);
+  ctx.strokeStyle = PAL.grout; ctx.lineWidth = 4;
+  ctx.strokeRect(0, 0, 256, 256); ctx.strokeRect(256, 0, 256, 256);
+  ctx.strokeRect(0, 256, 256, 256); ctx.strokeRect(256, 256, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(12, 12);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeOverheadSignTex() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 220;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = PAL.greenHex;
+  ctx.fillRect(0, 0, 1024, 220);
+  ctx.strokeStyle = '#f8f5ec';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(12, 12, 1000, 196);
+  ctx.fillStyle = '#faf8f2';
+  ctx.font = 'bold 82px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText('セルフレジ  SELF CHECKOUT', 512, 112, 920);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeKanjiSignTex(kanji, kana, subEn, priceTag, bgHex, glow = false) {
+  const c = document.createElement('canvas');
+  c.width = 640; c.height = 560;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = glow ? '#fef08a' : '#232934';
+  ctx.fillRect(0, 0, 640, 560);
+  ctx.fillStyle = bgHex;
+  ctx.beginPath(); ctx.roundRect(22, 22, 596, 516, 36); ctx.fill();
+  ctx.strokeStyle = glow ? '#ffffff' : 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = glow ? 14 : 7;
+  ctx.beginPath(); ctx.roundRect(38, 38, 564, 484, 28); ctx.stroke();
+
+  ctx.fillStyle = '#faf8f2';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  // Big unmistakable Kanji (identical visual curiosity hook to Ep 03's 男/女!)
+  ctx.font = 'bold 215px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.fillText(kanji, 320, 215, 510);
+  // Crisp kana + English label
+  ctx.font = 'bold 58px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.fillText(`${kana} • ${subEn}`, 320, 388, 520);
+  // Price pill at bottom
+  ctx.fillStyle = '#faf8f2';
+  ctx.beginPath(); ctx.roundRect(175, 434, 290, 68, 34); ctx.fill();
+  ctx.fillStyle = bgHex;
+  ctx.font = 'bold 46px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.fillText(priceTag, 320, 470);
+
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function makeKioskScreenTex(state = 'idle') {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 384;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f8f6ef';
+  ctx.fillRect(0, 0, 512, 384);
+
+  // Header bar
+  ctx.fillStyle = state === 'err' ? PAL.paidHex : (state === 'ok' ? PAL.greenHex : '#232934');
+  ctx.fillRect(0, 0, 512, 86);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 40px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const hdr = state === 'err' ? '⚠ レジ袋は有料です' : (state === 'ok' ? '✓ お会計完了 THANK YOU' : 'レジ袋  BAG SELECT');
+  ctx.fillText(hdr, 256, 44, 460);
+
+  // Bag button on screen
+  ctx.fillStyle = state === 'ok' ? PAL.greenHex : PAL.paidHex;
+  ctx.beginPath(); ctx.roundRect(56, 126, 400, 150, 24); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 62px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.fillText('レジ袋  有料 ¥5', 256, 202, 360);
+
+  ctx.fillStyle = '#334155';
+  ctx.font = 'bold 34px "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  ctx.fillText(state === 'ok' ? 'PAID • ¥5 SCANNED' : 'TAP TO ADD PLASTIC BAG', 256, 330, 440);
+
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+// ============================================================
+// WIDE AIRY JAPANESE SUPERMARKET SELF-CHECKOUT (10m wide x 4.4m tall!)
+// ============================================================
+const floor = new THREE.Mesh(
+  new THREE.PlaneGeometry(22, 22),
+  new THREE.MeshStandardMaterial({ map: makeTileTex(), roughness: PAL.rough })
+);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const wallMat = new THREE.MeshStandardMaterial({ color: PAL.wall, roughness: PAL.rough });
+const woodMat = new THREE.MeshStandardMaterial({ color: PAL.wood, roughness: PAL.rough });
+const counterMat = new THREE.MeshStandardMaterial({ color: PAL.counter, roughness: PAL.rough });
+const counterTopMat = new THREE.MeshStandardMaterial({ color: PAL.counterTop, roughness: PAL.rough });
+const darkMat = new THREE.MeshStandardMaterial({ color: 0x232934, roughness: 0.85 });
+
+// Spacious supermarket back wall & warm grocery aisles
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(18, 6.0, 0.4), wallMat);
+backWall.position.set(0, 3.0, -6.5);
+scene.add(backWall);
+
+// Warm wooden supermarket shelves in background (left & right) with colorful matte grocery boxes
+const prodColors = [0xd48a9e, 0x6f8f7b, 0xd8a852, 0x5c7ea6, 0xc9735b, 0x8ea67c];
+for (const sx of [-3.4, 3.4]) {
+  const shelfUnit = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.7), woodMat);
+  shelfUnit.position.set(sx, 1.2, -5.2);
+  shelfUnit.castShadow = true;
+  scene.add(shelfUnit);
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 4; col++) {
+      const box = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, 0.36, 0.36),
+        new THREE.MeshStandardMaterial({ color: prodColors[(row * 4 + col) % prodColors.length], roughness: 0.86 })
+      );
+      box.position.set(sx - 0.85 + col * 0.56, 0.55 + row * 0.65, -4.82);
+      scene.add(box);
+    }
+  }
+}
+
+// Overhead hanging "セルフレジ SELF CHECKOUT" sign (fits 100% inside 9:16 frame!)
+const overFrontMat = new THREE.MeshBasicMaterial({ map: makeOverheadSignTex() });
+const overSideMat = new THREE.MeshStandardMaterial({ color: PAL.greenHex, roughness: PAL.rough });
+const overSign = new THREE.Mesh(
+  new THREE.BoxGeometry(2.10, 0.42, 0.08),
+  [overSideMat, overSideMat, overSideMat, overSideMat, overFrontMat, overSideMat]
+);
+overSign.position.set(0, 2.74, -0.55);
+scene.add(overSign);
+for (const rx of [-0.82, 0.82]) {
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 1.5, 10), darkMat);
+  rod.position.set(rx, 3.65, -0.55);
+  scene.add(rod);
+}
+
+// ============================================================
+// SELF-CHECKOUT COUNTER (0.72m height — scaled cleanly to Style 3!)
+// ============================================================
+const counterGrp = new THREE.Group();
+counterGrp.position.set(0, 0, -0.35);
+
+const cBase = new THREE.Mesh(new THREE.BoxGeometry(2.45, 0.70, 0.84), counterMat);
+cBase.position.y = 0.35; cBase.castShadow = true; cBase.receiveShadow = true;
+counterGrp.add(cBase);
+
+const cTop = new THREE.Mesh(new THREE.BoxGeometry(2.54, 0.06, 0.90), counterTopMat);
+cTop.position.y = 0.72;
+counterGrp.add(cTop);
+
+// Green shopping basket on left side of counter with a few matte snacks
+const basketMat = new THREE.MeshStandardMaterial({ color: PAL.greenHex, roughness: 0.85 });
+const basket = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 0.36), basketMat);
+basket.position.set(-0.82, 0.86, 0.06); basket.castShadow = true;
+counterGrp.add(basket);
+const snack1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.20, 0.14), new THREE.MeshStandardMaterial({ color: 0xd8a852, roughness: 0.85 }));
+snack1.position.set(-0.88, 0.95, 0.05); counterGrp.add(snack1);
+const snack2 = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.20, 14), new THREE.MeshStandardMaterial({ color: 0x5c7ea6, roughness: 0.85 }));
+snack2.position.set(-0.72, 0.95, 0.07); counterGrp.add(snack2);
+
+// Hanging plastic bags rack on right side
+const rackPole = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.50, 10), darkMat);
+rackPole.position.set(0.78, 0.98, 0.10); counterGrp.add(rackPole);
+const rackBar = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.03), darkMat);
+rackBar.position.set(0.78, 1.20, 0.10); counterGrp.add(rackBar);
+
+const plasticBag = new THREE.Mesh(
+  new THREE.BoxGeometry(0.28, 0.34, 0.05),
+  new THREE.MeshStandardMaterial({ color: 0xfaf8f2, roughness: 0.82 })
+);
+plasticBag.position.set(0.78, 0.99, 0.14);
+counterGrp.add(plasticBag);
+
+// Self-Checkout Touchscreen Kiosk in center (compact height so clerk's full face is 100% clear behind!)
+const kioskStand = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.28, 0.14), darkMat);
+kioskStand.position.set(0.0, 0.86, -0.06); counterGrp.add(kioskStand);
+
+const screenIdleTex = makeKioskScreenTex('idle');
+const screenErrTex  = makeKioskScreenTex('err');
+const screenOkTex   = makeKioskScreenTex('ok');
+const screenMat = new THREE.MeshBasicMaterial({ map: screenIdleTex });
+const kioskBezel = new THREE.Mesh(
+  new THREE.BoxGeometry(0.64, 0.46, 0.06),
+  [darkMat, darkMat, darkMat, darkMat, screenMat, darkMat]
+);
+kioskBezel.position.set(0.0, 1.12, -0.02);
+kioskBezel.rotation.x = -0.16;
+counterGrp.add(kioskBezel);
+
+// SELF-CHECKOUT STATUS POLE LIGHT (between 無料 and 有料, clearly visible above kiosk!)
+const statusPole = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.92, 12), darkMat);
+statusPole.position.set(0.0, 1.72, -0.18);
+counterGrp.add(statusPole);
+
+const bulbMat = new THREE.MeshStandardMaterial({
+  color: 0xfefce8,
+  emissive: 0xfff8dc,
+  emissiveIntensity: 0.35,
+  roughness: 0.35,
+});
+const statusBulb = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.22, 18), bulbMat);
+statusBulb.position.set(0.0, 2.24, -0.18);
+counterGrp.add(statusBulb);
+
+// BIG SYMMETRICAL 無料 (FREE) & 有料 (PAID) SIGNS — HANGING ABOVE CHARACTERS (y = 2.12, ZERO face overlap!)
+const freeTexNorm = makeKanjiSignTex('無料', 'むりょう', 'FREE', '¥0', PAL.freeHex, false);
+const freeTexGlow = makeKanjiSignTex('無料', 'むりょう', 'FREE', '¥0', PAL.freeHex, true);
+const paidTexNorm = makeKanjiSignTex('有料', 'ゆうりょう', 'PAID', '¥5', PAL.paidHex, false);
+const paidTexGlow = makeKanjiSignTex('有料', 'ゆうりょう', 'PAID', '¥5', PAL.paidHex, true);
+
+const freeSignMat = new THREE.MeshBasicMaterial({ map: freeTexNorm });
+const paidSignMat = new THREE.MeshBasicMaterial({ map: paidTexNorm });
+
+// Left hanging sign: 無料 (FREE)
+const freeRod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.36, 8), darkMat);
+freeRod.position.set(-0.62, 2.52, -0.18); counterGrp.add(freeRod);
+const freeBoard = new THREE.Mesh(
+  new THREE.BoxGeometry(0.74, 0.64, 0.05),
+  [darkMat, darkMat, darkMat, darkMat, freeSignMat, darkMat]
+);
+freeBoard.position.set(-0.62, 2.14, -0.18);
+counterGrp.add(freeBoard);
+
+// Right hanging sign: 有料 (PAID)
+const paidRod = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.36, 8), darkMat);
+paidRod.position.set(0.62, 2.52, -0.18); counterGrp.add(paidRod);
+const paidBoard = new THREE.Mesh(
+  new THREE.BoxGeometry(0.74, 0.64, 0.05),
+  [darkMat, darkMat, darkMat, darkMat, paidSignMat, darkMat]
+);
+paidBoard.position.set(0.62, 2.14, -0.18);
+counterGrp.add(paidBoard);
+
+scene.add(counterGrp);
+
+// ============================================================
+// 2 AUDITED STYLE 3 CHARACTERS (100% UNOBSTRUCTED FACES, ZERO back-turned!)
+// ============================================================
+// 1. Checkout Helper (Female — f_long #8, NO front bangs, clearly visible below 無料 sign!)
+const clerk = createStyle3Character({
+  outfitStyle: 'clerk',
+  outfitColor: isJL ? 0x3d5a80 : 0x0ea5e9,
+  pantsColor: 0x283244,
+  hairStyle: 'f_long',
+  theme: urlTheme,
+});
+clerk.root.position.set(-0.66, 0, -1.55);
+clerk.root.rotation.y = 0.18; // Front / 3/4 facing!
+scene.add(clerk.root);
+
+// 2. Friendly Shopper (Male — 100% HATTED with beanie! Clearly visible below 有料 sign!)
+const shopper = createStyle3Character({
+  outfitStyle: 'casual',
+  outfitColor: isJL ? 0x6f8f7b : 0x8b5cf6,
+  pantsColor: isJL ? 0xc2b29b : 0x334155,
+  hatStyle: 'beanie',
+  hatColor: isJL ? 0x3d5a80 : 0x4f46e5,
+  theme: urlTheme,
+});
+shopper.root.position.set(0.78, 0, -1.75);
+shopper.root.rotation.y = -0.22; // 3/4 front-facing!
+scene.add(shopper.root);
+
+// Reusable Eco-Tote bag hanging cleanly from shopper's left hand (offset cleanly beside leg!)
+const toteGrp = new THREE.Group();
+const toteBody = new THREE.Mesh(
+  new THREE.BoxGeometry(0.24, 0.28, 0.10),
+  new THREE.MeshStandardMaterial({ color: 0xefe7d4, roughness: 0.88 })
+);
+toteBody.position.y = -0.22; toteBody.castShadow = true; toteGrp.add(toteBody);
+const toteHandle = new THREE.Mesh(
+  new THREE.TorusGeometry(0.068, 0.014, 8, 16, Math.PI),
+  new THREE.MeshStandardMaterial({ color: 0x3d8a6c, roughness: 0.85 })
+);
+toteHandle.position.y = -0.07; toteGrp.add(toteHandle);
+toteGrp.position.set(0.08, -0.06, 0.04);
+shopper.armL.hand.add(toteGrp);
+
+// ============================================================
+// STYLE 3 POV HAND (Soft-vinyl stylized right hand)
+// ============================================================
+const povHand = new THREE.Group();
+const skinMat = new THREE.MeshStandardMaterial({ color: isJL ? 0xe4ba98 : 0xffd2b3, roughness: isJL ? 0.84 : 0.45 });
+const sleeveMat = new THREE.MeshStandardMaterial({ color: isJL ? 0x3d5a80 : 0x2563eb, roughness: isJL ? 0.88 : 0.55 });
+
+const pSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.070, 0.46, 16), sleeveMat);
+pSleeve.rotation.x = Math.PI / 2; pSleeve.position.set(0, -0.01, 0.26); povHand.add(pSleeve);
+
+const pPalm = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 14), skinMat);
+pPalm.scale.set(1.02, 0.62, 1.15); povHand.add(pPalm);
+
+const pIdx = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.090, 6, 10), skinMat);
+pIdx.rotation.x = Math.PI / 2;
+pIdx.position.set(-0.022, 0.008, -0.096);
+povHand.add(pIdx);
+
+for (let i = 1; i < 4; i++) {
+  const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.052, 6, 10), skinMat);
+  f.rotation.x = Math.PI / 2 + 0.48;
+  f.position.set(-0.022 + i * 0.023, -0.014, -0.058);
+  povHand.add(f);
+}
+const pThumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.052, 6, 10), skinMat);
+pThumb.rotation.set(0.35, 0.15, 0.65);
+pThumb.position.set(-0.060, -0.014, -0.012);
+povHand.add(pThumb);
+
+povHand.visible = false;
+scene.add(povHand);
+
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function smooth(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+
+// ============================================================
+// CONTINUOUS 1-SHOT EP 03 TIMELINE (0s -> 3.4 -> 7.0 -> 12.8 -> 16.8 -> 21.0)
+// ============================================================
+window.renderAt = function(t) {
+  const blink = (t % 2.8) > 2.66;
+
+  // Reset defaults
+  freeSignMat.map = freeTexNorm;
+  paidSignMat.map = paidTexNorm;
+  screenMat.map = screenIdleTex;
+  plasticBag.position.set(0.78, 0.99, 0.14);
+  plasticBag.rotation.set(0, 0, 0);
+
+  bulbMat.color.setHex(0xfefce8);
+  bulbMat.emissive.setHex(0xfff8dc);
+  bulbMat.emissiveIntensity = 0.35;
+
+  // Clerk resting pose (side-profile hands!)
+  clerk.armL.shoulder.rotation.set(0, 0, -0.12);
+  clerk.armL.elbow.rotation.set(-0.18, 0, 0);
+  clerk.armL.hand.rotation.y = Math.PI / 2;
+  clerk.armR.shoulder.rotation.set(0, 0, 0.12);
+  clerk.armR.elbow.rotation.set(-0.18, 0, 0);
+  clerk.armR.hand.rotation.y = -Math.PI / 2;
+  clerk.headRig.rotation.set(0, 0, 0);
+  clerk.setMood('smile', blink);
+
+  // Shopper resting pose
+  shopper.armL.shoulder.rotation.set(0, 0, -0.14);
+  shopper.armL.elbow.rotation.set(-0.18, 0, 0);
+  shopper.armL.hand.rotation.y = Math.PI / 2;
+  shopper.armR.shoulder.rotation.set(0, 0, 0.14);
+  shopper.armR.elbow.rotation.set(-0.18, 0, 0);
+  shopper.armR.hand.rotation.y = -Math.PI / 2;
+  shopper.setMood('smile', blink);
+
+  let camX = 0.0, camY = 1.56, camZ = 3.65;
+  let lookX = 0.0, lookY = 1.48, lookZ = -0.60;
+
+  if (t < 3.4) {
+    // 0 -> 3.4s: Symmetrical wide Frame 1 with 100% visible 無料 & 有料 signs + BOTH characters unobstructed below!
+    const p = smooth(t / 3.4);
+    camX = 0.0 + 0.12 * p;
+    camY = 1.56 - 0.06 * p + Math.abs(Math.sin(t * 6.5)) * 0.015;
+    camZ = 3.65 - 0.80 * p;
+    lookX = 0.0 + 0.22 * p;
+    lookY = 1.50 - 0.12 * p;
+    lookZ = -0.55;
+    povHand.visible = false;
+  } else if (t < 7.0) {
+    // 3.4 -> 7.0s: MISTAKE! POV hand grabs unpaid plastic bag -> RED status pole flashes + clerk waves!
+    const lt = t - 3.4;
+    const grab = Math.sin(clamp01(lt / 1.1) * Math.PI);
+    const flash = Math.sin(t * 18.0) > 0;
+
+    paidSignMat.map = flash ? paidTexGlow : paidTexNorm;
+    screenMat.map = screenErrTex;
+    bulbMat.color.setHex(flash ? 0xff4444 : 0x991b1b);
+    bulbMat.emissive.setHex(0xef4444);
+    bulbMat.emissiveIntensity = flash ? 1.4 : 0.4;
+
+    plasticBag.position.set(0.78, 0.99 + 0.10 * grab, 0.14 + 0.10 * grab);
+
+    clerk.armR.shoulder.rotation.set(-0.40, 0, 1.25);
+    clerk.armR.elbow.rotation.set(0, 0, 0.95 + Math.sin(t * 9.0) * 0.22);
+    clerk.armR.hand.rotation.y = 0;
+    clerk.setMood('surprised', false);
+
+    camX = 0.12 - 0.12 * smooth((lt - 1.2) / 1.2);
+    camY = 1.50;
+    camZ = 2.85 + 0.45 * smooth((lt - 1.0) / 1.0);
+    lookX = 0.22 - 0.22 * smooth((lt - 1.2) / 1.2);
+    lookY = 1.38 + 0.10 * smooth((lt - 1.2) / 1.2);
+    lookZ = -0.55;
+
+    povHand.visible = lt < 1.5;
+    povHand.position.set(0.72, 0.94 + 0.06 * grab, 0.45 - 0.36 * grab);
+    povHand.rotation.set(0.26, -0.18, 0);
+  } else if (t < 12.8) {
+    // 7.0 -> 12.8s: KANJI BREAKDOWN — spacious centered view of BOTH 無料 & 有料 signs + characters!
+    const lt = t - 7.0;
+    if (lt < 2.8) {
+      freeSignMat.map = freeTexGlow;
+    } else {
+      paidSignMat.map = paidTexGlow;
+    }
+    screenMat.map = screenIdleTex;
+
+    camX = Math.sin(lt * 0.8) * 0.04;
+    camY = 1.56;
+    camZ = 3.55;
+    lookX = 0.0;
+    lookY = 1.44;
+    lookZ = -0.55;
+    povHand.visible = false;
+  } else if (t < 16.8) {
+    // 12.8 -> 16.8s: FIX! POV hand taps ¥5 bag button on touchscreen -> GREEN status pole -> pan to smiling clerk!
+    const lt = t - 12.8;
+    const tap = Math.sin(clamp01(lt / 0.95) * Math.PI);
+    const done = lt > 0.75;
+    const panP = smooth((lt - 1.25) / 1.6);
+
+    if (done) {
+      screenMat.map = screenOkTex;
+      bulbMat.color.setHex(0x22c55e);
+      bulbMat.emissive.setHex(0x16a34a);
+      bulbMat.emissiveIntensity = 1.1;
+    }
+
+    camX = 0.0 - 0.20 * panP;
+    camY = 1.50 + 0.04 * panP;
+    camZ = 2.90 + 0.45 * panP;
+    lookX = 0.0 - 0.42 * panP;
+    lookY = 1.32 + 0.14 * panP;
+    lookZ = -0.55 - 0.65 * panP;
+
+    povHand.visible = lt < 1.25;
+    povHand.position.set(0.06, 1.00, 0.38 - 0.34 * tap);
+    povHand.rotation.set(0.28, -0.08, 0);
+
+    clerk.armR.shoulder.rotation.set(-0.35, 0, 1.20 * panP);
+    clerk.armR.elbow.rotation.set(0, 0, (0.95 + Math.sin(t * 7.0) * 0.20) * panP);
+    clerk.armR.hand.rotation.y = panP > 0.4 ? 0 : -Math.PI / 2;
+    clerk.setMood((lt > 2.2 && Math.sin(t * 16) > 0) ? 'talk' : 'smile', blink);
+  } else {
+    // 16.8 -> 21.0s: Happy resolution (spacious medium-wide shot >= 3.4m from clerk, both characters smiling!)
+    screenMat.map = screenOkTex;
+    bulbMat.color.setHex(0x22c55e);
+    bulbMat.emissive.setHex(0x16a34a);
+    bulbMat.emissiveIntensity = 1.0;
+
+    clerk.armR.shoulder.rotation.set(-0.35, 0, 1.20);
+    clerk.armR.elbow.rotation.set(0, 0, 0.95 + Math.sin(t * 7.0) * 0.20);
+    clerk.armR.hand.rotation.y = 0;
+    clerk.setMood('smile', blink);
+
+    camX = -0.18 + Math.sin(t * 1.2) * 0.02;
+    camY = 1.54;
+    camZ = 3.40;
+    lookX = -0.30;
+    lookY = 1.46;
+    lookZ = -1.10;
+    povHand.visible = false;
+  }
+
+  camera.position.set(camX, camY, camZ);
+  camera.lookAt(lookX, lookY, lookZ);
+  renderer.render(scene, camera);
+};
+
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>

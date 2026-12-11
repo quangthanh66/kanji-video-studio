@@ -1,7 +1,8 @@
 {
   "id": "ep06",
   "day": 6,
-  "status": "planned",
+  "status": "ready_to_render",
+  "render_format": "ep3",
   "title": "Taking a Paid Bag Thinking It's Free at Self-Checkout",
   "title_vi": "Lấy túi tính phí ở quầy tự thanh toán vì tưởng miễn phí",
   "output_name": "ep06_free_paid_pov3d",
@@ -23,7 +24,7 @@
       "kana": "むりょう",
       "romaji": "muryou",
       "meaning": "FREE",
-      "mnemonic": "無 = nothing/zero + 料 = fee -> zero fee"
+      "mnemonic": "無 = zero/nothing + 料 = fee -> zero fee"
     },
     {
       "kanji": "有料",
@@ -35,39 +36,40 @@
   ],
   "location": {
     "venue": "Japanese Supermarket Self-Checkout",
-    "layout": "Wide bright supermarket checkout zone (9m wide), airy aisle behind, glowing touchscreen kiosk",
-    "camera_style": "Slight right-angle view of kiosk & bagging table -> reach for bag -> staff gently points to screen",
-    "lighting": "Clean bright supermarket daylight-white overhead lighting",
+    "layout": "Wide airy Japanese supermarket self-checkout zone (10m wide), symmetrical FREE vs PAID bag counter front-and-center, touchscreen kiosk + glowing status pole",
+    "camera_style": "Exact Ep 03 1-shot continuous POV: wide symmetrical Frame 1 with big 無料 / 有料 signs -> reach for paid bag triggers red pole light -> pause & Kanji breakdown -> tap ¥5 / green light -> smiling clerk thanks you",
+    "lighting": "Warm matte Japan Logic supermarket daylight + soft wood shelves",
     "palette": [
-      "#16a34a",
-      "#f97316",
-      "#0284c7",
-      "#ffffff"
+      "#efebd8",
+      "#2c4a82",
+      "#b54036",
+      "#3d8a6c"
     ]
   },
   "cast": [
     {
       "role": "Checkout Helper",
       "outfitStyle": "clerk",
-      "hairStyle": "bob",
-      "outfitColor": "#0ea5e9",
-      "reaction": "friendly wave pointing to 有料 icon"
+      "hairStyle": "f_long",
+      "outfitColor": "#3d5a80",
+      "reaction": "surprised wave when red light blinks -> warm smile & wave when fixed"
     },
     {
-      "role": "Shopper with Tote",
+      "role": "Shopper with Eco-Tote",
       "outfitStyle": "casual",
-      "hairStyle": "wave",
-      "outfitColor": "#8b5cf6",
-      "reaction": "holds up reusable eco-bag proudly"
+      "hatStyle": "beanie",
+      "outfitColor": "#6f8f7b",
+      "reaction": "friendly smile holding reusable tote bag"
     }
   ],
   "story_beats": {
-    "hook_en": "POV: Grabbing a 'free' bag at a Japanese supermarket",
+    "hook_en": "POV: Grabbing a 'free' bag at a Japan supermarket",
     "mistake_en": "You grab a plastic bag without scanning it, missing the 有料 (¥5) sign right beside it!",
     "mistake_vi": "Lấy túi ni-lông không quét mã vì không biết chữ 有料 nghĩa là có tính phí (¥5)!",
     "npc_line": {
       "jp": "袋は有料になります！",
       "romaji": "Fukuro wa yuuryou ni narimasu!",
+      "en": "Plastic bags have a fee!",
       "vi": "Túi ni-lông có tính phí ạ!"
     }
   },
@@ -76,21 +78,19 @@
     "npc_voice": "ja-JP-NanamiNeural",
     "narration_lines": [
       "POV: grabbing a shopping bag at a Japanese self-checkout without scanning it!",
-      "Watch the first kanji! 有料 means there IS a fee. 無料 with the zero kanji means FREE!",
-      "Tap the ¥5 bag button or pull out your own tote — smooth checkout!",
+      "Watch the first kanji! 無 means zero, so 無料 is FREE. 有 means has, so 有料 is PAID!",
+      "Tap the 5 yen bag button — green light, smooth checkout!",
       "Remember: 無料 free, 有料 paid!"
     ],
     "npc_jp_line": "袋は有料になります！"
   },
   "sfx": [
     "scanner_beep",
-    "soft_alert",
-    "pop_card",
     "cash_chime"
   ],
   "caption": {
-    "en": "POV: Taking a Paid Bag Thinking It's Free at Self-Checkout 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 無料 (muryou) = FREE — 無 = nothing/zero + 料 = fee -> zero fee\n• 有料 (yuuryou) = PAID — 有 = have/exists + 料 = fee -> has a fee\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #japaneselanguage #supermarket",
-    "vi_explanation": "Tiêu đề: Lấy túi tính phí ở quầy tự thanh toán vì tưởng miễn phí\n- 無料 (むりょう / muryou) = FREE: 無 = nothing/zero + 料 = fee -> zero fee\n- 有料 (ゆうりょう / yuuryou) = PAID: 有 = have/exists + 料 = fee -> has a fee\n- Thoại NPC: 袋は有料になります！ (Fukuro wa yuuryou ni narimasu!) = Túi ni-lông có tính phí ạ!",
+    "en": "POV: your first Japanese supermarket self-checkout, and the red light starts flashing. 😳\nIn Japan, 無料 means FREE and 有料 means PAID.\nBoth end in 料 (fee) — 無 means zero fee, while 有 means there is a fee (usually ¥3–5 per bag).\nCheck the first kanji before grabbing a bag so you never trigger the checkout alarm.\n\n#japantravel #japantrip #firsttimeinjapan #japantips #japaneseculture",
+    "vi_explanation": "Tiêu đề: Quầy tự thanh toán siêu thị Nhật lần đầu và cột đèn đỏ bật nhấp nháy\n- 無料 (むりょう / muryou) = FREE (Miễn phí): 無 (không có) + 料 (phí)\n- 有料 (ゆうりょう / yuuryou) = PAID (Có tính phí): 有 (có) + 料 (phí, thường ¥3–5/túi)\n- Thoại NPC: 袋は有料になります！ (Fukuro wa yuuryou ni narimasu!) = Túi ni-lông có tính phí ạ!",
     "hashtags_count": 5,
     "ai_label": false
   }
