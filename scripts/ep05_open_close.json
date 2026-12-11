@@ -1,7 +1,7 @@
 {
   "id": "ep05",
   "day": 5,
-  "status": "planned",
+  "status": "ready_to_render",
   "title": "Pressing Close Instead of Open in a Crowded Elevator",
   "title_vi": "Bấm nhầm nút ĐÓNG cửa thang máy ngay trước mặt người khác",
   "output_name": "ep05_open_close_pov3d",
@@ -23,51 +23,52 @@
       "kana": "ひらく",
       "romaji": "hiraku",
       "meaning": "OPEN",
-      "mnemonic": "A gate (門) being pushed wide open inside (◀▶)"
+      "mnemonic": "Gate 門 with two bars pushed wide open (◀▶)"
     },
     {
       "kanji": "閉",
       "kana": "とじる",
       "romaji": "tojiru",
       "meaning": "CLOSE",
-      "mnemonic": "A gate (門) with a bolt locking it shut (▶◀)"
+      "mnemonic": "Gate 門 with a bolt locking it shut (▶◀)"
     }
   ],
   "location": {
-    "venue": "Department Store Glass Elevator",
-    "layout": "Spacious glass-back mall elevator (6m wide atrium visible outside), clean brass panel on right",
-    "camera_style": "Inside wide elevator looking toward open mall -> accidental Close press -> quick Open fix",
-    "lighting": "Bright warm luxury mall skylight + soft elevator ceiling glow",
+    "venue": "Department Store Elevator",
+    "layout": "Spacious luxury Japanese department store elevator opening into a bright warm marble atrium, clean brass button panel on the right",
+    "camera_style": "Inside wide elevator looking out at running shopper -> accidental Close press slams doors -> VHS rewind -> Open press holds doors wide",
+    "lighting": "Warm sunlit luxury mall atrium + soft elevator ceiling glow (Japan Logic matte clay palette)",
     "palette": [
-      "#f59e0b",
-      "#0f172a",
-      "#10b981",
-      "#fefce8"
+      "#efebd8",
+      "#c49a52",
+      "#2c6e49",
+      "#b54036"
     ]
   },
   "cast": [
     {
       "role": "Running Shopper",
       "outfitStyle": "casual",
-      "hairStyle": "bun",
-      "outfitColor": "#ec4899",
-      "reaction": "surprised jump -> grateful bow"
+      "hairStyle": "f_bun",
+      "outfitColor": "#d48a9e",
+      "reaction": "runs forward -> shocked freeze -> grateful smile & bow"
     },
     {
       "role": "Mall Staff",
       "outfitStyle": "clerk",
-      "hairStyle": "bob",
-      "outfitColor": "#6366f1",
-      "reaction": "polite smile"
+      "hatStyle": "cap_clerk",
+      "outfitColor": "#3d5a80",
+      "reaction": "polite smile & open-palm wave"
     }
   ],
   "story_beats": {
-    "hook_en": "POV: Accidentally closing the elevator on someone in Japan",
-    "mistake_en": "Someone runs toward the elevator and you panic-press 閉 (Close) instead of 開 (Open)!",
-    "mistake_vi": "Có người chạy tới thang máy, bạn cuống lên bấm nhầm 閉 (Đóng) làm cửa sập lại!",
+    "hook_en": "POV: Closing the elevator on someone in Japan",
+    "mistake_en": "Someone runs for the elevator and you panic-press 閉 (Close) instead of 開 (Open)!",
+    "mistake_vi": "Có người chạy tới thang máy, bạn cuống lên bấm nhầm 閉 (Đóng) làm cửa sập ngay trước mặt!",
     "npc_line": {
       "jp": "ありがとうございます！",
       "romaji": "Arigatou gozaimasu!",
+      "en": "Thank you so much!",
       "vi": "Cảm ơn bạn nhiều lắm!"
     }
   },
@@ -76,21 +77,21 @@
     "npc_voice": "ja-JP-NanamiNeural",
     "narration_lines": [
       "POV: someone is running for the elevator and you accidentally hit close!",
-      "Both have the gate radical 門. 開 has two bars opening wide! 閉 has a bolt shutting it!",
-      "Smash 開 to hold the door — instant good karma!",
-      "Save this: 開 open, 閉 close!"
+      "Look inside the gate 門: 開 opens wide, 閉 locks it shut!",
+      "Press 開 to hold the door — instant good karma!",
+      "開 open, 閉 close!"
     ],
     "npc_jp_line": "ありがとうございます！"
   },
   "sfx": [
-    "elevator_hum",
-    "door_beep_wrong",
-    "pop_card",
-    "elevator_ding"
+    "door_thud",
+    "stamp_slam",
+    "vhs_rewind",
+    "happy_ding"
   ],
   "caption": {
-    "en": "POV: Pressing Close Instead of Open in a Crowded Elevator 😭🇯🇵\n\nSave this 1-second Kanji trick before your Japan trip:\n• 開 (hiraku) = OPEN — A gate (門) being pushed wide open inside (◀▶)\n• 閉 (tojiru) = CLOSE — A gate (門) with a bolt locking it shut (▶◀)\n\nWould you have spotted this in time? Comment below 👇\n\n#learnjapanese #kanji #japaneselanguage #japantravel #tokyo",
-    "vi_explanation": "Tiêu đề: Bấm nhầm nút ĐÓNG cửa thang máy ngay trước mặt người khác\n- 開 (ひらく / hiraku) = OPEN: A gate (門) being pushed wide open inside (◀▶)\n- 閉 (とじる / tojiru) = CLOSE: A gate (門) with a bolt locking it shut (▶◀)\n- Thoại NPC: ありがとうございます！ (Arigatou gozaimasu!) = Cảm ơn bạn nhiều lắm!",
+    "en": "Closing the elevator door on someone in Japan is instant social panic.\nIn Japanese elevators, 開 means OPEN and 閉 means CLOSE.\nBoth share the gate 門 — 開 pushes it wide open, while 閉 locks it shut.\nNext time someone runs for the lift, hit 開 and hold the door.\n\n#japantravel #japantrip #firsttimeinjapan #japantips #tokyo",
+    "vi_explanation": "Tiêu đề: Bấm nhầm nút ĐÓNG cửa thang máy ngay trước mặt người khác ở Nhật\n- 開 (ひらく / hiraku) = OPEN (Mở): Hình cánh cổng 門 mở rộng sang hai bên (◀▶)\n- 閉 (とじる / tojiru) = CLOSE (Đóng): Hình cánh cổng 門 bị chốt khóa kín lại (▶◀)\n- Thoại NPC: ありがとうございます！ (Arigatou gozaimasu!) = Cảm ơn bạn nhiều lắm!",
     "hashtags_count": 5,
     "ai_label": false
   }

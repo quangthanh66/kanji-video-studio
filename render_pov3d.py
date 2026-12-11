@@ -531,24 +531,23 @@ def main():
         npc_dur = synth_voice(v_cfg["npc_jp_line"], npc_voice, "+4%", npc_wav)
 
         # ------------------------------------------------------------------
-        # VIRAL 4-ACT TIMELINE (Zero dead air, ~16-18s total!)
+        # VIRAL 4-ACT TIMELINE (Tight ~14.5-16s total, Act 4 <= 4s for max completion!)
         #   Act 1: Mistake (lines[0]) -> WRONG WAY stamp
-        #   Act 2: VHS Rewind (0.72s) -> THE RIGHT WAY green banner (0.55s)
+        #   Act 2: VHS Rewind (0.55s) -> THE RIGHT WAY green banner (0.45s)
         #   Act 3: Correct Action (lines[2]) + NPC Japanese line -> RIGHT WAY stamp
-        #   Act 4: Dedicated Dark-Grid Explanation Track (lines[1] + lines[3])
+        #   Act 4: Compact Dark-Grid Explanation Track (lines[1] only, ~3.5s!)
         # ------------------------------------------------------------------
-        t0 = 0.18
-        t_wrong_stamp = t0 + durs[0] * 0.68
-        t_rewind_start = t0 + durs[0] + 0.35
-        t_rewind_end = t_rewind_start + 0.72
-        t_right_banner_end = t_rewind_end + 0.58
-        t_act3_voice = t_right_banner_end + 0.08
-        t_npc = t_act3_voice + durs[2] + 0.15
+        t0 = 0.16
+        t_wrong_stamp = t0 + durs[0] * 0.66
+        t_rewind_start = t0 + durs[0] + 0.30
+        t_rewind_end = t_rewind_start + 0.55
+        t_right_banner_end = t_rewind_end + 0.45
+        t_act3_voice = t_right_banner_end + 0.06
+        t_npc = t_act3_voice + durs[2] + 0.12
         t_right_stamp = t_npc + npc_dur * 0.45
-        t_explain_start = t_npc + npc_dur + 0.45
-        t_exp2 = t_explain_start + durs[1] + 0.20
-        speech_end = t_exp2 + durs[3]
-        total_dur = speech_end + 0.65
+        t_explain_start = t_npc + npc_dur + 0.38
+        speech_end = t_explain_start + 0.06 + durs[1]
+        total_dur = speech_end + 0.55
         total_frames = int(math.ceil(total_dur * FPS))
         n_3d_frames = int(math.ceil(t_explain_start * FPS))
 
@@ -564,8 +563,7 @@ def main():
         sub_events = [
             (t0, t_rewind_start - 0.05, lines[0]),
             (t_act3_voice, t_npc - 0.05, lines[2]),
-            (t_explain_start, t_exp2 - 0.05, lines[1]),
-            (t_exp2, speech_end + 0.35, lines[3]),
+            (t_explain_start, speech_end + 0.35, lines[1]),
         ]
         print(f"    4-Act Pace: Mistake(0-{t_rewind_start:.1f}s) -> Rewind({t_rewind_start:.1f}-{t_rewind_end:.1f}s) -> RightWay({t_right_banner_end:.1f}-{t_explain_start:.1f}s) -> Explain({t_explain_start:.1f}-{total_dur:.1f}s)")
 
@@ -583,8 +581,9 @@ def main():
             if i1 > i0:
                 audio[i0:i1] += raw[: i1 - i0] * gain
 
+        wrong_sfx = "vending_clunk.wav" if ep["id"] == "ep04" else "door_thud.wav"
         place_wav(wavs[0], t0, 1.0)
-        place_wav(sfx_dir / "vending_clunk.wav", t_wrong_stamp - 0.25, 0.72)
+        place_wav(sfx_dir / wrong_sfx, t_wrong_stamp - 0.22, 0.78)
         place_wav(sfx_dir / "stamp_slam.wav", t_wrong_stamp, 0.85)
         place_wav(sfx_dir / "vhs_rewind.wav", t_rewind_start, 0.75)
         place_wav(sfx_dir / "happy_ding.wav", t_rewind_end, 0.55)
@@ -593,7 +592,6 @@ def main():
         place_wav(sfx_dir / "stamp_slam.wav", t_right_stamp, 0.72)
         place_wav(sfx_dir / "happy_ding.wav", t_right_stamp + 0.05, 0.58)
         place_wav(wavs[1], t_explain_start + 0.06, 1.0)
-        place_wav(wavs[3], t_exp2, 1.0)
 
         mix_wav = tmp / "mix.wav"
         save_wav(mix_wav, audio)
