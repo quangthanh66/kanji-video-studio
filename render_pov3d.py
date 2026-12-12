@@ -418,6 +418,23 @@ async def _gen_tts(text, voice, rate, out_mp3):
     await comm.save(str(out_mp3))
 
 
+def tts_text_for_narrator(line: str, ep: dict) -> str:
+    """Swap on-screen kanji for kana before English-narrator TTS.
+
+    The multilingual English voice reads bare kanji (e.g. 使用中) with Chinese
+    readings; kana are unambiguous Japanese. Subtitles keep the kanji.
+    """
+    pairs = sorted(ep.get("kanji_pair", []), key=lambda k: -len(k["kanji"]))
+    for k in pairs:
+        line = line.replace(k["kanji"], k["kana"])
+    for src, kana in sorted(ep["voice"].get("tts_readings", {}).items(), key=lambda kv: -len(kv[0])):
+        line = line.replace(src, kana)
+    left = [ch for ch in line if "\u4e00" <= ch <= "\u9fff"]
+    if left:
+        print(f"    WARNING: kanji left in narrator TTS (may be read as Chinese): {''.join(left)} -> add voice.tts_readings")
+    return line
+
+
 def synth_voice(text, voice, rate, out_wav: Path):
     mp3 = out_wav.with_suffix(".mp3")
     asyncio.run(_gen_tts(text, voice, rate, mp3))
@@ -531,6 +548,17 @@ def composite_ep3_overlays(frames_dir: Path, out_dir: Path, total_frames: int, e
             draw_centered_mixed(draw, 792, cy0 + 96, k2["kanji"], fe_lbl, fj_big, c_pill_bg)
             draw_centered_mixed(draw, 792, cy0 + 210, f"{k2['kana']} ({k2['romaji']})", fe_lbl, fj_lbl, c_err)
             draw_centered_mixed(draw, 792, cy0 + 275, k2["meaning"], fe_lbl, fj_lbl, c_pill_bg)
+
+        t_ws = tl.get("wrong_stamp")
+        if t_ws is not None and t_ws <= t < t_break:
+            p = min(1.0, (t - t_ws) / 0.14)
+            paste_tilted_stamp(im, "WRONG WAY", c_err, angle=7.5, cy=1265, scale=1.18 - 0.18 * p)
+            draw = ImageDraw.Draw(im)
+        t_rs = tl.get("right_stamp")
+        if t_rs is not None and t >= t_rs:
+            p = min(1.0, (t - t_rs) / 0.14)
+            paste_tilted_stamp(im, "RIGHT WAY", c_ok, angle=-6.5, cy=300, scale=0.98 - 0.14 * p)
+            draw = ImageDraw.Draw(im)
 
         if show_npc:
             draw_card(draw, (110, 1465, W - 110, 1625), fill=c_card_bg, radius=32, border=c_bubble_border, bw=5, shadow=4 if is_jl else 10)
@@ -655,7 +683,7 @@ def main():
         wavs = []
         for idx, line in enumerate(lines):
             wp = tmp / f"v_{idx}.wav"
-            d = synth_voice(line, narrator, "+14%", wp)
+            d = synth_voice(tts_text_for_narrator(line, ep), narrator, "+14%", wp)
             durs.append(d)
             wavs.append(wp)
         npc_wav = tmp / "v_npc.wav"
@@ -693,6 +721,9 @@ def main():
             total_frames = int(math.ceil(total_dur * FPS))
 
             tl = {"mistake": t_mistake, "breakdown": t_break, "fix": t_fix, "npc": t_npc, "end": t_end}
+            # WRONG / RIGHT stamps: wrong lands just after the mistake starts, right when the fix action completes
+            tl["wrong_stamp"] = t_mistake + 0.30
+            tl["right_stamp"] = t_fix + (t_end - t_fix) * 0.62
             sub_events = [
                 (t0, t0 + durs[0] + 0.10, lines[0]),
                 (t_break, t_break + durs[1] + 0.10, lines[1]),
@@ -726,6 +757,8 @@ def main():
 
             place_wav(wavs[0], t0, 1.0)
             place_wav(mistake_sfx, t_mistake, 0.78)
+            place_wav(sfx_dir / "stamp_slam.wav", tl["wrong_stamp"], 0.80)
+            place_wav(sfx_dir / "stamp_slam.wav", tl["right_stamp"], 0.70)
             place_wav(wavs[1], t_break, 1.0)
             place_wav(wavs[2], t_fix, 1.0)
             place_wav(success_sfx, t_fix + 0.55, 0.62)

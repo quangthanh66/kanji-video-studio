@@ -82,7 +82,11 @@
       "Tap the 5 yen bag button — green light, smooth checkout!",
       "Remember: 無料 free, 有料 paid!"
     ],
-    "npc_jp_line": "袋は有料になります！"
+    "npc_jp_line": "袋は有料になります！",
+    "tts_readings": {
+      "無": "む",
+      "有": "ゆう"
+    }
   },
   "sfx": [
     "scanner_beep",

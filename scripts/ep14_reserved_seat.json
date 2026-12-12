@@ -83,7 +83,10 @@
       "Walk to the 自由席 cars — any empty seat is yours!",
       "Remember: 指定 reserved, 自由 unreserved!"
     ],
-    "npc_jp_line": "すみません、そこ私の席なんですが…"
+    "npc_jp_line": "すみません、そこ私の席なんですが…",
+    "tts_readings": {
+      "席": "せき"
+    }
   },
   "sfx": [
     "record_scratch",

@@ -83,7 +83,10 @@
       "Move two doors down to a regular car — easy fix!",
       "Remember: 女性専用, women only!"
     ],
-    "npc_jp_line": "すみません、こちらは女性専用車両です。"
+    "npc_jp_line": "すみません、こちらは女性専用車両です。",
+    "tts_readings": {
+      "女": "おんな"
+    }
   },
   "sfx": [
     "gate_error_beep",

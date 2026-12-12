@@ -81,7 +81,10 @@
       "Press 開 to hold the door — instant good karma!",
       "開 open, 閉 close!"
     ],
-    "npc_jp_line": "ありがとうございます！"
+    "npc_jp_line": "ありがとうございます！",
+    "tts_readings": {
+      "門": "もん"
+    }
   },
   "sfx": [
     "door_thud",
