@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 07: Mall Restroom Door (空き / 使用中)</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #f3ede3; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+
+const W = window.innerWidth || 1080;
+const H = window.innerHeight || 1920;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.appendChild(renderer.domElement);
+
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const urlTheme = new URLSearchParams(window.location.search).get('theme') || 'japan_logic';
+const isJL = urlTheme === 'japan_logic';
+
+// Upscale mall restroom corridor: warm marble + oak, evening boutique downlights
+const PAL = isJL ? {
+  bg: 0xf3ede3, fog: 0xf3ede3,
+  marbleA: '#f4efe6', marbleB: '#e7dfd1', vein: 'rgba(160,145,120,0.35)',
+  wall: 0xeee6d8, oak: 0xb58a5c, oakDark: 0x8a6a4a, door: 0xd7bf98,
+  vacantHex: '#2f6f4f', occHex: '#c0392b', inkHex: '#232934',
+  rough: 0.84, exposure: 1.04, hemiInt: 1.42, sunInt: 0.85,
+} : {
+  bg: 0xf8fafc, fog: 0xf8fafc,
+  marbleA: '#ffffff', marbleB: '#eef2f7', vein: 'rgba(120,130,150,0.30)',
+  wall: 0xf8fafc, oak: 0xd97706, oakDark: 0x92400e, door: 0xfde3b5,
+  vacantHex: '#16a34a', occHex: '#ef4444', inkHex: '#0f172a',
+  rough: 0.5, exposure: 1.1, hemiInt: 1.3, sunInt: 1.2,
+};
+
+renderer.toneMappingExposure = PAL.exposure;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAL.bg);
+scene.fog = new THREE.Fog(PAL.fog, 13, 30);
+
+const camera = new THREE.PerspectiveCamera(58, W / H, 0.05, 50);
+scene.add(camera);
+
+scene.add(new THREE.HemisphereLight(0xfffaf0, 0xc8b89c, PAL.hemiInt));
+const keyLight = new THREE.DirectionalLight(0xfff1dc, PAL.sunInt);
+keyLight.position.set(3, 8, 6);
+keyLight.castShadow = true;
+keyLight.shadow.mapSize.set(1024, 1024);
+scene.add(keyLight);
+
+const JP_FONT = '"Yu Gothic", "YuGothic", "Meiryo", "Noto Sans CJK JP", sans-serif';
+
+function finishTex(c, repeat) {
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat, repeat); }
+  return t;
+}
+
+function makeMarbleTex() {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = PAL.marbleA; ctx.fillRect(0, 0, 512, 512);
+  ctx.fillStyle = PAL.marbleB;
+  ctx.fillRect(0, 0, 256, 256); ctx.fillRect(256, 256, 256, 256);
+  ctx.strokeStyle = PAL.vein; ctx.lineWidth = 2;
+  let seed = 7;
+  const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 10; i++) {
+    ctx.beginPath();
+    let x = rnd() * 512, y = rnd() * 512;
+    ctx.moveTo(x, y);
+    for (let k = 0; k < 5; k++) { x += (rnd() - 0.3) * 120; y += (rnd() - 0.5) * 90; ctx.lineTo(x, y); }
+    ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(190,178,156,0.8)'; ctx.lineWidth = 3;
+  ctx.strokeRect(0, 0, 256, 256); ctx.strokeRect(256, 0, 256, 256);
+  ctx.strokeRect(0, 256, 256, 256); ctx.strokeRect(256, 256, 256, 256);
+  return finishTex(c, 10);
+}
+
+// Big lit occupancy sign above each door (the "curtain" of this episode)
+function makeStatusSignTex(kanji, kana, en, bgHex, glow) {
+  const c = document.createElement('canvas');
+  c.width = 640; c.height = 400;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = glow ? '#fef08a' : PAL.inkHex;
+  ctx.fillRect(0, 0, 640, 400);
+  ctx.fillStyle = bgHex;
+  ctx.beginPath(); ctx.roundRect(18, 18, 604, 364, 32); ctx.fill();
+  ctx.strokeStyle = glow ? '#ffffff' : 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = glow ? 12 : 6;
+  ctx.beginPath(); ctx.roundRect(34, 34, 572, 332, 24); ctx.stroke();
+  ctx.fillStyle = '#faf8f2';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `bold 170px ${JP_FONT}`;
+  ctx.fillText(kanji, 320, 168, 540);
+  ctx.font = `bold 50px ${JP_FONT}`;
+  ctx.fillText(`${kana} • ${en}`, 320, 318, 540);
+  return finishTex(c);
+}
+
+// Small lock indicator plate beside the door handle
+function makeLockTex(kanji, bgHex) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#c9c4b8'; ctx.fillRect(0, 0, 256, 128);
+  ctx.fillStyle = bgHex;
+  ctx.beginPath(); ctx.roundRect(12, 12, 232, 104, 18); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `bold 72px ${JP_FONT}`;
+  ctx.fillText(kanji, 128, 66, 212);
+  return finishTex(c);
+}
+
+function makeOverheadTex() {
+  const c = document.createElement('canvas');
+  c.width = 1024; c.height = 200;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = PAL.inkHex; ctx.fillRect(0, 0, 1024, 200);
+  ctx.strokeStyle = '#d6b98c'; ctx.lineWidth = 8; ctx.strokeRect(12, 12, 1000, 176);
+  ctx.fillStyle = '#faf8f2';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `bold 84px ${JP_FONT}`;
+  ctx.fillText('お手洗い  RESTROOM', 512, 104, 940);
+  return finishTex(c);
+}
+
+function makeBubbleTex(text) {
+  const c = document.createElement('canvas');
+  c.width = 640; c.height = 300;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, 640, 300);
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = PAL.inkHex; ctx.lineWidth = 10;
+  ctx.beginPath(); ctx.roundRect(14, 14, 612, 200, 44); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(250, 210); ctx.lineTo(310, 290); ctx.lineTo(350, 210); ctx.closePath();
+  ctx.fill();
+  ctx.beginPath(); ctx.moveTo(250, 214); ctx.lineTo(310, 290); ctx.lineTo(350, 214); ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(254, 196, 92, 16);
+  ctx.fillStyle = PAL.occHex;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `bold 104px ${JP_FONT}`;
+  ctx.fillText(text, 320, 116, 580);
+  return finishTex(c);
+}
+
+// ============================================================
+// SPACIOUS MALL RESTROOM CORRIDOR (11m wide x 3.9m ceiling)
+// ============================================================
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24),
+  new THREE.MeshStandardMaterial({ map: makeMarbleTex(), roughness: 0.42, metalness: 0.0 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+const wallMat = new THREE.MeshStandardMaterial({ color: PAL.wall, roughness: PAL.rough });
+const oakMat = new THREE.MeshStandardMaterial({ color: PAL.oak, roughness: PAL.rough });
+const oakDarkMat = new THREE.MeshStandardMaterial({ color: PAL.oakDark, roughness: PAL.rough });
+const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a2f38, roughness: 0.6, metalness: 0.3 });
+const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.35, metalness: 0.7 });
+
+const WALL_Z = -4.0;
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(11, 3.9, 0.2), wallMat);
+backWall.position.set(0, 1.95, WALL_Z - 0.1);
+backWall.receiveShadow = true;
+scene.add(backWall);
+
+// Vertical oak slat panels on the back wall (left & right of doors)
+for (const side of [-1, 1]) {
+  for (let i = 0; i < 9; i++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.07, 3.3, 0.06), oakMat);
+    slat.position.set(side * (1.75 + i * 0.2), 1.75, WALL_Z + 0.03);
+    scene.add(slat);
+  }
+}
+// Oak skirting
+const skirt = new THREE.Mesh(new THREE.BoxGeometry(11, 0.14, 0.06), oakDarkMat);
+skirt.position.set(0, 0.07, WALL_Z + 0.03);
+scene.add(skirt);
+
+// Side walls (far) + ceiling with warm downlights
+for (const sx of [-5.5, 5.5]) {
+  const sw = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3.9, 14), wallMat);
+  sw.position.set(sx, 1.95, 2.5);
+  scene.add(sw);
+}
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(11, 14), new THREE.MeshStandardMaterial({ color: 0xf6f1e8, roughness: 0.9 }));
+ceil.rotation.x = Math.PI / 2;
+ceil.position.set(0, 3.9, 2.5);
+scene.add(ceil);
+const dlMat = new THREE.MeshBasicMaterial({ color: 0xfff4d6 });
+for (const dz of [-3.0, -1.0, 1.0, 3.0]) {
+  for (const dx of [-2.2, 0, 2.2]) {
+    const dl = new THREE.Mesh(new THREE.CircleGeometry(0.11, 20), dlMat);
+    dl.rotation.x = Math.PI / 2;
+    dl.position.set(dx, 3.89, dz);
+    scene.add(dl);
+  }
+}
+const warmFill = new THREE.PointLight(0xffe2b8, 0.55, 9, 1.6);
+warmFill.position.set(0, 3.4, -2.2);
+scene.add(warmFill);
+
+// Overhead hanging sign
+const ovTex = makeOverheadTex();
+const ovMat = new THREE.MeshBasicMaterial({ map: ovTex });
+const ovSign = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.37, 0.06), [darkMat, darkMat, darkMat, darkMat, ovMat, darkMat]);
+ovSign.position.set(0, 3.32, -3.55);
+scene.add(ovSign);
+
+// ============================================================
+// TWO PRIVATE RESTROOM DOORS (left 空き / right 使用中)
+// ============================================================
+const DOOR_W = 0.92, DOOR_H = 2.12;
+const interiorMat = new THREE.MeshBasicMaterial({ color: 0xfff6e2 });
+
+function makeDoor(cx, hingeSide, state) {
+  // Oak frame
+  const frameT = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W + 0.16, 0.08, 0.10), oakDarkMat);
+  frameT.position.set(cx, DOOR_H + 0.04, WALL_Z + 0.02); scene.add(frameT);
+  for (const s of [-1, 1]) {
+    const fs = new THREE.Mesh(new THREE.BoxGeometry(0.08, DOOR_H + 0.08, 0.10), oakDarkMat);
+    fs.position.set(cx + s * (DOOR_W / 2 + 0.04), (DOOR_H + 0.08) / 2, WALL_Z + 0.02); scene.add(fs);
+  }
+  // Bright interior revealed when the door swings open
+  const inside = new THREE.Mesh(new THREE.PlaneGeometry(DOOR_W, DOOR_H), interiorMat);
+  inside.position.set(cx, DOOR_H / 2, WALL_Z + 0.005); scene.add(inside);
+
+  // Hinge pivot
+  const pivot = new THREE.Group();
+  const hx = cx + hingeSide * (DOOR_W / 2);
+  pivot.position.set(hx, 0, WALL_Z + 0.04);
+  scene.add(pivot);
+  const dir = -hingeSide; // door extends from hinge toward the other side
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W - 0.01, DOOR_H - 0.01, 0.045),
+    new THREE.MeshStandardMaterial({ color: PAL.door, roughness: 0.7 }));
+  leaf.position.set(dir * (DOOR_W / 2), DOOR_H / 2, 0);
+  leaf.castShadow = true;
+  pivot.add(leaf);
+  // Inset panel lines
+  const inset = new THREE.Mesh(new THREE.BoxGeometry(DOOR_W - 0.24, 1.5, 0.01), new THREE.MeshStandardMaterial({ color: 0xcaae84, roughness: 0.75 }));
+  inset.position.set(dir * (DOOR_W / 2), 1.2, 0.026);
+  pivot.add(inset);
+  // Handle bar (non-hinge side)
+  const handleX = dir * (DOOR_W - 0.12);
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.26, 12), brassMat);
+  handle.rotation.z = Math.PI / 2;
+  handle.position.set(handleX, 0.98, 0.075);
+  pivot.add(handle);
+  for (const o of [-0.11, 0.11]) {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.06, 8), brassMat);
+    post.rotation.x = Math.PI / 2;
+    post.position.set(handleX + o, 0.98, 0.05);
+    pivot.add(post);
+  }
+  // Lock indicator plate
+  const lockMat = new THREE.MeshBasicMaterial({ map: makeLockTex(state === 'vacant' ? '空き' : '使用中', state === 'vacant' ? PAL.vacantHex : PAL.occHex) });
+  const lock = new THREE.Mesh(new THREE.PlaneGeometry(0.17, 0.085), lockMat);
+  lock.position.set(handleX, 1.13, 0.026);
+  pivot.add(lock);
+
+  // Lit status sign above the door
+  const kanji = state === 'vacant' ? '空き' : '使用中';
+  const kana = state === 'vacant' ? 'あき' : 'しようちゅう';
+  const en = state === 'vacant' ? 'VACANT' : 'OCCUPIED';
+  const hex = state === 'vacant' ? PAL.vacantHex : PAL.occHex;
+  const texN = makeStatusSignTex(kanji, kana, en, hex, false);
+  const texG = makeStatusSignTex(kanji, kana, en, hex, true);
+  const signMat = new THREE.MeshBasicMaterial({ map: texN });
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.54, 0.06), [darkMat, darkMat, darkMat, darkMat, signMat, darkMat]);
+  sign.position.set(cx, DOOR_H + 0.42, WALL_Z + 0.06);
+  scene.add(sign);
+
+  return { pivot, signMat, texN, texG, hingeSide };
+}
+
+const doorL = makeDoor(-0.66, -1, 'vacant');   // hinge on its left edge
+const doorR = makeDoor(0.66, 1, 'occupied');   // hinge on its right edge
+
+// Brass pictogram strip between the doors
+const pict = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.6, 0.03), brassMat);
+pict.position.set(0, 1.2, WALL_Z + 0.02);
+scene.add(pict);
+
+// Waiting bench + plants
+const bench = new THREE.Group();
+const seat = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.08, 0.42), oakMat);
+seat.position.y = 0.44; seat.castShadow = true; bench.add(seat);
+for (const lx of [-0.55, 0.55]) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.44, 0.36), oakDarkMat);
+  leg.position.set(lx, 0.22, 0); bench.add(leg);
+}
+bench.position.set(-2.5, 0, -3.45);
+scene.add(bench);
+
+function makePlant(x, z) {
+  const g = new THREE.Group();
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.16, 0.44, 20), new THREE.MeshStandardMaterial({ color: 0xe9e2d4, roughness: 0.8 }));
+  pot.position.y = 0.22; g.add(pot);
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x4f7a55, roughness: 0.85 });
+  for (let i = 0; i < 7; i++) {
+    const lf = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), leafMat);
+    const a = i * 0.9;
+    lf.scale.set(0.6, 1.5, 0.6);
+    lf.position.set(Math.cos(a) * 0.12, 0.72 + (i % 3) * 0.16, Math.sin(a) * 0.12);
+    lf.rotation.z = Math.cos(a) * 0.4;
+    g.add(lf);
+  }
+  g.position.set(x, 0, z);
+  scene.add(g);
+}
+makePlant(-3.7, -3.5);
+makePlant(2.6, -3.5);
+
+// Speech bubble from behind the occupied door
+const bubbleMat = new THREE.MeshBasicMaterial({ map: makeBubbleTex('入ってます！'), transparent: true, depthTest: false });
+const bubble = new THREE.Mesh(new THREE.PlaneGeometry(0.96, 0.45), bubbleMat);
+bubble.position.set(0.66, 1.78, WALL_Z + 0.35);
+bubble.renderOrder = 10;
+bubble.visible = false;
+scene.add(bubble);
+
+// ============================================================
+// STYLE 3 CHARACTERS (front / 3/4 facing, >= 2.4m from camera)
+// ============================================================
+const attendant = createStyle3Character({
+  outfitStyle: 'clerk',
+  outfitColor: isJL ? 0x3d5a80 : 0x0ea5e9,
+  pantsColor: 0x283244,
+  hairStyle: 'f_bun',
+  theme: urlTheme,
+});
+attendant.root.position.set(1.32, 0, -2.4);
+attendant.root.rotation.y = -0.38;
+scene.add(attendant.root);
+
+const shopper = createStyle3Character({
+  outfitStyle: 'casual',
+  outfitColor: isJL ? 0x7a8f6b : 0x8b5cf6,
+  pantsColor: isJL ? 0xc2b29b : 0x334155,
+  hatStyle: 'bucket',
+  hatColor: isJL ? 0xd8c7a3 : 0xfbbf24,
+  theme: urlTheme,
+});
+shopper.root.position.set(-1.32, 0, -2.35);
+shopper.root.rotation.y = 0.38;
+scene.add(shopper.root);
+
+// ============================================================
+// POV HAND (camera-attached)
+// ============================================================
+const povHand = new THREE.Group();
+const skinMat = new THREE.MeshStandardMaterial({ color: isJL ? 0xe4ba98 : 0xffd2b3, roughness: 0.84 });
+const sleeveMat = new THREE.MeshStandardMaterial({ color: isJL ? 0x4a5a6e : 0x2563eb, roughness: 0.88 });
+const pSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.070, 0.46, 16), sleeveMat);
+pSleeve.rotation.x = Math.PI / 2; pSleeve.position.set(0, -0.01, 0.26); povHand.add(pSleeve);
+const pPalm = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 14), skinMat);
+pPalm.scale.set(1.02, 0.62, 1.15); povHand.add(pPalm);
+for (let i = 0; i < 4; i++) {
+  const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.07, 6, 10), skinMat);
+  f.rotation.x = Math.PI / 2 + 0.75;
+  f.position.set(-0.034 + i * 0.023, -0.03, -0.07);
+  povHand.add(f);
+}
+const pThumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.052, 6, 10), skinMat);
+pThumb.rotation.set(0.35, 0.15, 0.65);
+pThumb.position.set(-0.062, -0.014, -0.012);
+povHand.add(pThumb);
+povHand.visible = false;
+camera.add(povHand);
+
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function smooth(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+function lerp(a, b, p) { return a + (b - a) * p; }
+
+function restPose(ch, blink) {
+  ch.armL.shoulder.rotation.set(0, 0, -0.12);
+  ch.armL.elbow.rotation.set(-0.18, 0, 0);
+  ch.armL.hand.rotation.y = Math.PI / 2;
+  ch.armR.shoulder.rotation.set(0, 0, 0.12);
+  ch.armR.elbow.rotation.set(-0.18, 0, 0);
+  ch.armR.hand.rotation.y = -Math.PI / 2;
+  ch.headRig.rotation.set(0, 0, 0);
+  ch.setMood('smile', blink);
+}
+
+// ============================================================
+// CONTINUOUS 1-SHOT TIMELINE (0 -> 3.4 -> 7.0 -> 12.8 -> 16.8 -> 21.0)
+// ============================================================
+window.renderAt = function(t) {
+  const blink = (t % 2.8) > 2.66;
+  restPose(attendant, blink);
+  restPose(shopper, blink);
+  doorL.signMat.map = doorL.texN;
+  doorR.signMat.map = doorR.texN;
+  doorL.pivot.rotation.y = 0;
+  doorR.pivot.rotation.y = 0;
+  bubble.visible = false;
+  povHand.visible = false;
+
+  let cam = [0, 1.56, 6.0], look = [0, 1.62, WALL_Z];
+
+  if (t < 3.4) {
+    // Walk down the corridor toward the RED 使用中 door
+    const p = smooth(t / 3.4);
+    cam = [lerp(0, 0.3, p), 1.56 + Math.abs(Math.sin(t * 6.2)) * 0.016, lerp(6.0, 1.4, p)];
+    look = [lerp(0, 0.4, p), lerp(1.62, 1.35, p), WALL_Z];
+  } else if (t < 7.0) {
+    // MISTAKE: reach for the handle of the occupied door -> rattle -> voice from inside
+    const lt = t - 3.4;
+    const reach = smooth(lt / 0.9);
+    const pull = lt > 0.9 && lt < 1.7;
+    const back = smooth((lt - 1.7) / 1.0);
+    const flash = Math.sin(t * 18.0) > 0;
+
+    if (pull) doorR.pivot.rotation.y = 0.035 * Math.abs(Math.sin((lt - 0.9) * 28));
+    if (lt > 0.9) doorR.signMat.map = flash ? doorR.texG : doorR.texN;
+    bubble.visible = lt > 1.25;
+    if (bubble.visible) {
+      const pop = smooth((lt - 1.25) / 0.18);
+      bubble.scale.setScalar(0.6 + 0.4 * pop);
+    }
+
+    const near = [0.35, 1.48, 0.0];
+    const far = [0.2, 1.54, 1.7];
+    const start = [0.3, 1.56, 1.4];
+    const a = smooth(lt / 0.9);
+    cam = lt < 1.7
+      ? [lerp(start[0], near[0], a), lerp(start[1], near[1], a), lerp(start[2], near[2], a)]
+      : [lerp(near[0], far[0], back), lerp(near[1], far[1], back), lerp(near[2], far[2], back)];
+    look = lt < 1.7 ? [lerp(0.4, 0.34, a), lerp(1.35, 1.28, a), WALL_Z] : [lerp(0.34, 0.1, back), lerp(1.28, 1.55, back), WALL_Z];
+
+    povHand.visible = lt < 1.9;
+    const hz = lt < 1.7 ? lerp(-0.36, -0.64, reach) + (pull ? Math.sin(lt * 40) * 0.012 : 0) : lerp(-0.64, -0.3, smooth((lt - 1.7) / 0.2));
+    povHand.position.set(0.11, lerp(-0.34, -0.2, reach), hz);
+    povHand.rotation.set(0.45, -0.05, 0.3);
+
+    // Both NPCs react
+    attendant.armL.shoulder.rotation.set(-0.4, 0, -1.25);
+    attendant.armL.elbow.rotation.set(0, 0, -(0.95 + Math.sin(t * 9.0) * 0.2));
+    attendant.armL.hand.rotation.y = 0;
+    attendant.setMood(lt > 1.1 ? 'surprised' : 'smile', false);
+    shopper.setMood(lt > 1.1 ? 'surprised' : 'smile', false);
+    shopper.headRig.rotation.set(0, 0.18 * smooth((lt - 1.1) / 0.4), 0);
+  } else if (t < 12.8) {
+    // KANJI BREAKDOWN: wide symmetrical view of both lit signs
+    const lt = t - 7.0;
+    if (lt < 2.8) doorL.signMat.map = doorL.texG; else doorR.signMat.map = doorR.texG;
+    cam = [Math.sin(lt * 0.8) * 0.04, 1.58, 3.0];
+    look = [0, 1.72, WALL_Z];
+  } else if (t < 16.8) {
+    // FIX: glide to the GREEN 空き door, open it; attendant waves you in
+    const lt = t - 12.8;
+    const m = smooth(lt / 1.3);
+    const open = smooth((lt - 1.4) / 1.0);
+    const panP = smooth((lt - 2.4) / 1.2);
+    doorL.signMat.map = doorL.texG;
+    doorL.pivot.rotation.y = -1.05 * open;
+
+    const near = [-0.35, 1.48, 0.0];
+    const wide = [0.0, 1.56, 2.6];
+    cam = lt < 2.4
+      ? [lerp(0, near[0], m), lerp(1.58, near[1], m), lerp(3.0, near[2], m)]
+      : [lerp(near[0], wide[0], panP), lerp(near[1], wide[1], panP), lerp(near[2], wide[2], panP)];
+    look = lt < 2.4
+      ? [lerp(0, -0.34, m), lerp(1.72, 1.28, m), WALL_Z]
+      : [lerp(-0.34, 0.05, panP), lerp(1.28, 1.6, panP), WALL_Z];
+
+    povHand.visible = lt > 0.6 && lt < 2.5;
+    const reach = smooth((lt - 0.6) / 0.6);
+    povHand.position.set(lerp(0.12, 0.02, reach), lerp(-0.34, -0.22, reach), lerp(-0.36, -0.64, reach) + 0.2 * open);
+    povHand.rotation.set(0.45, 0.05, 0.3);
+
+    attendant.armL.shoulder.rotation.set(-0.35, 0, -1.2);
+    attendant.armL.elbow.rotation.set(0, 0, -(0.95 + Math.sin(t * 7.0) * 0.2));
+    attendant.armL.hand.rotation.y = 0;
+    attendant.setMood((lt > 2.2 && Math.sin(t * 16) > 0) ? 'talk' : 'smile', blink);
+  } else {
+    // RESOLUTION: wide calm shot, green door open, both NPCs smiling
+    doorL.pivot.rotation.y = -1.05;
+    doorL.signMat.map = doorL.texG;
+    attendant.armL.shoulder.rotation.set(-0.35, 0, -1.2);
+    attendant.armL.elbow.rotation.set(0, 0, -(0.95 + Math.sin(t * 7.0) * 0.2));
+    attendant.armL.hand.rotation.y = 0;
+    shopper.headRig.rotation.set(0.14 * Math.max(0, Math.sin(t * 5.0)), 0, 0);
+    cam = [Math.sin(t * 1.2) * 0.02, 1.56, 2.6];
+    look = [0.05, 1.6, WALL_Z];
+  }
+
+  camera.position.set(cam[0], cam[1], cam[2]);
+  camera.lookAt(look[0], look[1], look[2]);
+  renderer.render(scene, camera);
+};
+
+window.__dbg = { camera, chars: [attendant.root, shopper.root] };
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>

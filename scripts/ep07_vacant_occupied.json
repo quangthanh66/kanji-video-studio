@@ -1,7 +1,7 @@
 {
   "id": "ep07",
   "day": 7,
-  "status": "planned",
+  "status": "scene_built",
   "render_format": "ep3",
   "stakes": "high",
   "title": "Pulling the Restroom Door While It Says 使用中",
@@ -37,8 +37,8 @@
   ],
   "location": {
     "venue": "Upscale Mall Restroom Corridor",
-    "layout": "Wide 9m marble-and-oak corridor, row of 3 private restroom doors facing camera, each lock showing green 空き or red 使用中 indicator, waiting bench and plant on the side",
-    "camera_style": "Walk down corridor -> reach for middle door with RED 使用中 lock -> handle rattles, voice from inside -> freeze, pan to green 空き door -> waiting guest nods",
+    "layout": "Wide 11m marble-and-oak mall restroom corridor, two private restroom doors side by side facing camera with big lit signs above (left green 空き, right red 使用中) plus small lock plates by the handles, waiting bench and plants on the sides",
+    "camera_style": "Walk toward RED 使用中 door -> hand pulls the handle, door rattles, bubble 入ってます！ pops -> step back -> breakdown of both lit signs -> glide to GREEN 空き door and open it -> attendant waves you in",
     "lighting": "Soft warm-white boutique mall downlights + glossy floor reflections",
     "palette": [
       "#f5efe6",
@@ -53,7 +53,7 @@
       "outfitStyle": "clerk",
       "hairStyle": "f_bun",
       "outfitColor": "#3d5a80",
-      "reaction": "startled hand-to-mouth -> points to green door with a kind smile"
+      "reaction": "startled wave when the door rattles -> waves you toward the green 空き door and says こちらが空いてますよ！"
     },
     {
       "role": "Waiting Shopper",
@@ -64,13 +64,18 @@
     }
   ],
   "story_beats": {
-    "hook_en": "POV: You didn't read this one kanji… and opened the door 😳",
+    "hook_en": "POV: You didn't read this one kanji… and opened the door",
     "mistake_en": "You yank the restroom door even though the lock shows red 使用中 — someone is inside!",
     "mistake_vi": "Giật cửa WC dù khoá đang đỏ 使用中 — bên trong có người!",
     "npc_line": {
+      "jp": "こちらが空いてますよ！",
+      "romaji": "Kochira ga aite masu yo!",
+      "en": "This one is free!",
+      "vi": "Bên này đang trống ạ!"
+    },
+    "inside_voice_bubble": {
       "jp": "入ってます！",
       "romaji": "Haitte masu!",
-      "en": "Someone's in here!",
       "vi": "Có người rồi!"
     }
   },
@@ -83,7 +88,7 @@
       "Red 使用中, wait. Green 空き, go — no awkward moment!",
       "Remember: 空き vacant, 使用中 occupied!"
     ],
-    "npc_jp_line": "入ってます！"
+    "npc_jp_line": "こちらが空いてますよ！"
   },
   "sfx": [
     "door_thud",
@@ -93,7 +98,7 @@
   ],
   "caption": {
     "en": "POV: You didn't read this one kanji… and opened the door 😳🇯🇵\n\nJapanese restroom locks show a tiny kanji sign, not a picture:\n• 空き (aki) = VACANT: 空 = empty sky → nobody inside, green light\n• 使用中 (shiyouchuu) = OCCUPIED: 使用 = in use + 中 = right now → someone's inside, red light\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #japantravel #japantips #firsttimeinjapan",
-    "vi_explanation": "Tiêu đề: Bạn không đọc chữ Kanji này… và đã mở cửa WC\n- 空き (あき / aki) = VACANT: 空 = bầu trời trống → không có ai, đèn xanh\n- 使用中 (しようちゅう / shiyouchuu) = OCCUPIED: 使用 = đang dùng + 中 = ngay lúc này → có người, đèn đỏ\n- Thoại NPC: 入ってます！ (Haitte masu!) = Có người rồi!\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "vi_explanation": "Tiêu đề: Bạn không đọc chữ Kanji này… và đã mở cửa WC\n- 空き (あき / aki) = VACANT: 空 = bầu trời trống → không có ai, đèn xanh\n- 使用中 (しようちゅう / shiyouchuu) = OCCUPIED: 使用 = đang dùng + 中 = ngay lúc này → có người, đèn đỏ\n- Bong bóng thoại sau cửa đỏ: 入ってます！ (Haitte masu!) = Có người rồi!\n- Thoại NPC (nhân viên): こちらが空いてますよ！ (Kochira ga aite masu yo!) = Bên này đang trống ạ!\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
     "hashtags_count": 5,
     "ai_label": false
   }

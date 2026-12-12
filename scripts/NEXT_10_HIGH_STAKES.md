@@ -29,7 +29,8 @@ Lập ngày 2026-12-12. File này **thay thế Ep07–Ep16 trong `SERIES_30_PLAN
 ### Ep07: 空き / 使用中 (Cửa WC có người)
 - **Hook:** "POV: You didn't read this one kanji… and opened the door 😳"
 - **Lỗi:** đèn khoá đỏ 使用中, bạn vẫn kéo tay nắm. Tiếng khoá kêu "cạch", rồi giọng từ bên trong vọng ra (không hiện người).
-- **NPC:** 入ってます！ (Haitte masu! = Có người rồi!)
+- **Bong bóng sau cửa:** 入ってます！ (Haitte masu! = Có người rồi!)
+- **NPC (nhân viên, có giọng):** こちらが空いてますよ！ (Kochira ga aite masu yo! = Bên này đang trống ạ!)
 - **Mẹo nhớ:** 空 = bầu trời trống, nên là TRỐNG; 使用中 = 使 (dùng) + 中 (đang), nên là ĐANG DÙNG. Màu xanh là vào được, màu đỏ là dừng.
 - **Ghi chú:** khoá WC ở Nhật hiện 空き/使用中, không phải 満. Kịch bản cũ trong plan (Ep11 空/満) cần sửa theo cặp này.
 
