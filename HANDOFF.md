@@ -33,6 +33,7 @@ _Last updated: 2026-12-12_
 | 11–17 | New Japan-Logic-style topic set, see `scripts/FORMAT_V2.md` | — | ⏭️ Ep11 next. Old JSON for ep11–16 is the previous high-stakes set and must be rewritten to `render_format: "v2"`. New V2 scenes can reuse `pov3d_scenes/v2_kit.js` |
 | 17–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
 
+- **Posting status (2026-12-12):** Ep07 posted 12/12 09:52 VN (IG ~1.27K views at +4h, plateaued after ~2h; FB 228). Ep08, Ep09, Ep10 rendered, not posted yet. Plan: 1–2 reels/day, alternate ~8h and ~20h VN to test which slot works; audience country data stays locked by Meta until 100 followers.
 - **Render Ep 06 now:** `.\.venv\Scripts\python.exe render_pov3d.py scripts\ep06_free_paid.json`
 - **Topic rule (from Ep01–06 data):** pick high-stakes mistakes (embarrassment, privacy, fines, refusal, getting stranded), hide the outcome in the hook, and end every caption with a comment question.
 - **Hook text on screen:** no emoji in `hook_en` (font has no emoji glyphs → tofu box). Emoji are fine in captions.
