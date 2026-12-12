@@ -20,6 +20,7 @@ import asyncio
 import http.server
 import json
 import math
+import re
 import os
 import shutil
 import subprocess
@@ -418,21 +419,68 @@ async def _gen_tts(text, voice, rate, out_mp3):
     await comm.save(str(out_mp3))
 
 
-def tts_text_for_narrator(line: str, ep: dict) -> str:
-    """Swap on-screen kanji for kana before English-narrator TTS.
+JP_RUN = re.compile(r"([\u3040-\u30ff\u3005\u4e00-\u9fff\uff01-\uff0f]+)")
+NARRATOR_JP_VOICE = "ja-JP-NanamiNeural"
 
-    The multilingual English voice reads bare kanji (e.g. 使用中) with Chinese
-    readings; kana are unambiguous Japanese. Subtitles keep the kanji.
-    """
+
+def jp_reading(seg: str, ep: dict) -> str:
+    """Known kana reading for a Japanese run (kanji_pair kana, then voice.tts_readings)."""
     pairs = sorted(ep.get("kanji_pair", []), key=lambda k: -len(k["kanji"]))
     for k in pairs:
-        line = line.replace(k["kanji"], k["kana"])
+        seg = seg.replace(k["kanji"], k["kana"])
     for src, kana in sorted(ep["voice"].get("tts_readings", {}).items(), key=lambda kv: -len(kv[0])):
-        line = line.replace(src, kana)
-    left = [ch for ch in line if "\u4e00" <= ch <= "\u9fff"]
-    if left:
-        print(f"    WARNING: kanji left in narrator TTS (may be read as Chinese): {''.join(left)} -> add voice.tts_readings")
-    return line
+        seg = seg.replace(src, kana)
+    return seg
+
+
+def _read_wav(path: Path) -> np.ndarray:
+    with wave.open(str(path), "rb") as wf:
+        return np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
+
+
+def _trim(sig: np.ndarray, thr: float = 0.012, pad_s: float = 0.03) -> np.ndarray:
+    idx = np.where(np.abs(sig) > thr)[0]
+    if len(idx) == 0:
+        return sig[:0]
+    pad = int(pad_s * SR)
+    return sig[max(0, idx[0] - pad): idx[-1] + pad]
+
+
+def synth_narration(line: str, ep: dict, narrator: str, rate: str, out_wav: Path) -> float:
+    """Narrator line with every Japanese run spoken by a native ja-JP voice.
+
+    The English multilingual voice gives bare CJK text (even kana inside an
+    English sentence) Chinese readings, so Japanese runs are synthesized
+    separately and spliced in. Subtitles keep the original text.
+    """
+    parts = [p for p in JP_RUN.split(line) if p.strip()]
+    if len(parts) == 1 and not JP_RUN.fullmatch(parts[0]):
+        return synth_voice(line, narrator, rate, out_wav)
+    pieces = []
+    for i, part in enumerate(parts):
+        is_jp = bool(JP_RUN.fullmatch(part))
+        if not is_jp and not any(c.isalnum() for c in part):
+            continue
+        seg_wav = out_wav.with_name(f"{out_wav.stem}_p{i}.wav")
+        if is_jp:
+            synth_voice(jp_reading(part, ep), NARRATOR_JP_VOICE, "+6%", seg_wav)
+        else:
+            synth_voice(part.strip(), narrator, rate, seg_wav)
+        sig = _trim(_read_wav(seg_wav))
+        if len(sig):
+            rms = float(np.sqrt(np.mean(sig ** 2))) or 1.0
+            pieces.append(sig * (0.11 / rms))
+    gap = np.zeros(int(0.07 * SR), dtype=np.float32)
+    lead = np.zeros(int(0.05 * SR), dtype=np.float32)
+    out = [lead]
+    for k, sig in enumerate(pieces):
+        if k:
+            out.append(gap)
+        out.append(sig)
+    out.append(lead)
+    full = np.clip(np.concatenate(out), -0.98, 0.98)
+    save_wav(out_wav, full)
+    return len(full) / SR
 
 
 def synth_voice(text, voice, rate, out_wav: Path):
@@ -683,7 +731,7 @@ def main():
         wavs = []
         for idx, line in enumerate(lines):
             wp = tmp / f"v_{idx}.wav"
-            d = synth_voice(tts_text_for_narrator(line, ep), narrator, "+14%", wp)
+            d = synth_narration(line, ep, narrator, "+14%", wp)
             durs.append(d)
             wavs.append(wp)
         npc_wav = tmp / "v_npc.wav"
