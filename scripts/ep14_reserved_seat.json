@@ -1,0 +1,99 @@
+{
+  "id": "ep14",
+  "day": 14,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Sitting in a Reserved Shinkansen Seat",
+  "title_vi": "Ngồi nhầm ghế đặt trước trên tàu Shinkansen",
+  "output_name": "ep14_reserved_seat_pov3d",
+  "scene_html": "pov3d_scenes/ep14_shinkansen_car.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "自由",
+      "kana": "じゆう",
+      "romaji": "jiyuu",
+      "meaning": "UNRESERVED",
+      "mnemonic": "自 = self + 由 = reason → sit freely"
+    },
+    {
+      "kanji": "指定",
+      "kana": "してい",
+      "romaji": "shitei",
+      "meaning": "RESERVED",
+      "mnemonic": "指 = finger + 定 = fixed → seat pointed out for someone"
+    }
+  ],
+  "location": {
+    "venue": "Shinkansen Passenger Car",
+    "layout": "Bright wide Shinkansen car interior (aisle view, rows of blue seats), digital door display reading 指定席 in orange, window with Mt. Fuji passing outside",
+    "camera_style": "Settle into a window seat -> passenger stops in aisle holding ticket -> zoom out to door display 指定席 -> stand up apologizing -> walk to 自由席 car",
+    "lighting": "Bright midday sun through big windows + Mt. Fuji blue sky",
+    "palette": [
+      "#e0f2fe",
+      "#1e3a8a",
+      "#ea580c",
+      "#f8fafc"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Ticket Holder",
+      "outfitStyle": "salaryman",
+      "hatStyle": "cap_baseball",
+      "outfitColor": "#334155",
+      "reaction": "polite bow showing ticket -> grateful smile"
+    },
+    {
+      "role": "Train Attendant With Cart",
+      "outfitStyle": "clerk",
+      "hairStyle": "f_bun",
+      "outfitColor": "#be185d",
+      "reaction": "pauses cart, gestures toward 自由席 cars"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: A stranger on the Shinkansen says 'excuse me…'",
+    "mistake_en": "You take a comfy window seat in the 指定席 car with an unreserved ticket!",
+    "mistake_vi": "Ngồi ghế cạnh cửa sổ trong toa 指定席 dù cầm vé ghế tự do!",
+    "npc_line": {
+      "jp": "すみません、そこ私の席なんですが…",
+      "romaji": "Sumimasen, soko watashi no seki nan desu ga…",
+      "en": "Excuse me, that's my seat…",
+      "vi": "Xin lỗi, đó là ghế của tôi ạ…"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-KeitaNeural",
+    "narration_lines": [
+      "POV: first Shinkansen ride, perfect window seat, Mount Fuji outside!",
+      "Oops! 指定 is finger plus fixed — reserved. 自由 means free — unreserved!",
+      "Walk to the 自由席 cars — any empty seat is yours!",
+      "Remember: 指定 reserved, 自由 unreserved!"
+    ],
+    "npc_jp_line": "すみません、そこ私の席なんですが…"
+  },
+  "sfx": [
+    "record_scratch",
+    "pop_card",
+    "ic_card_ping"
+  ],
+  "caption": {
+    "en": "POV: A stranger on the Shinkansen says 'excuse me…' 😳🇯🇵\n\nShinkansen cars are labeled 指定席 (reserved) or 自由席 (unreserved):\n• 自由 (jiyuu) = UNRESERVED: 自 = self + 由 = reason → sit freely\n• 指定 (shitei) = RESERVED: 指 = finger + 定 = fixed → seat pointed out for someone\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #shinkansen #japantravel #japantips",
+    "vi_explanation": "Tiêu đề: Một người lạ trên Shinkansen nói 'xin lỗi…'\n- 自由 (じゆう / jiyuu) = UNRESERVED: 自 = tự + 由 = do → ngồi tự do\n- 指定 (してい / shitei) = RESERVED: 指 = ngón tay + 定 = định → ghế đã chỉ định cho người khác\n- Thoại NPC: すみません、そこ私の席なんですが… (Sumimasen, soko watashi no seki nan desu ga…) = Xin lỗi, đó là ghế của tôi ạ…\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

@@ -26,10 +26,12 @@ _Last updated: 2026-12-12_
 | 04 | 冷 / 温 (Cold / Hot) | `ep04_vending_machine.html` | ✅ Rendered (`output/ep04_cold_hot_pov3d.mp4`) |
 | 05 | 開 / 閉 (Open / Close) | `ep05_elevator.html` | ✅ Rendered (`output/ep05_open_close_pov3d.mp4`) |
 | 06 | 無料 / 有料 (Free / Paid) | `ep06_self_checkout.html` | 🟡 Scene built & pushed — **needs local GPU render** |
-| 07 | 辛 / 甘 (Spicy / Sweet) | — | ⏭️ **Next to build** — Cozy Tokyo Curry Shop (warm lunchtime sun) |
-| 08–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
+| 07 | 空き / 使用中 (Vacant / Occupied) | — | ⏭️ **Next to build** — Mall restroom door (`scripts/ep07_vacant_occupied.json`) |
+| 08–16 | High-stakes set, see `scripts/NEXT_10_HIGH_STAKES.md` | — | ⬜ Scripts written, scenes not built |
+| 17–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
 
 - **Render Ep 06 now:** `.\.venv\Scripts\python.exe render_pov3d.py scripts\ep06_free_paid.json`
+- **Topic rule (from Ep01–06 data):** pick high-stakes mistakes (embarrassment, privacy, fines, refusal, getting stranded), hide the outcome in the hook, and end every caption with a comment question.
 - **Format to reuse:** Ep 03's viral 4-act structure (WRONG WAY / RIGHT WAY stamps, VHS rewind, dark-grid explanation, Act 4 ≈ 3.5s).
 
 ---

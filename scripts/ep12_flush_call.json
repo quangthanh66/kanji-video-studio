@@ -1,0 +1,99 @@
+{
+  "id": "ep12",
+  "day": 12,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Pressing the Emergency Call Button Instead of Flush",
+  "title_vi": "Bấm nhầm nút gọi khẩn cấp trong WC vì tưởng là nút xả",
+  "output_name": "ep12_flush_call_pov3d",
+  "scene_html": "pov3d_scenes/ep12_toilet_panel.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "流す",
+      "kana": "ながす",
+      "romaji": "nagasu",
+      "meaning": "FLUSH",
+      "mnemonic": "流 has 氵 (water) → water flowing away"
+    },
+    {
+      "kanji": "呼出",
+      "kana": "よびだし",
+      "romaji": "yobidashi",
+      "meaning": "CALL STAFF",
+      "mnemonic": "呼 has 口 (mouth) → calling someone out"
+    }
+  ],
+  "location": {
+    "venue": "Modern Station Restroom Wash Area",
+    "layout": "Spacious 8m bright wash area outside the stalls, large wall-mounted toilet control panel shown as an oversized display replica with blue 流す and red 呼出 buttons, sinks and mirrors",
+    "camera_style": "Step to panel -> press big RED 呼出 -> red strobe + alarm, speaker crackles -> attendant hurries in -> pan to blue 流す, press -> calm water swirl chime",
+    "lighting": "Crisp cool blue-white LED + soft teal accent strips",
+    "palette": [
+      "#e8f1f8",
+      "#1d70b8",
+      "#d62828",
+      "#90e0ef"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Station Attendant",
+      "outfitStyle": "clerk",
+      "hatStyle": "cap_clerk",
+      "outfitColor": "#1f3b63",
+      "reaction": "hurries in worried -> relieved laugh and points to blue button"
+    },
+    {
+      "role": "Cleaning Staff",
+      "outfitStyle": "casual",
+      "hairStyle": "f_bun",
+      "outfitColor": "#5f7f6f",
+      "reaction": "looks up from mop, amused smile"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: You press one button in a Japanese toilet and staff come running",
+    "mistake_en": "You press the big red 呼出 button thinking it flushes — an alarm starts ringing!",
+    "mistake_vi": "Bấm nút đỏ 呼出 tưởng là nút xả — chuông báo động reo lên!",
+    "npc_line": {
+      "jp": "どうされましたか？大丈夫ですか？",
+      "romaji": "Dou saremashita ka? Daijoubu desu ka?",
+      "en": "What happened? Are you okay?",
+      "vi": "Có chuyện gì vậy ạ? Quý khách ổn chứ?"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: a Japanese toilet panel full of buttons, and you press the big red one!",
+      "Wrong one! 呼出 has a mouth — it calls staff. 流す has water — that's flush!",
+      "Blue 流す, water flows — no alarm, no running staff!",
+      "Remember: 流す flush, 呼出 call!"
+    ],
+    "npc_jp_line": "どうされましたか？大丈夫ですか？"
+  },
+  "sfx": [
+    "gate_error_beep",
+    "pop_card",
+    "water_chime"
+  ],
+  "caption": {
+    "en": "POV: You press one button in a Japanese toilet and staff come running 😳🇯🇵\n\nJapanese toilet panels have a flush button and an emergency call button:\n• 流す (nagasu) = FLUSH: 流 has 氵 (water) → water flowing away\n• 呼出 (yobidashi) = CALL STAFF: 呼 has 口 (mouth) → calling someone out\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #japantoilet #japantravel #japantips",
+    "vi_explanation": "Tiêu đề: Bấm một nút trong WC Nhật và nhân viên chạy tới\n- 流す (ながす / nagasu) = FLUSH: 流 có bộ 氵 (nước) → nước chảy đi\n- 呼出 (よびだし / yobidashi) = CALL STAFF: 呼 có bộ 口 (miệng) → gọi người tới\n- Thoại NPC: どうされましたか？大丈夫ですか？ (Dou saremashita ka? Daijoubu desu ka?) = Có chuyện gì vậy ạ? Quý khách ổn chứ?\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "id": "ep15",
+  "day": 15,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Boarding the Express That Skips Your Station",
+  "title_vi": "Lên nhầm tàu tốc hành không dừng ở ga của mình",
+  "output_name": "ep15_express_local_pov3d",
+  "scene_html": "pov3d_scenes/ep15_express_train.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "各停",
+      "kana": "かくてい",
+      "romaji": "kakutei",
+      "meaning": "LOCAL",
+      "mnemonic": "各 = each + 停 = stop → stops at every station"
+    },
+    {
+      "kanji": "特急",
+      "kana": "とっきゅう",
+      "romaji": "tokkyuu",
+      "meaning": "EXPRESS",
+      "mnemonic": "特 = special + 急 = hurry → skips small stations"
+    }
+  ],
+  "location": {
+    "venue": "Suburban Train Car at Sunset",
+    "layout": "Wide open commuter car interior, LED door display showing red 特急, long bench seats, big windows with your station platform rushing past",
+    "camera_style": "Relax in seat -> your station's sign blurs past the window -> display says 特急 -> NPC passenger explains -> cut to correct gray 各停 sign on platform board",
+    "lighting": "Golden-orange sunset light streaming across the car",
+    "palette": [
+      "#fff4e6",
+      "#f77f00",
+      "#d62828",
+      "#6c757d"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Commuter Reading",
+      "outfitStyle": "salaryman",
+      "hatStyle": "beanie",
+      "outfitColor": "#2f3e46",
+      "reaction": "looks up, gently shakes head and points at display"
+    },
+    {
+      "role": "Student Passenger",
+      "outfitStyle": "hoodie",
+      "hairStyle": "f_long",
+      "outfitColor": "#264653",
+      "reaction": "sympathetic wince -> encouraging wave"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Your train flies past your station and doesn't stop for 40 minutes",
+    "mistake_en": "You hop on the first train — a red 特急 that skips your station!",
+    "mistake_vi": "Nhảy lên chuyến đến đầu tiên — tàu 特急 màu đỏ bỏ qua ga của bạn!",
+    "npc_line": {
+      "jp": "この電車、次の駅には止まりませんよ。",
+      "romaji": "Kono densha, tsugi no eki ni wa tomarimasen yo.",
+      "en": "This train won't stop at the next station.",
+      "vi": "Tàu này không dừng ở ga tiếp theo đâu."
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: you jump on the first train, and your station flies right past the window!",
+      "Check the color! 特急 is special plus hurry — express. 各停 is each plus stop — local!",
+      "Small station? Take the gray 各停 — it stops everywhere!",
+      "Remember: 特急 express, 各停 local!"
+    ],
+    "npc_jp_line": "この電車、次の駅には止まりませんよ。"
+  },
+  "sfx": [
+    "gate_error_beep",
+    "pop_card",
+    "ic_card_ping"
+  ],
+  "caption": {
+    "en": "POV: Your train flies past your station and doesn't stop for 40 minutes 😭🇯🇵\n\nJapanese trains on the same track can be 特急 (express) or 各停 (local):\n• 各停 (kakutei) = LOCAL: 各 = each + 停 = stop → stops at every station\n• 特急 (tokkyuu) = EXPRESS: 特 = special + 急 = hurry → skips small stations\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #japantrain #japantravel #japantips",
+    "vi_explanation": "Tiêu đề: Tàu lướt qua ga của bạn và 40 phút sau mới dừng\n- 各停 (かくてい / kakutei) = LOCAL: 各 = mỗi + 停 = dừng → dừng mọi ga\n- 特急 (とっきゅう / tokkyuu) = EXPRESS: 特 = đặc biệt + 急 = gấp → bỏ qua ga nhỏ\n- Thoại NPC: この電車、次の駅には止まりませんよ。 (Kono densha, tsugi no eki ni wa tomarimasen yo.) = Tàu này không dừng ở ga tiếp theo đâu.\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

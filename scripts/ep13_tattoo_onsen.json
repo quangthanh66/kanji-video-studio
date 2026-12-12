@@ -1,0 +1,99 @@
+{
+  "id": "ep13",
+  "day": 13,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Turned Away at the Onsen Because of a Tattoo",
+  "title_vi": "Có hình xăm, bị từ chối ở quầy onsen và cứu vãn bằng bể riêng",
+  "output_name": "ep13_tattoo_onsen_pov3d",
+  "scene_html": "pov3d_scenes/ep13_tattoo_onsen.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "貸切",
+      "kana": "かしきり",
+      "romaji": "kashikiri",
+      "meaning": "PRIVATE BATH",
+      "mnemonic": "貸 = rent + 切 = cut off → rented just for you"
+    },
+    {
+      "kanji": "刺青",
+      "kana": "いれずみ",
+      "romaji": "irezumi",
+      "meaning": "TATTOO",
+      "mnemonic": "刺 = pierce + 青 = blue → blue ink pierced in"
+    }
+  ],
+  "location": {
+    "venue": "Snowy Mountain Onsen Reception",
+    "layout": "Spacious 10m timber reception hall, front desk with sign 刺青・タトゥーお断り, side corridor with wooden sign 貸切風呂 leading to a private bath door, snow visible through tall windows",
+    "camera_style": "Approach desk, sleeve slips showing tattoo -> receptionist apologizes, points at sign -> pan to 貸切風呂 corridor -> key handed over, steam rises",
+    "lighting": "Bright snowy daylight through tall windows + warm lantern steam glow",
+    "palette": [
+      "#f1f5f9",
+      "#7f1d1d",
+      "#1e40af",
+      "#c08457"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Onsen Receptionist",
+      "outfitStyle": "clerk",
+      "hairStyle": "f_long",
+      "outfitColor": "#7c4a2d",
+      "reaction": "apologetic bow -> brightens, offers private-bath key"
+    },
+    {
+      "role": "Guest With Towel",
+      "outfitStyle": "casual",
+      "hatStyle": "beanie",
+      "outfitColor": "#3b6e8f",
+      "reaction": "walks past drying hair, gives thumbs up"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Your onsen trip ends at the front desk because of 2 kanji",
+    "mistake_en": "You walk up to the onsen desk with your tattoo showing — past the 刺青お断り sign!",
+    "mistake_vi": "Đi tới quầy onsen để lộ hình xăm — lướt qua biển 刺青お断り!",
+    "npc_line": {
+      "jp": "申し訳ございません、タトゥーの方はご入浴いただけません。",
+      "romaji": "Moushiwake gozaimasen, tatuu no kata wa go-nyuuyoku itadakemasen.",
+      "en": "So sorry, guests with tattoos can't use the bath.",
+      "vi": "Thành thật xin lỗi, khách có hình xăm không thể vào tắm ạ."
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: you finally reach a snowy onsen, and the front desk stops you!",
+      "See the sign! 刺青 is pierce plus blue — tattoo. Many public baths refuse them!",
+      "Ask for 貸切 — a private bath, rented just for you!",
+      "Remember: 刺青 tattoo, 貸切 private bath!"
+    ],
+    "npc_jp_line": "申し訳ございません、タトゥーの方はご入浴いただけません。"
+  },
+  "sfx": [
+    "record_scratch",
+    "pop_card",
+    "water_chime"
+  ],
+  "caption": {
+    "en": "POV: Your onsen trip ends at the front desk because of 2 kanji 😭🇯🇵\n\nMany Japanese onsen still post 刺青お断り (no tattoos). The fix is one word:\n• 貸切 (kashikiri) = PRIVATE BATH: 貸 = rent + 切 = cut off → rented just for you\n• 刺青 (irezumi) = TATTOO: 刺 = pierce + 青 = blue → blue ink pierced in\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #onsen #japantravel #japantips",
+    "vi_explanation": "Tiêu đề: Chuyến đi onsen kết thúc ngay ở quầy lễ tân vì 2 chữ Kanji\n- 貸切 (かしきり / kashikiri) = PRIVATE BATH: 貸 = cho thuê + 切 = cắt riêng → thuê trọn riêng\n- 刺青 (いれずみ / irezumi) = TATTOO: 刺 = đâm + 青 = xanh → mực xanh đâm vào da\n- Thoại NPC: 申し訳ございません、タトゥーの方はご入浴いただけません。 (Moushiwake gozaimasen, tatuu no kata wa go-nyuuyoku itadakemasen.) = Thành thật xin lỗi, khách có hình xăm không thể vào tắm ạ.\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

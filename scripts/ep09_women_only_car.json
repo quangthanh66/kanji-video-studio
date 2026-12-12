@@ -1,0 +1,99 @@
+{
+  "id": "ep09",
+  "day": 9,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Boarding the Women-Only Train Car by Mistake",
+  "title_vi": "Khách nam lên nhầm toa dành riêng cho phụ nữ giờ cao điểm",
+  "output_name": "ep09_women_only_car_pov3d",
+  "scene_html": "pov3d_scenes/ep09_women_only_car.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "女性",
+      "kana": "じょせい",
+      "romaji": "josei",
+      "meaning": "WOMEN",
+      "mnemonic": "女 = woman (from Ep 03!) + 性 = gender"
+    },
+    {
+      "kanji": "専用",
+      "kana": "せんよう",
+      "romaji": "senyou",
+      "meaning": "ONLY",
+      "mnemonic": "専 = exclusive + 用 = use → for them only"
+    }
+  ],
+  "location": {
+    "venue": "Tokyo Commuter Platform at Rush Hour",
+    "layout": "Wide 11m open platform, pink 女性専用車両 floor marking and hanging sign in front of a train door, other doors with normal markings, station attendant near pillar",
+    "camera_style": "Walk along platform -> stop on PINK marking, train doors open -> passengers inside glance over -> attendant waves you two doors down -> board normal car",
+    "lighting": "Soft pink-gold early-morning sun across the platform + cool LED canopy strips",
+    "palette": [
+      "#fde2e4",
+      "#e75480",
+      "#2b4c7e",
+      "#f6f1e7"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Station Attendant",
+      "outfitStyle": "clerk",
+      "hatStyle": "cap_clerk",
+      "outfitColor": "#1f3b63",
+      "reaction": "blows soft whistle, polite wave toward next car"
+    },
+    {
+      "role": "Commuter in Women-Only Car",
+      "outfitStyle": "salaryman",
+      "hairStyle": "f_long",
+      "outfitColor": "#b5838d",
+      "reaction": "surprised look -> small polite nod"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: You board a train in Tokyo and every passenger stares at you",
+    "mistake_en": "You line up on the pink marking without reading 女性専用 — it's the women-only car!",
+    "mistake_vi": "Xếp hàng ở vạch hồng mà không đọc 女性専用 — đó là toa dành riêng cho phụ nữ!",
+    "npc_line": {
+      "jp": "すみません、こちらは女性専用車両です。",
+      "romaji": "Sumimasen, kochira wa josei senyou sharyou desu.",
+      "en": "Excuse me, this is the women-only car.",
+      "vi": "Xin lỗi, đây là toa dành riêng cho phụ nữ."
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-KeitaNeural",
+    "narration_lines": [
+      "POV: rush hour in Tokyo, and you step onto the pink spot on the platform!",
+      "Look! 女性 has 女 — woman, from the onsen episode! 専用 means only. Women only!",
+      "Move two doors down to a regular car — easy fix!",
+      "Remember: 女性専用, women only!"
+    ],
+    "npc_jp_line": "すみません、こちらは女性専用車両です。"
+  },
+  "sfx": [
+    "gate_error_beep",
+    "pop_card",
+    "ic_card_ping"
+  ],
+  "caption": {
+    "en": "POV: You board a train in Tokyo and every passenger stares at you 😳🇯🇵\n\nDuring rush hour, some Japanese trains have a car marked 女性専用:\n• 女性 (josei) = WOMEN: 女 = woman (from Ep 03!) + 性 = gender\n• 専用 (senyou) = ONLY: 専 = exclusive + 用 = use → for them only\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #tokyotrain #japantravel #japantips",
+    "vi_explanation": "Tiêu đề: Bạn lên tàu ở Tokyo và cả toa đều nhìn bạn\n- 女性 (じょせい / josei) = WOMEN: 女 = phụ nữ (đã học ở Ep03!) + 性 = giới\n- 専用 (せんよう / senyou) = ONLY: 専 = riêng + 用 = dùng → chỉ dành riêng\n- Thoại NPC: すみません、こちらは女性専用車両です。 (Sumimasen, kochira wa josei senyou sharyou desu.) = Xin lỗi, đây là toa dành riêng cho phụ nữ.\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

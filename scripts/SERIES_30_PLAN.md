@@ -12,6 +12,8 @@ Mỗi ngày xuất **1 tập** từ `ep01` đến `ep30`. Kể cả khi lặp nh
 
 ## Danh sách 30 tập
 
+> **Cập nhật 2026-12-12:** Ep07–Ep16 (🔥) đã được thay bằng 10 chủ đề "nặng đô" (hậu quả lớn) theo bài học từ Ep03. Chi tiết: `scripts/NEXT_10_HIGH_STAKES.md`. Kịch bản cũ Ep07–16 (cà ri, ramen, thang cuốn…) được giữ ở `scripts/backlog/`.
+
 | Tập | File kịch bản | Cặp Kanji | Tình huống đời thường | Địa điểm & Bố cục / Ánh sáng |
 |---:|---|---|---|---|
 | 01 | `scripts/ep01_pull_push.json` | **引 / 押** (PULL / PUSH) | Đẩy nhầm cửa KÉO ở cửa hàng tiện lợi Tokyo | Tokyo Konbini Entrance — Bright Tokyo morning daylight (#cde8ff sky, warm sun) |
@@ -20,16 +22,16 @@ Mỗi ngày xuất **1 tập** từ `ep01` đến `ep30`. Kể cả khi lặp nh
 | 04 | `scripts/ep04_cold_hot.json` | **冷 / 温** (COLD / HOT / WARM) | Mua nhầm cà phê lạnh cóng giữa sáng mùa đông | Tokyo Winter Street Vending Machine — Crisp pale-blue winter morning sunlight with soft long shadows |
 | 05 | `scripts/ep05_open_close.json` | **開 / 閉** (OPEN / CLOSE) | Bấm nhầm nút ĐÓNG cửa thang máy ngay trước mặt người khác | Department Store Glass Elevator — Bright warm luxury mall skylight + soft elevator ceiling glow |
 | 06 | `scripts/ep06_free_paid.json` | **無料 / 有料** (FREE / PAID) | Lấy túi tính phí ở quầy tự thanh toán vì tưởng miễn phí | Japanese Supermarket Self-Checkout — Clean bright supermarket daylight-white overhead lighting |
-| 07 | `scripts/ep07_spicy_sweet.json` | **辛 / 甘** (SPICY / SWEET) | Bấm nhầm cà ri siêu cay vì tưởng vị ngọt dịu | Cozy Tokyo Curry Shop Entrance — Warm lunchtime sunlight streaming through front windows |
-| 08 | `scripts/ep08_large_small.json` | **大 / 小** (LARGE / SMALL) | Gọi nhầm tô Ramen khổng lồ khi chỉ định ăn nhẹ | Open-Kitchen Ramen Shop Interior — Cozy golden evening glow with warm counter spotlights |
-| 09 | `scripts/ep09_left_right.json` | **左 / 右** (LEFT / RIGHT) | Đứng nhầm làn đi bộ trên thang cuốn Tokyo | Airy Tokyo Station Escalator Hall — Bright natural skylight streaming through station glass roof |
-| 10 | `scripts/ep10_stop_go.json` | **止 / 行** (STOP / GO) | Bước xuống vạch qua đường ngay biển báo DỪNG | Wide Sunny Tokyo Street Crosswalk — Crisp bright midday sunshine with clean architectural shadows |
-| 11 | `scripts/ep11_full_vacant.json` | **空 / 満** (VACANT / EMPTY / FULL / OCCUPIED) | Giật mạnh cửa nhà vệ sinh đang có người (満 / 空) | Modern Mall Restroom Corridor — Clean bright warm-white boutique mall lighting |
-| 12 | `scripts/ep12_up_down.json` | **上 / 下** (UP / ABOVE / DOWN / BELOW) | Đi nhầm cầu thang XUỐNG khi sân ga ở tầng TRÊN | Multi-Level Train Station Atrium — Golden afternoon sun through high station glass windows |
-| 13 | `scripts/ep13_new_old.json` | **新 / 古** (NEW / OLD / USED) | Tìm truyện Manga mới ra trong khu sách CŨ | Spacious Tokyo Bookstore — Cozy rainy-afternoon warm pendant lamps + soft window glow |
-| 14 | `scripts/ep14_buy_sell.json` | **買 / 売** (BUY / SELL) | Xếp hàng nhầm quầy THU MUA khi muốn MUA game ở Akihabara | Akihabara Retro Game Shop — Vibrant bright Akihabara indoor lighting with playful colorful shelves |
-| 15 | `scripts/ep15_drink_eat.json` | **飲 / 食** (DRINK / EAT) | Bấm nhầm tab ĐỒ ĂN khi đang tìm gọi ĐỒ UỐNG trên máy tính bảng | Spacious Japanese Family Restaurant Booth — Warm cozy evening restaurant lighting with sunlit-style ceiling glow |
-| 16 | `scripts/ep16_inside_outside.json` | **内 / 外** (INSIDE (Dine-in) / OUTSIDE (Takeout)) | Chọn nhầm ăn TẠI CHỖ (内) hay MANG VỀ (外) ở tiệm bánh Nhật | Sunlit Tokyo Bakery Café — Golden morning bakery sunlight with warm pastry glow |
+| 07 | `scripts/ep07_vacant_occupied.json` | **空き / 使用中** (VACANT / OCCUPIED) | 🔥 Kéo cửa WC trong khi khoá đang báo 使用中 (có người) | Upscale Mall Restroom Corridor — Soft warm-white boutique mall downlights + glossy floor reflections |
+| 08 | `scripts/ep08_shoes_off.json` | **土足 / 厳禁** (SHOES ON / STRICTLY BANNED) | 🔥 Đi nguyên giày bước lên chiếu tatami ở ryokan | Traditional Ryokan Entrance & Tatami Hall — Late-afternoon sun through shoji paper screens + warm cedar glow |
+| 09 | `scripts/ep09_women_only_car.json` | **女性 / 専用** (WOMEN / ONLY) | 🔥 Khách nam lên nhầm toa dành riêng cho phụ nữ giờ cao điểm | Tokyo Commuter Platform at Rush Hour — Soft pink-gold early-morning sun across the platform + cool LED canopy strips |
+| 10 | `scripts/ep10_no_photos.json` | **撮影 / 禁止** (PHOTOS / BANNED) | 🔥 Giơ điện thoại chụp ảnh trong hẻm tư nhân ở Gion, Kyoto | Kyoto Gion-Style Private Alley — Deep blue dusk sky + warm amber paper lantern glow |
+| 11 | `scripts/ep11_last_train.json` | **始発 / 終電** (FIRST TRAIN / LAST TRAIN) | 🔥 Đến ga lúc 0:05, lỡ chuyến tàu cuối ở Tokyo | Empty Night Train Platform — Cold blue-teal neon night + warm vending machine glow |
+| 12 | `scripts/ep12_flush_call.json` | **流す / 呼出** (FLUSH / CALL STAFF) | 🔥 Bấm nhầm nút gọi khẩn cấp trong WC vì tưởng là nút xả | Modern Station Restroom Wash Area — Crisp cool blue-white LED + soft teal accent strips |
+| 13 | `scripts/ep13_tattoo_onsen.json` | **貸切 / 刺青** (PRIVATE BATH / TATTOO) | 🔥 Có hình xăm, bị từ chối ở quầy onsen và cứu vãn bằng bể riêng | Snowy Mountain Onsen Reception — Bright snowy daylight through tall windows + warm lantern steam glow |
+| 14 | `scripts/ep14_reserved_seat.json` | **自由 / 指定** (UNRESERVED / RESERVED) | 🔥 Ngồi nhầm ghế đặt trước trên tàu Shinkansen | Shinkansen Passenger Car — Bright midday sun through big windows + Mt. Fuji blue sky |
+| 15 | `scripts/ep15_express_local.json` | **各停 / 特急** (LOCAL / EXPRESS) | 🔥 Lên nhầm tàu tốc hành không dừng ở ga của mình | Suburban Train Car at Sunset — Golden-orange sunset light streaming across the car |
+| 16 | `scripts/ep16_trash_sorting.json` | **不燃 / 可燃** (NON-BURNABLE / BURNABLE) | 🔥 Vứt chai lọ vào điểm rác cháy được ở khu dân cư | Residential Trash Collection Point — Soft early-morning slanted sun + pastel house walls |
 | 17 | `scripts/ep17_fast_slow.json` | **早 / 遅** (EARLY / FAST / LATE / SLOW) | Phân biệt SỚM / NHANH (早) và CHẬM / MUỘN (遅) ở sân ga tàu | Open-Air JR Train Platform — Golden late-afternoon sky with warm sunlight across platform |
 | 18 | `scripts/ep18_white_black.json` | **白 / 黒** (WHITE / BLACK) | Chọn nhầm kem mè đen (黒) khi muốn ăn kem vani trắng (白) | Kyoto Street Soft-Serve Stand — Warm sunny Kyoto afternoon with soft wooden eaves shadows |
 | 19 | `scripts/ep19_yen_discount.json` | **円 / 割引** (YEN / DISCOUNT) | Nhận ra tem GIẢM GIÁ (割引 / 半額) ở quầy cơm hộp siêu thị lúc 7 giờ tối | Supermarket Evening Bento Showcase — Crisp bright supermarket evening lights with warm food-case glow |

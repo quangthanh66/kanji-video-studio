@@ -1,0 +1,99 @@
+{
+  "id": "ep16",
+  "day": 16,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Throwing Bottles Into Burnable Trash",
+  "title_vi": "Vứt chai lọ vào điểm rác cháy được ở khu dân cư",
+  "output_name": "ep16_trash_sorting_pov3d",
+  "scene_html": "pov3d_scenes/ep16_trash_station.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "不燃",
+      "kana": "ふねん",
+      "romaji": "funen",
+      "meaning": "NON-BURNABLE",
+      "mnemonic": "不 = not + 燃 = burn → can't go in the fire"
+    },
+    {
+      "kanji": "可燃",
+      "kana": "かねん",
+      "romaji": "kanen",
+      "meaning": "BURNABLE",
+      "mnemonic": "可 = can + 燃 has 火 (fire) → it burns"
+    }
+  ],
+  "location": {
+    "venue": "Residential Trash Collection Point",
+    "layout": "Wide 9m quiet residential street corner, net-covered collection cage with two big boards 可燃ごみ (red) and 不燃ごみ (blue) with weekday schedule, low houses and potted plants",
+    "camera_style": "Drop clinking bag of bottles at 可燃 board -> next morning bag sits at your door with yellow warning sticker -> neighbor points at board -> re-sort to 不燃 day",
+    "lighting": "Soft early-morning slanted sun + pastel house walls",
+    "palette": [
+      "#fefae0",
+      "#bc4749",
+      "#386641",
+      "#a7c957"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Neighborhood Resident",
+      "outfitStyle": "casual",
+      "hairStyle": "f_bun",
+      "outfitColor": "#606c38",
+      "reaction": "holds up stickered bag, friendly but firm -> smiles and bows"
+    },
+    {
+      "role": "Neighbor Watering Plants",
+      "outfitStyle": "casual",
+      "hatStyle": "bucket",
+      "outfitColor": "#8d6e63",
+      "reaction": "looks over the fence, small wave"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: Your Japanese neighbors returned your trash… with a sticker",
+    "mistake_en": "You toss a bag of glass bottles on 可燃 day — it comes back with a warning sticker!",
+    "mistake_vi": "Vứt túi chai thuỷ tinh vào ngày rác 可燃 — túi bị dán sticker cảnh báo trả lại!",
+    "npc_line": {
+      "jp": "これ、今日のゴミじゃないですよ。",
+      "romaji": "Kore, kyou no gomi ja nai desu yo.",
+      "en": "This isn't today's trash.",
+      "vi": "Cái này không phải rác của hôm nay đâu."
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: your first trash day in Japan, and your bag comes back with a sticker!",
+      "Look! 可燃 is can plus burn — burnable. 不燃 is not plus burn — bottles go here!",
+      "Right bag, right day — no more stickers!",
+      "Remember: 可燃 burnable, 不燃 non-burnable!"
+    ],
+    "npc_jp_line": "これ、今日のゴミじゃないですよ。"
+  },
+  "sfx": [
+    "door_thud",
+    "pop_card",
+    "water_chime"
+  ],
+  "caption": {
+    "en": "POV: Your Japanese neighbors returned your trash… with a sticker 😭🇯🇵\n\nIn Japan, trash is sorted by day. The two most common boards:\n• 不燃 (funen) = NON-BURNABLE: 不 = not + 燃 = burn → can't go in the fire\n• 可燃 (kanen) = BURNABLE: 可 = can + 燃 has 火 (fire) → it burns\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #lifeinjapan #japantips #japaneseculture",
+    "vi_explanation": "Tiêu đề: Hàng xóm Nhật trả lại túi rác của bạn… kèm sticker\n- 不燃 (ふねん / funen) = NON-BURNABLE: 不 = không + 燃 = cháy → không đốt được\n- 可燃 (かねん / kanen) = BURNABLE: 可 = có thể + 燃 có bộ 火 (lửa) → đốt được\n- Thoại NPC: これ、今日のゴミじゃないですよ。 (Kore, kyou no gomi ja nai desu yo.) = Cái này không phải rác của hôm nay đâu.\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

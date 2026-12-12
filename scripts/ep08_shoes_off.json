@@ -1,0 +1,100 @@
+{
+  "id": "ep08",
+  "day": 8,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Walking Onto Tatami With Your Shoes On",
+  "title_vi": "Đi nguyên giày bước lên chiếu tatami ở ryokan",
+  "output_name": "ep08_shoes_off_pov3d",
+  "scene_html": "pov3d_scenes/ep08_ryokan_genkan.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "土足",
+      "kana": "どそく",
+      "romaji": "dosoku",
+      "meaning": "SHOES ON",
+      "mnemonic": "土 = dirt + 足 = foot → dirty outdoor feet"
+    },
+    {
+      "kanji": "厳禁",
+      "kana": "げんきん",
+      "romaji": "genkin",
+      "meaning": "STRICTLY BANNED",
+      "mnemonic": "厳 = strict + 禁 = forbidden → absolutely not"
+    }
+  ],
+  "location": {
+    "venue": "Traditional Ryokan Entrance & Tatami Hall",
+    "layout": "Spacious 10m stone genkan with wooden step and shoe shelf on left, raised tatami hall with low tables beyond, big wooden sign 土足厳禁 on the step",
+    "camera_style": "Enter genkan -> step straight up onto tatami in sneakers -> whole hall goes silent -> pull back, shoes off onto shelf -> host bows",
+    "lighting": "Late-afternoon sun through shoji paper screens + warm cedar glow",
+    "palette": [
+      "#efe3c8",
+      "#4e6b3a",
+      "#9c2f2f",
+      "#6b4a2b"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Ryokan Host",
+      "outfitStyle": "clerk",
+      "hairStyle": "f_bun",
+      "outfitColor": "#6d3b47",
+      "reaction": "gasps and raises both hands -> gentle bow when shoes come off"
+    },
+    {
+      "role": "Guest at Low Table",
+      "outfitStyle": "casual",
+      "hatStyle": "beret",
+      "outfitColor": "#4a6a8a",
+      "reaction": "freezes with tea cup mid-air -> relieved smile"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: 3 steps into a Japanese inn and the whole room goes silent",
+    "mistake_en": "You step onto the tatami in your sneakers, walking right past the 土足厳禁 sign!",
+    "mistake_vi": "Đi nguyên giày thể thao lên chiếu tatami, lướt qua biển 土足厳禁!",
+    "npc_line": {
+      "jp": "あっ、お客様！靴を脱いでください！",
+      "romaji": "A, okyaku-sama! Kutsu o nuide kudasai!",
+      "en": "Oh, sir! Please take off your shoes!",
+      "vi": "Ôi quý khách! Xin hãy cởi giày ạ!"
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-NanamiNeural",
+    "narration_lines": [
+      "POV: your first Japanese inn, and you step onto the tatami with your shoes on!",
+      "Read the sign! 土足 is dirt plus foot — outdoor shoes. 厳禁 means strictly banned!",
+      "Shoes off at the step, slippers on — now you're welcome!",
+      "Remember: 土足厳禁, no shoes inside!"
+    ],
+    "npc_jp_line": "あっ、お客様！靴を脱いでください！"
+  },
+  "sfx": [
+    "record_scratch",
+    "wood_footsteps",
+    "pop_card",
+    "water_chime"
+  ],
+  "caption": {
+    "en": "POV: 3 steps into a Japanese inn and the whole room goes silent 😳🇯🇵\n\nThat sign at the entrance says 土足厳禁 — no outdoor shoes past this step:\n• 土足 (dosoku) = SHOES ON: 土 = dirt + 足 = foot → dirty outdoor feet\n• 厳禁 (genkin) = STRICTLY BANNED: 厳 = strict + 禁 = forbidden → absolutely not\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #ryokan #japantravel #japaneseculture",
+    "vi_explanation": "Tiêu đề: Bước 3 bước vào nhà nghỉ Nhật và cả phòng im bặt\n- 土足 (どそく / dosoku) = SHOES ON: 土 = đất + 足 = chân → chân dính đất (đi giày)\n- 厳禁 (げんきん / genkin) = STRICTLY BANNED: 厳 = nghiêm + 禁 = cấm → tuyệt đối cấm\n- Thoại NPC: あっ、お客様！靴を脱いでください！ (A, okyaku-sama! Kutsu o nuide kudasai!) = Ôi quý khách! Xin hãy cởi giày ạ!\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

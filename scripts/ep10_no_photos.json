@@ -1,0 +1,99 @@
+{
+  "id": "ep10",
+  "day": 10,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Taking a Photo in a Kyoto Private Alley",
+  "title_vi": "Giơ điện thoại chụp ảnh trong hẻm tư nhân ở Gion, Kyoto",
+  "output_name": "ep10_no_photos_pov3d",
+  "scene_html": "pov3d_scenes/ep10_kyoto_alley.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "撮影",
+      "kana": "さつえい",
+      "romaji": "satsuei",
+      "meaning": "PHOTOS",
+      "mnemonic": "撮 has 扌 (hand) → hand holding a camera"
+    },
+    {
+      "kanji": "禁止",
+      "kana": "きんし",
+      "romaji": "kinshi",
+      "meaning": "BANNED",
+      "mnemonic": "禁 = forbidden + 止 = stop → stop right there"
+    }
+  ],
+  "location": {
+    "venue": "Kyoto Gion-Style Private Alley",
+    "layout": "Wide 8m stone-paved lane between wooden machiya houses, paper lanterns, a large wooden sign 私道 撮影禁止 with a ¥10,000 notice at the alley mouth",
+    "camera_style": "Stroll in at dusk -> raise phone toward lantern-lit houses -> shopkeeper steps out -> pan to sign -> lower phone and enjoy with your eyes",
+    "lighting": "Deep blue dusk sky + warm amber paper lantern glow",
+    "palette": [
+      "#1e2a4a",
+      "#f4a259",
+      "#8c2f39",
+      "#e9dcc9"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Tea Shop Owner",
+      "outfitStyle": "casual",
+      "hatStyle": "bucket",
+      "outfitColor": "#5b3a29",
+      "reaction": "steps out, crosses arms in an X -> warm smile when phone goes down"
+    },
+    {
+      "role": "Local Walking By",
+      "outfitStyle": "clerk",
+      "hairStyle": "f_bun",
+      "outfitColor": "#3f6b5a",
+      "reaction": "glances at sign then at you -> nods"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: One photo in Kyoto that could cost you ¥10,000",
+    "mistake_en": "You raise your phone to snap the lantern-lit lane — right under the 撮影禁止 sign!",
+    "mistake_vi": "Giơ điện thoại chụp con hẻm đèn lồng — ngay dưới biển 撮影禁止!",
+    "npc_line": {
+      "jp": "すみません、ここは撮影禁止です。",
+      "romaji": "Sumimasen, koko wa satsuei kinshi desu.",
+      "en": "Sorry, no photos here.",
+      "vi": "Xin lỗi, ở đây cấm chụp ảnh."
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-KeitaNeural",
+    "narration_lines": [
+      "POV: a beautiful lantern alley in Kyoto, and you raise your phone!",
+      "Stop! 撮影 has the hand radical — taking photos. 禁止 means banned!",
+      "Phone down, enjoy the view — and keep your ten thousand yen!",
+      "Remember: 撮影禁止, no photos!"
+    ],
+    "npc_jp_line": "すみません、ここは撮影禁止です。"
+  },
+  "sfx": [
+    "record_scratch",
+    "pop_card",
+    "water_chime"
+  ],
+  "caption": {
+    "en": "POV: One photo in Kyoto that could cost you ¥10,000 😳🇯🇵\n\nSome private lanes in Kyoto's Gion area post 撮影禁止 signs warning of a fine:\n• 撮影 (satsuei) = PHOTOS: 撮 has 扌 (hand) → hand holding a camera\n• 禁止 (kinshi) = BANNED: 禁 = forbidden + 止 = stop → stop right there\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #kyoto #japantravel #japantips",
+    "vi_explanation": "Tiêu đề: Một tấm ảnh ở Kyoto có thể khiến bạn mất 10.000 yên\n- 撮影 (さつえい / satsuei) = PHOTOS: 撮 có bộ 扌 (tay) → tay cầm máy chụp\n- 禁止 (きんし / kinshi) = BANNED: 禁 = cấm + 止 = dừng → dừng lại ngay\n- Thoại NPC: すみません、ここは撮影禁止です。 (Sumimasen, koko wa satsuei kinshi desu.) = Xin lỗi, ở đây cấm chụp ảnh.\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

@@ -1,0 +1,99 @@
+{
+  "id": "ep11",
+  "day": 11,
+  "status": "planned",
+  "render_format": "ep3",
+  "stakes": "high",
+  "title": "Missing Tokyo's Last Train by 4 Minutes",
+  "title_vi": "Đến ga lúc 0:05, lỡ chuyến tàu cuối ở Tokyo",
+  "output_name": "ep11_last_train_pov3d",
+  "scene_html": "pov3d_scenes/ep11_last_train_platform.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 56,
+    "min_camera_to_npc_m": 2.6,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "kanji_pair": [
+    {
+      "kanji": "始発",
+      "kana": "しはつ",
+      "romaji": "shihatsu",
+      "meaning": "FIRST TRAIN",
+      "mnemonic": "始 = begin + 発 = depart → the day's first train"
+    },
+    {
+      "kanji": "終電",
+      "kana": "しゅうでん",
+      "romaji": "shuuden",
+      "meaning": "LAST TRAIN",
+      "mnemonic": "終 = end + 電 = electric train → the final one"
+    }
+  ],
+  "location": {
+    "venue": "Empty Night Train Platform",
+    "layout": "Wide 11m open-air platform, big departure board showing 終電 0:01 in red and 始発 5:00 below, shutter half-closing at stairs, vending machine glowing",
+    "camera_style": "Rush up stairs -> board shows red 終電 0:01, clock 0:05 -> tail lights fade -> attendant explains -> pan to 始発 5:00 and glowing vending machine",
+    "lighting": "Cold blue-teal neon night + warm vending machine glow",
+    "palette": [
+      "#0f1b2d",
+      "#2ec4b6",
+      "#e63946",
+      "#ffd166"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Night Station Attendant",
+      "outfitStyle": "clerk",
+      "hatStyle": "cap_clerk",
+      "outfitColor": "#22334d",
+      "reaction": "shakes head gently, points to 始発 line on board"
+    },
+    {
+      "role": "Fellow Late Traveler",
+      "outfitStyle": "casual",
+      "hairStyle": "f_long",
+      "outfitColor": "#6c757d",
+      "reaction": "sighs on bench -> waves you over to wait together"
+    }
+  ],
+  "story_beats": {
+    "hook_en": "POV: It's 12:05 AM in Tokyo and you learned this kanji too late",
+    "mistake_en": "You read the board too late — 終電 left at 0:01, four minutes ago!",
+    "mistake_vi": "Đọc bảng quá muộn — chuyến 終電 đã chạy lúc 0:01, cách đây 4 phút!",
+    "npc_line": {
+      "jp": "終電はもう出ました…始発は5時です。",
+      "romaji": "Shuuden wa mou demashita… shihatsu wa go-ji desu.",
+      "en": "The last train already left… the first one is at 5.",
+      "vi": "Chuyến cuối đã chạy rồi… chuyến đầu là 5 giờ."
+    }
+  },
+  "voice": {
+    "narrator_voice": "en-US-AvaMultilingualNeural",
+    "npc_voice": "ja-JP-KeitaNeural",
+    "narration_lines": [
+      "POV: midnight in Tokyo, and you run up to the platform at 12:05!",
+      "Too late! 終電 is end plus train — the last train. 始発 is begin plus depart — the first!",
+      "Check the 終電 time before dinner, and you'll never get stuck!",
+      "Remember: 終電 last, 始発 first!"
+    ],
+    "npc_jp_line": "終電はもう出ました…始発は5時です。"
+  },
+  "sfx": [
+    "gate_error_beep",
+    "pop_card",
+    "ic_card_ping"
+  ],
+  "caption": {
+    "en": "POV: It's 12:05 AM in Tokyo and you learned this kanji too late 😭🇯🇵\n\nMost Tokyo trains stop around midnight. The last one is called 終電:\n• 始発 (shihatsu) = FIRST TRAIN: 始 = begin + 発 = depart → the day's first train\n• 終電 (shuuden) = LAST TRAIN: 終 = end + 電 = electric train → the final one\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #tokyo #japantravel #japantips",
+    "vi_explanation": "Tiêu đề: 0:05 sáng ở Tokyo và bạn học chữ Kanji này quá muộn\n- 始発 (しはつ / shihatsu) = FIRST TRAIN: 始 = bắt đầu + 発 = xuất phát → chuyến đầu ngày\n- 終電 (しゅうでん / shuuden) = LAST TRAIN: 終 = kết thúc + 電 = tàu điện → chuyến cuối\n- Thoại NPC: 終電はもう出ました…始発は5時です。 (Shuuden wa mou demashita… shihatsu wa go-ji desu.) = Chuyến cuối đã chạy rồi… chuyến đầu là 5 giờ.\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}
