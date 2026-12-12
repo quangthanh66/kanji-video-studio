@@ -44,6 +44,7 @@ The full 30-day episode roadmap lives in `scripts/SERIES_30_PLAN.md` and `script
 4. **Bilingual Voice Standard:**
    - Narrator: `en-US-AvaMultilingualNeural` with native Japanese kana/kanji inline (fluent English + native Japanese pitch accent).
    - Japanese NPCs: `ja-JP-NanamiNeural` or `ja-JP-KeitaNeural`.
+   - **Format V2 (Ep08 onward, `render_format: "v2"`): no narrator at all.** Only BGM, SFX and Japanese NPC voices in speech bubbles with an English line. See `scripts/FORMAT_V2.md`.
 
 ---
 

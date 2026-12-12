@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 08: Ryokan Genkan (土足厳禁) — Format V2</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #efe3c8; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+
+// ============================================================
+// FORMAT V2 real-time timeline (renderAt(t) receives real seconds):
+//  0-4   WRONG: sneakers on tatami, muddy prints, host + guest gasp
+//  4-6   REWIND: camera flies back to the entrance (renderer adds VHS)
+//  6-12  enter stone genkan, host greets from the raised floor
+// 12-17  close-up of the 土足厳禁 sign (glow)
+// 17-24  shoes off, carried into the getabako shelf (toes out)
+// 24-30  slippers on, step up, walk the wooden hallway
+// 30-35  slippers off at the tatami edge, socks onto tatami
+// 35-44  wide tatami room: host bows, guest smiles (RIGHT WAY)
+// ============================================================
+const W = window.innerWidth || 1080;
+const H = window.innerHeight || 1920;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.02;
+document.body.appendChild(renderer.domElement);
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+const urlTheme = new URLSearchParams(window.location.search).get('theme') || 'japan_logic';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xefe3c8);
+scene.fog = new THREE.Fog(0xefe3c8, 16, 34);
+
+const camera = new THREE.PerspectiveCamera(57, W / H, 0.05, 60);
+scene.add(camera);
+
+scene.add(new THREE.HemisphereLight(0xfff3dc, 0xb59a72, 1.35));
+const sun = new THREE.DirectionalLight(0xffd29a, 1.05);   // late-afternoon sun through shoji
+sun.position.set(-5, 6.5, -4);
+sun.target.position.set(0, 0, 0);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.5, far: 30 });
+scene.add(sun, sun.target);
+const genkanLamp = new THREE.PointLight(0xffd9a8, 0.9, 10, 1.6);
+genkanLamp.position.set(0, 3.3, 4.0);
+scene.add(genkanLamp);
+const roomLamp = new THREE.PointLight(0xffe0b0, 0.7, 11, 1.5);
+roomLamp.position.set(0, 3.5, -3.6);
+scene.add(roomLamp);
+
+const JP_FONT = '"Yu Gothic", "YuGothic", "Meiryo", "Noto Sans CJK JP", sans-serif';
+const FH = 0.30;            // raised floor height (wood hallway + tatami)
+const STEP_Z = 2.0;         // edge of the raised floor (agari-kamachi)
+const TATAMI_Z = -0.8;      // tatami starts here (toward -z)
+const BACK_Z = -8.0;
+
+function tex(c, rx, ry) {
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
+  return t;
+}
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+let seed = 11;
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+
+// ---------- textures ----------
+function tatamiTex() {               // 1.8m x 1.8m tile: two mats side by side, dark heri borders
+  const [c, x] = canvas(512, 512);
+  x.fillStyle = '#c9c27f'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 512; i += 4) {
+    x.fillStyle = (i / 4) % 2 ? 'rgba(120,120,50,0.16)' : 'rgba(255,250,200,0.10)';
+    x.fillRect(i, 0, 2, 512);
+  }
+  x.fillStyle = '#2f3a2a';
+  x.fillRect(0, 0, 12, 512); x.fillRect(250, 0, 12, 512); x.fillRect(500, 0, 12, 512);
+  x.fillStyle = 'rgba(0,0,0,0.10)'; x.fillRect(0, 0, 512, 3); x.fillRect(0, 509, 512, 3);
+  return tex(c, 10 / 1.8, 7.2 / 1.8);
+}
+function woodTex(base, dark, rep) {
+  const [c, x] = canvas(512, 512);
+  x.fillStyle = base; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8; i++) { x.fillStyle = 'rgba(0,0,0,0.10)'; x.fillRect(0, i * 64, 512, 2); }
+  x.strokeStyle = dark; x.lineWidth = 1.5;
+  for (let i = 0; i < 40; i++) {
+    const y = rnd() * 512; x.beginPath(); x.moveTo(0, y);
+    for (let k = 0; k <= 8; k++) x.lineTo(k * 64, y + Math.sin(k + i) * 4);
+    x.stroke();
+  }
+  return tex(c, rep, rep);
+}
+function stoneTex() {
+  const [c, x] = canvas(512, 512);
+  x.fillStyle = '#8d8a84'; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const v = 132 + Math.floor(rnd() * 26);
+    x.fillStyle = `rgb(${v},${v - 3},${v - 8})`;
+    x.fillRect(i * 128 + 4, j * 128 + 4, 120, 120);
+  }
+  for (let i = 0; i < 900; i++) { x.fillStyle = `rgba(40,40,40,${rnd() * 0.18})`; x.fillRect(rnd() * 512, rnd() * 512, 2, 2); }
+  return tex(c, 6, 4);
+}
+function shojiTex(glow) {
+  const [c, x] = canvas(512, 512);
+  const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, glow ? '#fff4d8' : '#f6ecd6'); g.addColorStop(1, glow ? '#ffe6b5' : '#eadcc0');
+  x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+  x.fillStyle = '#7a5a3a';
+  for (let i = 0; i <= 4; i++) x.fillRect(i * 126, 0, 8, 512);
+  for (let j = 0; j <= 6; j++) x.fillRect(0, j * 84, 512, 7);
+  return tex(c, 1, 1);
+}
+function plasterTex() {
+  const [c, x] = canvas(256, 256);
+  x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 1400; i++) { x.fillStyle = `rgba(150,120,80,${rnd() * 0.10})`; x.fillRect(rnd() * 256, rnd() * 256, 2, 2); }
+  return tex(c, 4, 2);
+}
+function signTex(glow) {
+  const [c, x] = canvas(600, 820);
+  x.fillStyle = glow ? '#ffd84a' : '#5b3d24'; x.fillRect(0, 0, 600, 820);
+  x.fillStyle = '#f7efdc';
+  x.beginPath(); x.roundRect(28, 28, 544, 764, 18); x.fill();
+  if (glow) { x.strokeStyle = '#ffffff'; x.lineWidth = 10; x.beginPath(); x.roundRect(42, 42, 516, 736, 14); x.stroke(); }
+  x.fillStyle = '#b3261e';
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 210px ${JP_FONT}`;
+  x.fillText('土足', 300, 200, 500);
+  x.fillText('厳禁', 300, 430, 500);
+  x.fillStyle = '#2b2b2b';
+  x.font = `bold 54px ${JP_FONT}`;
+  x.fillText('どそくげんきん', 300, 590, 500);
+  x.font = `bold 40px "Segoe UI", Arial, sans-serif`;
+  x.fillText('NO SHOES', 300, 672, 500);
+  x.fillText('BEYOND THIS POINT', 300, 726, 500);
+  return tex(c);
+}
+function scrollTex() {
+  const [c, x] = canvas(200, 600);
+  x.fillStyle = '#efe6d0'; x.fillRect(0, 0, 200, 600);
+  x.fillStyle = '#6b4a2b'; x.fillRect(0, 0, 200, 24); x.fillRect(0, 576, 200, 24);
+  x.fillStyle = '#222'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 120px ${JP_FONT}`;
+  x.fillText('和', 100, 220); x.fillText('心', 100, 380);
+  return tex(c);
+}
+function printTex() {
+  const [c, x] = canvas(128, 256);
+  x.clearRect(0, 0, 128, 256);
+  x.fillStyle = 'rgba(92,62,34,0.85)';
+  x.beginPath(); x.ellipse(64, 80, 40, 66, 0, 0, Math.PI * 2); x.fill();
+  x.beginPath(); x.ellipse(64, 200, 32, 42, 0, 0, Math.PI * 2); x.fill();
+  x.fillStyle = 'rgba(239,227,200,0.55)';
+  for (let i = 0; i < 6; i++) x.fillRect(34, 40 + i * 16, 60, 5);
+  return tex(c);
+}
+function norenTex() {
+  const [c, x] = canvas(512, 256);
+  x.fillStyle = '#26365a'; x.fillRect(0, 0, 512, 256);
+  x.fillStyle = '#f5efe2'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 120px ${JP_FONT}`;
+  x.fillText('旅館', 256, 120);
+  x.fillStyle = '#efe3c8'; x.fillRect(254, 0, 4, 256);
+  return tex(c);
+}
+
+// ---------- materials ----------
+const M = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.85 }, o));
+const cedarMat = M({ map: woodTex('#a77a4e', 'rgba(90,55,25,0.25)', 2) });
+const darkWoodMat = M({ color: 0x5a3b22 });
+const midWoodMat = M({ color: 0x8a5f38 });
+const floorWoodMat = M({ map: woodTex('#b98a5a', 'rgba(90,55,25,0.22)', 4), roughness: 0.55 });
+const plasterMat = M({ map: plasterTex() });
+const shojiMat = M({ map: shojiTex(true), emissive: 0xffe2b0, emissiveIntensity: 0.32 });
+
+// ---------- architecture ----------
+function box(w, h, d, mat, x, y, z, shadow = true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z);
+  m.castShadow = shadow; m.receiveShadow = true;
+  scene.add(m);
+  return m;
+}
+// Genkan stone floor (y = 0)
+const stone = new THREE.Mesh(new THREE.PlaneGeometry(10, 6), M({ map: stoneTex(), roughness: 0.7 }));
+stone.rotation.x = -Math.PI / 2; stone.position.set(0, 0, STEP_Z + 3); stone.receiveShadow = true;
+scene.add(stone);
+// Raised floor body + agari-kamachi step board
+box(10, FH, STEP_Z - BACK_Z, darkWoodMat, 0, FH / 2 - 0.002, (STEP_Z + BACK_Z) / 2, false);
+box(10, 0.10, 0.22, cedarMat, 0, FH - 0.05, STEP_Z - 0.11);       // polished front beam
+box(10, 0.14, 0.30, midWoodMat, 0, 0.07, STEP_Z + 0.15);           // low stone-side step (shikidai)
+// Wooden hallway floor
+const hall = new THREE.Mesh(new THREE.PlaneGeometry(10, STEP_Z - TATAMI_Z), floorWoodMat);
+hall.rotation.x = -Math.PI / 2; hall.position.set(0, FH + 0.001, (STEP_Z + TATAMI_Z) / 2); hall.receiveShadow = true;
+scene.add(hall);
+// Tatami
+const tat = new THREE.Mesh(new THREE.PlaneGeometry(10, TATAMI_Z - BACK_Z), M({ map: tatamiTex(), roughness: 0.92 }));
+tat.rotation.x = -Math.PI / 2; tat.position.set(0, FH + 0.012, (TATAMI_Z + BACK_Z) / 2); tat.receiveShadow = true;
+scene.add(tat);
+box(10, 0.03, 0.06, darkWoodMat, 0, FH + 0.015, TATAMI_Z, false);  // threshold strip
+
+// Walls
+const CEIL = FH + 3.7;
+box(0.2, CEIL, 15, plasterMat, -5.1, CEIL / 2, 0, false);
+box(0.2, CEIL, 15, plasterMat, 5.1, CEIL / 2, 0, false);
+// Back wall: big lit shoji panels with wooden frame
+for (let i = 0; i < 4; i++) {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.6), shojiMat);
+  p.position.set(-3.45 + i * 2.3, FH + 1.3, BACK_Z + 0.02);
+  scene.add(p);
+}
+box(10, CEIL - FH - 2.6, 0.15, plasterMat, 0, FH + 2.6 + (CEIL - FH - 2.6) / 2, BACK_Z - 0.05, false);
+box(10, 0.12, 0.18, darkWoodMat, 0, FH + 2.62, BACK_Z + 0.06, false);
+// Right wall shoji row (side light)
+for (let i = 0; i < 3; i++) {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 2.5), shojiMat);
+  p.rotation.y = -Math.PI / 2;
+  p.position.set(4.99, FH + 1.25, -1.9 - i * 2.2);
+  scene.add(p);
+}
+// Wooden posts
+for (const z of [STEP_Z, TATAMI_Z, -4.4, BACK_Z + 0.1]) {
+  box(0.16, CEIL, 0.16, darkWoodMat, -4.95, CEIL / 2, z);
+  box(0.16, CEIL, 0.16, darkWoodMat, 4.95, CEIL / 2, z);
+}
+// Ceiling boards + beams + washi pendant lamps
+const ceil = new THREE.Mesh(new THREE.PlaneGeometry(10.2, 15), M({ map: woodTex('#c79f73', 'rgba(90,55,25,0.18)', 3) }));
+ceil.rotation.x = Math.PI / 2; ceil.position.set(0, CEIL, 0); scene.add(ceil);
+for (const z of [4.6, STEP_Z, TATAMI_Z, -3.2, -5.6]) box(10.2, 0.16, 0.16, darkWoodMat, 0, CEIL - 0.08, z, false);
+const washiMat = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffd9a0, emissiveIntensity: 0.9, roughness: 1 });
+for (const [lx, lz] of [[0, 4.0], [-1.8, -3.4], [1.8, -3.4]]) {
+  const l = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.46, 20), washiMat);
+  l.position.set(lx, CEIL - 0.85, lz); scene.add(l);
+  box(0.02, 0.6, 0.02, darkWoodMat, lx, CEIL - 0.32, lz, false);
+}
+// Noren above the far end of the hallway (room entrance) — decorative, high enough to never cover faces
+const noren = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.72), M({ map: norenTex(), side: THREE.DoubleSide, roughness: 1 }));
+noren.position.set(0, CEIL - 0.55, TATAMI_Z - 0.02); scene.add(noren);
+
+// Tokonoma alcove + hanging scroll + ikebana on the back-left
+box(1.8, 0.16, 0.9, cedarMat, -3.6, FH + 0.08, BACK_Z + 0.5);
+const scroll = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.5), M({ map: scrollTex(), roughness: 1 }));
+scroll.position.set(-3.6, FH + 1.45, BACK_Z + 0.06); scene.add(scroll);
+const vase = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 0.32, 18), M({ color: 0x3e5a6b, roughness: 0.4 }));
+vase.position.set(-3.2, FH + 0.32, BACK_Z + 0.5); scene.add(vase);
+for (let i = 0; i < 5; i++) {
+  const st = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 6), M({ color: 0x4f6b3a }));
+  st.position.set(-3.2 + (i - 2) * 0.04, FH + 0.68, BACK_Z + 0.5); st.rotation.z = (i - 2) * 0.18; scene.add(st);
+  const fl = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), M({ color: 0xd9564a }));
+  fl.position.set(-3.2 + (i - 2) * 0.09, FH + 0.92, BACK_Z + 0.5); scene.add(fl);
+}
+
+// Low tables + zabuton cushions + tea set
+function lowTable(x, z) {
+  box(1.3, 0.06, 0.8, darkWoodMat, x, FH + 0.33, z);
+  for (const [dx, dz] of [[-0.55, -0.32], [0.55, -0.32], [-0.55, 0.32], [0.55, 0.32]]) box(0.07, 0.3, 0.07, darkWoodMat, x + dx, FH + 0.15, z + dz);
+  for (const dz of [-0.75, 0.75]) {
+    const zb = box(0.62, 0.08, 0.62, M({ color: 0x8c3b3b }), x, FH + 0.04, z + dz);
+    zb.castShadow = false;
+  }
+  const pot = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), M({ color: 0x2f3e35, roughness: 0.4 }));
+  pot.scale.y = 0.8; pot.position.set(x - 0.2, FH + 0.42, z); scene.add(pot);
+  for (const dx of [0.1, 0.3]) {
+    const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.06, 14), M({ color: 0xe8e1d0, roughness: 0.5 }));
+    cup.position.set(x + dx, FH + 0.39, z + 0.05); scene.add(cup);
+  }
+  const tray = box(0.4, 0.02, 0.26, M({ color: 0x7a2e2e }), x + 0.2, FH + 0.37, z - 0.18, false);
+  return tray;
+}
+lowTable(-0.3, -6.5);
+lowTable(2.6, -6.9);
+// Andon floor lamp
+const andon = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.7, 0.34), washiMat);
+andon.position.set(4.3, FH + 0.45, -6.6); scene.add(andon);
+
+// ---------- 土足厳禁 standing sign in the genkan ----------
+const signNorm = signTex(false), signGlow = signTex(true);
+const signFaceMat = new THREE.MeshStandardMaterial({ map: signNorm, roughness: 0.8, emissive: 0xffffff, emissiveMap: signNorm, emissiveIntensity: 0.18 });
+const sign = new THREE.Group();
+const board = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.07, 0.05), [darkWoodMat, darkWoodMat, darkWoodMat, darkWoodMat, signFaceMat, darkWoodMat]);
+board.position.y = 1.2; board.castShadow = true; sign.add(board);
+for (const dx of [-0.3, 0.3]) {
+  const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.7, 0.05), darkWoodMat);
+  leg.position.set(dx, 0.35, -0.03); leg.castShadow = true; sign.add(leg);
+}
+const signBase = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.3), darkWoodMat);
+signBase.position.y = 0.025; sign.add(signBase);
+sign.position.set(1.25, 0, STEP_Z + 0.75);
+sign.rotation.y = -0.22;
+scene.add(sign);
+
+// ---------- getabako shoe shelf on the left wall ----------
+const shelf = new THREE.Group();
+const sw = 2.4, sh = 1.05, sd = 0.42;
+const shelfMat = cedarMat;
+const back = new THREE.Mesh(new THREE.BoxGeometry(sw, sh, 0.03), darkWoodMat); back.position.set(0, sh / 2, -sd / 2); shelf.add(back);
+for (let r = 0; r <= 3; r++) { const b = new THREE.Mesh(new THREE.BoxGeometry(sw, 0.035, sd), shelfMat); b.position.set(0, r * (sh / 3), 0); shelf.add(b); }
+for (let k = 0; k <= 4; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.035, sh, sd), shelfMat); b.position.set(-sw / 2 + k * (sw / 4), sh / 2, 0); shelf.add(b); }
+shelf.position.set(-4.75, 0, 3.9);
+shelf.rotation.y = Math.PI / 2;      // opening faces +x (into the genkan)
+scene.add(shelf);
+// Topmost decorative plant on the shelf
+const bonsai = new THREE.Mesh(new THREE.SphereGeometry(0.2, 14, 10), M({ color: 0x4f6b3a }));
+bonsai.scale.set(1.4, 0.8, 1); bonsai.position.set(-4.7, sh + 0.28, 4.6); scene.add(bonsai);
+const bpot = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.12, 0.14, 16), M({ color: 0x6b3f2a })); bpot.position.set(-4.7, sh + 0.09, 4.6); scene.add(bpot);
+
+// ---------- footwear ----------
+const skinMat = M({ color: 0xe4ba98, roughness: 0.84 });
+const sneakerUpper = M({ color: 0x2f5d8a, roughness: 0.7 });
+const soleMat = M({ color: 0xf4f1ea, roughness: 0.6 });
+const sockMat = M({ color: 0xf2f0ec, roughness: 0.95 });
+const pantMat = M({ color: 0xb9a888, roughness: 0.9 });
+const slipperMat = M({ color: 0x6d3b47, roughness: 0.8 });
+const slipperSole = M({ color: 0xd9c9a8, roughness: 0.8 });
+
+function makeSneaker(dirty) {
+  const g = new THREE.Group();
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.03, 0.27), soleMat); sole.position.y = 0.015; g.add(sole);
+  const up = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.15, 6, 12), sneakerUpper);
+  up.rotation.x = Math.PI / 2; up.scale.set(1, 1, 0.8); up.position.set(0, 0.06, 0.0); g.add(up);
+  const toe = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), soleMat); toe.scale.set(1, 0.55, 1); toe.position.set(0, 0.035, -0.11); g.add(toe);
+  const lace = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.01, 0.09), soleMat); lace.position.set(0, 0.105, -0.02); g.add(lace);
+  if (dirty) { const mud = new THREE.Mesh(new THREE.BoxGeometry(0.102, 0.012, 0.2), M({ color: 0x5c3e22 })); mud.position.set(0, 0.006, 0.02); g.add(mud); }
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function makeSockFoot() {
+  const g = new THREE.Group();
+  const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.042, 0.16, 6, 12), sockMat);
+  f.rotation.x = Math.PI / 2; f.scale.set(1, 1, 0.62); f.position.y = 0.03; g.add(f);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+function makeSlipper() {
+  const g = new THREE.Group();
+  const sole = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.025, 0.28), slipperSole); sole.position.y = 0.012; g.add(sole);
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.13, 16, 1, true, -Math.PI / 2, Math.PI), slipperMat);
+  band.rotation.z = Math.PI / 2; band.rotation.y = Math.PI / 2; band.scale.set(1, 1, 0.75);
+  band.position.set(0, 0.025, -0.06); g.add(band);
+  const bandIn = band.clone(); bandIn.material = M({ color: 0x8c5562, side: THREE.BackSide }); g.add(bandIn);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  return g;
+}
+
+// POV legs: two foot rigs (sneaker / slipper / sock) + pant leg cylinders
+const legs = [];
+for (const side of [-1, 1]) {
+  const rig = new THREE.Group();
+  const sn = makeSneaker(true), so = makeSockFoot(), sl = makeSlipper(), slFoot = makeSockFoot();
+  slFoot.position.y = 0.022; sl.add(slFoot);
+  rig.add(sn, so, sl);
+  const pant = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.055, 1, 14), pantMat);
+  pant.castShadow = false;
+  scene.add(rig, pant);
+  legs.push({ side, rig, sn, so, sl, pant });
+}
+const UP = new THREE.Vector3(0, 1, 0);
+function placeCyl(mesh, a, b) {
+  const d = new THREE.Vector3().subVectors(b, a);
+  mesh.position.copy(a).addScaledVector(d, 0.5);
+  mesh.scale.set(1, d.length(), 1);
+  mesh.quaternion.setFromUnitVectors(UP, d.normalize());
+}
+function setFeet(mode, cx, cz, floorY, phase, visible = true) {
+  // phase: walking cycle in [0..1) per stride; feet sit ~0.55m ahead of the eye
+  for (const L of legs) {
+    L.rig.visible = L.pant.visible = visible;
+    if (!visible) continue;
+    L.sn.visible = mode === 'sneaker'; L.so.visible = mode === 'sock'; L.sl.visible = mode === 'slipper';
+    const off = L.side < 0 ? phase : (phase + 0.5) % 1;
+    const swing = Math.sin(off * Math.PI * 2);
+    const lift = Math.max(0, Math.cos(off * Math.PI * 2)) * 0.05 * (phase > 0 ? 1 : 0);
+    const fx = cx + L.side * 0.12, fz = cz - 0.55 - swing * 0.13;
+    L.rig.position.set(fx, floorY + lift, fz);
+    L.rig.rotation.y = L.side * -0.08;
+    const ankle = new THREE.Vector3(fx, floorY + lift + 0.13, fz + 0.1);
+    const hip = new THREE.Vector3(cx + L.side * 0.13, floorY + 0.85, cz + 0.05);
+    placeCyl(L.pant, ankle, hip);
+  }
+}
+// Static footwear props
+function pairAt(maker, x, y, z, rotY) {
+  const g = new THREE.Group();
+  const a = maker(false), b = maker(false);
+  a.position.x = -0.07; b.position.x = 0.07;
+  g.add(a, b); g.position.set(x, y, z); g.rotation.y = rotY;
+  scene.add(g);
+  return g;
+}
+const shoesOnStone = pairAt(() => makeSneaker(true), 0, 0.14, STEP_Z + 0.62, Math.PI);   // left at the step, toes out
+const shoesInShelf = pairAt(() => makeSneaker(true), -4.75, 1 * (sh / 3) + 0.02, 3.6, -Math.PI / 2); // toes facing out (+x)
+// Other guests' shoes already in the shelf
+pairAt(() => makeSneaker(false), -4.75, 0.02, 4.2, -Math.PI / 2);
+pairAt(() => { const s = makeSneaker(false); s.children[1].material = M({ color: 0x7a2e2e }); return s; }, -4.75, 2 * (sh / 3) + 0.02, 4.8, -Math.PI / 2);
+pairAt(() => { const s = makeSneaker(false); s.children[1].material = M({ color: 0x333333 }); return s; }, -4.75, 1 * (sh / 3) + 0.02, 3.0, -Math.PI / 2);
+// Row of guest slippers on the raised floor (toes facing into the inn)
+const slipperPairs = [];
+for (const x of [-1.5, -0.75, 0, 0.75, 1.5]) slipperPairs.push(pairAt(makeSlipper, x, FH, STEP_Z - 0.3, 0));
+const mySlippersRow = slipperPairs[2];
+const slippersAtEdge = pairAt(makeSlipper, 0, FH, TATAMI_Z + 0.32, Math.PI);   // left at the tatami edge
+
+// Muddy footprints on the tatami (the consequence)
+const printMat = new THREE.MeshBasicMaterial({ map: printTex(), transparent: true, depthWrite: false });
+const prints = [];
+[[-0.12, -1.02, -1], [0.12, -1.22, -1], [-0.12, -1.42, 0.35], [0.12, -1.62, 0.75], [-0.12, -1.82, 1.15], [0.12, -2.0, 1.45]].forEach(([x, z, tOn]) => {
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(0.13, 0.30), printMat);
+  p.rotation.x = -Math.PI / 2; p.position.set(x, FH + 0.016, z);
+  p.userData.tOn = tOn; scene.add(p); prints.push(p);
+});
+
+// ---------- POV hand carrying the sneakers ----------
+const povHand = new THREE.Group();
+const sleeveMat = M({ color: 0x4a5a6e, roughness: 0.88 });
+const pSleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.07, 0.46, 16), sleeveMat);
+pSleeve.rotation.x = Math.PI / 2; pSleeve.position.set(0, -0.01, 0.26); povHand.add(pSleeve);
+const pPalm = new THREE.Mesh(new THREE.SphereGeometry(0.062, 16, 14), skinMat); pPalm.scale.set(1.02, 0.62, 1.15); povHand.add(pPalm);
+for (let i = 0; i < 4; i++) {
+  const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.014, 0.07, 6, 10), skinMat);
+  f.rotation.x = Math.PI / 2 + 0.75; f.position.set(-0.034 + i * 0.023, -0.03, -0.07); povHand.add(f);
+}
+const pThumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.015, 0.052, 6, 10), skinMat);
+pThumb.rotation.set(0.35, 0.15, 0.65); pThumb.position.set(-0.062, -0.014, -0.012); povHand.add(pThumb);
+const carried = new THREE.Group();
+const cA = makeSneaker(true), cB = makeSneaker(true);
+cA.position.x = -0.06; cB.position.x = 0.06; carried.add(cA, cB);
+carried.position.set(0, -0.13, -0.08); carried.rotation.y = Math.PI;
+povHand.add(carried);
+povHand.visible = false;
+camera.add(povHand);
+
+// ---------- STYLE 3 CHARACTERS ----------
+const host = createStyle3Character({
+  outfitStyle: 'clerk', outfitColor: 0x6d3b47, accentColor: 0xf3e3c3, pantsColor: 0x3a2a2e,
+  hairStyle: 'f_bun', theme: urlTheme,
+});
+scene.add(host.root);
+const guest = createStyle3Character({
+  outfitStyle: 'casual', outfitColor: 0x4a6a8a, pantsColor: 0xc2b29b,
+  hatStyle: 'beret', hatColor: 0x2f3e46, theme: urlTheme,
+});
+guest.root.position.set(-0.55, FH, -5.15);
+guest.root.rotation.y = 0.2;
+scene.add(guest.root);
+
+const HOST_HALL = [1.45, FH, -0.4, -0.3];     // greeting spot on the raised floor (faces the genkan)
+const HOST_ROOM = [0.5, FH, -4.65, -0.18];    // inside the tatami room
+
+function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+function smooth(v) { v = clamp01(v); return v * v * (3 - 2 * v); }
+function lerp(a, b, p) { return a + (b - a) * p; }
+function lerp3(a, b, p) { return [lerp(a[0], b[0], p), lerp(a[1], b[1], p), lerp(a[2], b[2], p)]; }
+function seg(t, a, b) { return smooth((t - a) / (b - a)); }
+
+function restPose(ch, blink) {
+  ch.armL.shoulder.rotation.set(0, 0, -0.12);
+  ch.armL.elbow.rotation.set(-0.18, 0, 0);
+  ch.armL.hand.rotation.y = Math.PI / 2;
+  ch.armR.shoulder.rotation.set(0, 0, 0.12);
+  ch.armR.elbow.rotation.set(-0.18, 0, 0);
+  ch.armR.hand.rotation.y = -Math.PI / 2;
+  ch.headRig.rotation.set(0, 0, 0);
+  ch.torsoRig.rotation.set(0, 0, 0);
+  ch.setMood('smile', blink);
+}
+function gaspPose(ch, t) {
+  const j = Math.sin(t * 14) * 0.05;
+  ch.armL.shoulder.rotation.set(-0.45, 0, -1.15 + j);
+  ch.armL.elbow.rotation.set(0, 0, -1.0);
+  ch.armL.hand.rotation.y = 0;
+  ch.armR.shoulder.rotation.set(-0.45, 0, 1.15 - j);
+  ch.armR.elbow.rotation.set(0, 0, 1.0);
+  ch.armR.hand.rotation.y = 0;
+  ch.torsoRig.rotation.set(-0.08, 0, 0);
+  ch.setMood('surprised', false);
+}
+function pointLeft(ch, t) {        // host points toward the shoe shelf (-x side)
+  ch.armL.shoulder.rotation.set(-0.35, 0, -1.35);
+  ch.armL.elbow.rotation.set(0, 0, -0.1);
+  ch.armL.hand.rotation.y = 0;
+  ch.setMood(Math.sin(t * 15) > 0 ? 'talk' : 'smile', false);
+}
+function bow(ch, amt) {
+  ch.torsoRig.rotation.set(0.42 * amt, 0, 0);
+  ch.armL.shoulder.rotation.set(0.15 * amt, 0, -0.08);
+  ch.armR.shoulder.rotation.set(0.15 * amt, 0, 0.08);
+}
+function placeHost(spot) { host.root.position.set(spot[0], spot[1], spot[2]); host.root.rotation.y = spot[3]; }
+function talk(ch, t, on) { if (on) ch.setMood(Math.sin(t * 15) > 0 ? 'talk' : 'smile', false); }
+
+// Key camera states [pos, look]
+const EYE = 1.56;
+const A0 = { p: [0.2, FH + EYE, -0.9], l: [0.14, FH, -2.0] };
+const A1 = { p: [0.0, FH + EYE, -1.45], l: [0.0, FH + 1.25, -4.9] };
+const C0 = { p: [0.0, EYE, 6.3], l: [0.6, FH + 1.1, -2.0] };
+const C1 = { p: [0.1, EYE, 4.3], l: [0.95, FH + 1.0, -0.4] };
+const D1 = { p: [0.5, 1.5, 4.7], l: [1.25, 1.17, STEP_Z + 0.75] };
+const E0 = { p: [0.0, EYE, 3.1], l: [0.0, 0.0, 2.25] };
+const E1 = { p: [-2.8, 1.5, 3.5], l: [-4.6, 0.62, 3.55] };
+const F0 = { p: [0.0, EYE, 2.95], l: [0.0, FH, 1.6] };
+const F1 = { p: [0.0, FH + EYE, 1.45], l: [0.0, FH, 0.75] };
+const F2 = { p: [0.0, FH + EYE, -0.35], l: [0.0, FH + 1.2, -4.9] };
+const G0 = { p: [0.0, FH + EYE, -0.3], l: [0.0, FH, -0.95] };
+const G1 = { p: [0.0, FH + EYE, -0.75], l: [0.0, FH, -1.45] };
+const H1 = { p: [0.0, FH + EYE, -1.15], l: [0.0, FH + 1.3, -4.9] };
+
+window.renderAt = function (t) {
+  const blink = (t % 2.9) > 2.76;
+  restPose(host, blink);
+  restPose(guest, blink);
+  placeHost(HOST_HALL);
+  signFaceMat.map = signNorm; signFaceMat.emissiveMap = signNorm; signFaceMat.emissiveIntensity = 0.18;
+  povHand.visible = false;
+  shoesOnStone.visible = false;
+  shoesInShelf.visible = false;
+  mySlippersRow.visible = true;
+  slippersAtEdge.visible = false;
+  prints.forEach(p => { p.visible = false; });
+
+  let cam = C0.p, look = C0.l;
+  let feet = { mode: 'sneaker', floor: 0, phase: 0, visible: false };
+  const bob = (s) => Math.abs(Math.sin(t * s)) * 0.018;
+
+  if (t < 4.0) {
+    // ---- WRONG: sneakers on tatami, prints appear, everyone freezes ----
+    placeHost(HOST_ROOM);
+    const walk = seg(t, 0, 1.45);
+    const pos = lerp3(A0.p, [0.12, FH + EYE, -1.5], walk);
+    const tilt = seg(t, 1.05, 2.1);
+    cam = lerp3(pos, A1.p, tilt);
+    cam[1] += t < 1.45 ? bob(6.5) : 0;
+    look = lerp3([pos[0] - 0.05, FH, pos[2] - 1.1], A1.l, tilt);
+    feet = { mode: 'sneaker', floor: FH + 0.012, phase: t < 1.45 ? (t * 1.2) % 1 : 0, visible: true, cx: cam[0], cz: cam[2] };
+    prints.forEach(p => { p.visible = t >= p.userData.tOn; });
+    if (t > 0.45) { gaspPose(host, t); gaspPose(guest, t + 0.4); guest.headRig.rotation.set(0, 0.15, 0); }
+    if (t > 2.2) { const s = Math.sin(t * 40) * 0.004; cam = [cam[0] + s, cam[1], cam[2]]; }
+  } else if (t < 6.0) {
+    // ---- REWIND: fly backward out to the entrance ----
+    const p = smooth((t - 4.0) / 1.9);
+    cam = lerp3(A1.p, C0.p, p);
+    look = lerp3(A1.l, C0.l, p);
+    if (p < 0.5) { placeHost(HOST_ROOM); gaspPose(host, t); gaspPose(guest, t); prints.forEach(pr => { pr.visible = p < 0.35; }); }
+  } else if (t < 12.0) {
+    // ---- Enter the genkan, host greets & bows ----
+    const p = seg(t, 6.0, 7.9);
+    cam = lerp3(C0.p, C1.p, p); cam[1] += t < 7.9 ? bob(6.2) : 0;
+    look = lerp3(C0.l, C1.l, p);
+    const b = seg(t, 7.2, 7.8) * (1 - seg(t, 8.6, 9.3));
+    bow(host, b);
+    talk(host, t, t > 7.3 && t < 8.6);
+  } else if (t < 17.0) {
+    // ---- The sign: glide close, glow ----
+    const p = seg(t, 12.0, 13.2);
+    const back = seg(t, 16.2, 17.0);
+    cam = lerp3(lerp3(C1.p, D1.p, p), E0.p, back);
+    look = lerp3(lerp3(C1.l, D1.l, p), E0.l, back);
+    if (t > 12.6 && t < 16.6) {
+      const pulse = 0.5 + 0.5 * Math.sin((t - 12.6) * 6.0);
+      signFaceMat.map = signGlow; signFaceMat.emissiveMap = signGlow;
+      signFaceMat.emissiveIntensity = 0.35 + 0.35 * pulse;
+    }
+  } else if (t < 24.0) {
+    // ---- Shoes off, carry them into the shelf (toes out) ----
+    if (t < 21.0) pointLeft(host, t); else placeHost(HOST_ROOM);
+    if (t < 19.2) {
+      cam = E0.p; look = E0.l;
+      feet = { mode: 'sneaker', floor: 0.0, phase: 0, visible: true, cx: cam[0], cz: cam[2] };
+    } else {
+      const p = seg(t, 19.6, 21.0);
+      cam = lerp3(E0.p, E1.p, p); look = lerp3(E0.l, E1.l, p);
+      feet = { mode: 'sock', floor: 0.0, phase: 0, visible: p < 0.3, cx: E0.p[0], cz: E0.p[2] };
+      shoesOnStone.visible = t < 19.8;
+      // hand brings the pair to the shelf, then pulls back
+      if (t >= 19.8 && t < 23.6) {
+        povHand.visible = true;
+        const r = seg(t, 21.0, 22.8), ret = seg(t, 23.0, 23.6);
+        povHand.position.set(lerp(0.08, -0.02, r), lerp(-0.42, -0.22, r) - 0.25 * ret, lerp(-0.42, -0.95, r) + 0.4 * ret);
+        povHand.rotation.set(0.35, 0.05, 0.25);
+        carried.visible = t < 22.9;
+      }
+      shoesInShelf.visible = t >= 22.9;
+    }
+    shoesOnStone.position.set(0, 0.0, E0.p[2] - 0.55);
+    if (t < 19.2) shoesOnStone.visible = false;
+    if (t >= 19.2 && t < 19.8) shoesOnStone.visible = true;
+  } else if (t < 30.0) {
+    // ---- Slippers on, step up, walk the hallway ----
+    shoesInShelf.visible = true;
+    placeHost(HOST_ROOM);
+    if (t > 27.4) { host.armL.shoulder.rotation.set(-0.35, 0, -1.2); host.armL.elbow.rotation.set(0, 0, -(0.95 + Math.sin(t * 7.0) * 0.2)); host.armL.hand.rotation.y = 0; }
+    if (t < 25.6) {
+      const p = seg(t, 24.0, 25.2);
+      cam = lerp3(E1.p, F0.p, p); look = lerp3(E1.l, F0.l, p);
+      feet = { mode: 'sock', floor: 0.0, phase: 0, visible: p > 0.6, cx: F0.p[0], cz: F0.p[2] };
+    } else if (t < 27.2) {
+      const p = seg(t, 25.6, 26.4);
+      cam = lerp3(F0.p, F1.p, p); look = lerp3(F0.l, F1.l, p);
+      mySlippersRow.visible = false;
+      feet = { mode: 'slipper', floor: lerp(0.0, FH, p), phase: 0, visible: true, cx: cam[0], cz: cam[2] };
+    } else {
+      mySlippersRow.visible = false;
+      const p = seg(t, 27.2, 29.6);
+      cam = lerp3(F1.p, F2.p, p); cam[1] += t < 29.6 ? bob(6.4) : 0;
+      look = lerp3(F1.l, F2.l, seg(t, 27.2, 28.0));
+      feet = { mode: 'slipper', floor: FH, phase: t < 29.6 ? (t * 1.1) % 1 : 0, visible: true, cx: cam[0], cz: cam[2] };
+    }
+  } else if (t < 35.0) {
+    // ---- Slippers off at the tatami edge, socks onto tatami ----
+    shoesInShelf.visible = true; mySlippersRow.visible = false;
+    if (t > 31.0) placeHost(HOST_ROOM);
+    if (t < 32.6) {
+      const p = seg(t, 30.0, 30.9);
+      cam = lerp3(F2.p, G0.p, p); look = lerp3(F2.l, G0.l, p);
+      feet = { mode: 'slipper', floor: FH, phase: 0, visible: true, cx: G0.p[0], cz: G0.p[2] };
+    } else {
+      const p = seg(t, 32.6, 33.4);
+      slippersAtEdge.visible = true;
+      cam = lerp3(G0.p, G1.p, p); look = lerp3(G0.l, G1.l, p);
+      feet = { mode: 'sock', floor: FH + 0.012, phase: 0, visible: true, cx: cam[0], cz: cam[2] };
+      const up = seg(t, 33.6, 35.0);
+      cam = lerp3(cam, H1.p, up); look = lerp3(look, H1.l, up);
+    }
+  } else {
+    // ---- RIGHT WAY: calm tatami room, host bows, guest smiles ----
+    shoesInShelf.visible = true; mySlippersRow.visible = false; slippersAtEdge.visible = true;
+    placeHost(HOST_ROOM);
+    const settle = seg(t, 35.0, 36.0);
+    cam = [...H1.p];
+    cam[0] += Math.sin(t * 0.9) * 0.015;
+    look = H1.l;
+    const b = seg(t, 36.1, 36.8) * (1 - seg(t, 38.0, 38.8));
+    bow(host, b);
+    talk(host, t, t > 36.1 && t < 39.6 && b < 0.6);
+    guest.headRig.rotation.set(0.12 * Math.max(0, Math.sin((t - 37) * 4.0)) * (t > 37 && t < 39 ? 1 : 0), 0, 0);
+    guest.armR.shoulder.rotation.set(-0.35, 0, 1.2);
+    guest.armR.elbow.rotation.set(0, 0, 0.95 + Math.sin(t * 7) * 0.2);
+    guest.armR.hand.rotation.y = 0;
+  }
+
+  setFeet(feet.mode, feet.cx ?? cam[0], feet.cz ?? cam[2], feet.floor, feet.phase, feet.visible);
+  camera.position.set(cam[0], cam[1], cam[2]);
+  camera.lookAt(look[0], look[1], look[2]);
+  renderer.render(scene, camera);
+};
+
+window.__dbg = { camera, host: host.root, guest: guest.root };
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>

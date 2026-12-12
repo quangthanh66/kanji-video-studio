@@ -679,6 +679,181 @@ def render_three_frames(scene_html: Path, n_3d_frames: int, frames_dir: Path, tl
     srv.shutdown()
 
 
+# ======================================================================
+# FORMAT V2 — "Wrong -> Rewind -> Right way" (~45s, no narrator)
+# Scene HTML owns the whole real-time timeline via renderAt(t) (identity
+# time map). The JSON "v2" block drives overlays, NPC voices and SFX.
+# ======================================================================
+def ensure_v2_sfx(sfx_dir: Path):
+    rng = np.random.default_rng(2024)
+    step_p = sfx_dir / "wood_step.wav"
+    if not step_p.exists():
+        dur = 0.16
+        t = np.linspace(0, dur, int(SR * dur), False)
+        knock = np.sin(2 * math.pi * 210 * t) * np.exp(-t * 38) + np.sin(2 * math.pi * 430 * t) * np.exp(-t * 60) * 0.4
+        noise = rng.normal(0, 1, len(t)) * np.exp(-t * 70) * 0.25
+        save_wav(step_p, (knock + noise) * 0.55)
+    gasp_p = sfx_dir / "crowd_gasp.wav"
+    if not gasp_p.exists():
+        dur = 0.9
+        t = np.linspace(0, dur, int(SR * dur), False)
+        noise = rng.normal(0, 1, len(t))
+        # crude band-pass: difference of two moving averages
+        a = np.convolve(noise, np.ones(6) / 6, mode="same")
+        b = np.convolve(noise, np.ones(40) / 40, mode="same")
+        breath = (a - b)
+        env = np.minimum(1.0, t / 0.06) * np.exp(-np.maximum(0, t - 0.12) * 4.5)
+        tone = np.sin(2 * math.pi * (520 + 140 * t) * t) * 0.18
+        save_wav(gasp_p, (breath * 1.6 + tone) * env * 0.6)
+    place_p = sfx_dir / "shoe_place.wav"
+    if not place_p.exists():
+        dur = 0.3
+        t = np.linspace(0, dur, int(SR * dur), False)
+        hit = np.sin(2 * math.pi * 160 * t) * np.exp(-t * 30)
+        hit2 = np.sin(2 * math.pi * 180 * np.maximum(0, t - 0.11)) * np.exp(-np.maximum(0, t - 0.11) * 30) * (t >= 0.11)
+        save_wav(place_p, (hit + hit2 * 0.9) * 0.6)
+
+
+def draw_v2_bubble(im: Image.Image, jp: str, en: str, appear: float):
+    """White speech card in the lower third: big JP line + smaller EN line."""
+    d = ImageDraw.Draw(im)
+    fj, fe = fnt(FONT_JP_BOLD, 58), fnt(FONT_EN_BOLD, 58)
+    fj2, fe2 = fnt(FONT_JP_BOLD, 38), fnt(FONT_EN_BOLD, 38)
+    w1 = measure_mixed(d, jp, fe, fj)[0]
+    w2 = measure_mixed(d, en, fe2, fj2)[0]
+    bw = min(W - 80, max(w1, w2) + 110)
+    s = 0.86 + 0.14 * min(1.0, appear / 0.16)
+    bw_s, bh_s = int(bw * s), int(200 * s)
+    cx, cy = W // 2, 1545
+    x0, y0 = cx - bw_s // 2, cy - bh_s // 2
+    draw_card(d, (x0, y0, x0 + bw_s, y0 + bh_s), fill=(252, 250, 244), radius=34, border=INK, bw=6, shadow=6)
+    # tail pointing up toward the speaker
+    d.polygon([(cx - 26, y0 + 3), (cx + 26, y0 + 3), (cx, y0 - 34)], fill=INK)
+    d.polygon([(cx - 17, y0 + 8), (cx + 17, y0 + 8), (cx, y0 - 22)], fill=(252, 250, 244))
+    if s > 0.97:
+        draw_centered_mixed(d, cx, cy - 34, jp, fe, fj, INK)
+        draw_centered_mixed(d, cx, cy + 48, en, fe2, fj2, (58, 92, 140))
+
+
+def draw_v2_callout(im: Image.Image, text: str, appear: float, cy: int = 1300):
+    d = ImageDraw.Draw(im)
+    fj, fe = fnt(FONT_JP_BOLD, 50), fnt(FONT_EN_BOLD, 50)
+    w = measure_mixed(d, text, fe, fj)[0] + 90
+    s = 0.8 + 0.2 * min(1.0, appear / 0.16)
+    w_s, h_s = int(w * s), int(104 * s)
+    cx = W // 2
+    draw_card(d, (cx - w_s // 2, cy - h_s // 2, cx + w_s // 2, cy + h_s // 2), fill=YELLOW, radius=28, border=INK, bw=6, shadow=6)
+    if s > 0.97:
+        draw_centered_mixed(d, cx, cy, text, fe, fj, INK)
+
+
+def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name: str, enc_args: list, theme: str):
+    v2 = ep["v2"]
+    total_dur = float(v2["duration"])
+    total_frames = int(math.ceil(total_dur * FPS))
+    rw0, rw1 = v2["rewind"]
+    ensure_v2_sfx(sfx_dir)
+
+    with tempfile.TemporaryDirectory(prefix=f"kc_{ep['id']}_") as tmp_str:
+        tmp = Path(tmp_str)
+        print("1/4 Generating native Japanese NPC voices (no narrator, Format V2)...")
+        bubbles = []
+        voice_end = 0.0
+        for k, b in enumerate(v2["bubbles"]):
+            b = dict(b)
+            if b.get("voice"):
+                wp = tmp / f"npc_{k}.wav"
+                d = synth_voice(b.get("tts", b["jp"]), b["voice"], b.get("rate", "+0%"), wp)
+                b["wav"], b["dur"] = wp, d
+                v_end = b["t0"] + 0.12 + d
+                voice_end = max(voice_end, v_end)
+                if b["t1"] < v_end + 0.25:
+                    print(f"    note: bubble {k} extended {b['t1']:.2f}s -> {v_end + 0.25:.2f}s to fit voice")
+                    b["t1"] = v_end + 0.25
+            bubbles.append(b)
+        speech_end = voice_end
+        assert total_dur >= speech_end + 0.35, f"v2 duration {total_dur}s too short for last voice ending {speech_end:.2f}s"
+
+        print("2/4 Mixing NPC voices + Foley + BGM...")
+        bgm = synth_upbeat_bgm(total_dur) * 0.085
+        # music stops on the record scratch, comes back after the rewind
+        n = len(bgm)
+        tt = np.arange(n) / SR
+        stop0 = v2.get("music_stop", 0.35)
+        gate = np.ones(n, dtype=np.float32)
+        gate[(tt >= stop0) & (tt < rw1)] = 0.0
+        ramp = (tt >= rw1) & (tt < rw1 + 0.5)
+        gate[ramp] = (tt[ramp] - rw1) / 0.5
+        audio = (bgm * gate).astype(np.float32)
+
+        def place(path: Path, start_s: float, gain: float = 1.0):
+            if not path.exists():
+                print(f"    WARN missing sfx {path.name}")
+                return
+            with wave.open(str(path), "rb") as wf:
+                raw = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
+            i0 = int(start_s * SR)
+            i1 = min(len(audio), i0 + len(raw))
+            if i1 > i0:
+                audio[i0:i1] += raw[: i1 - i0] * gain
+
+        for b in bubbles:
+            if b.get("wav"):
+                place(b["wav"], b["t0"] + 0.12, 0.98)
+        for s in v2.get("sfx", []):
+            place(sfx_dir / f"{s['name']}.wav", s["t"], s.get("gain", 0.7))
+        place(sfx_dir / "stamp_slam.wav", v2["wrong_stamp"], 0.85)
+        place(sfx_dir / "vhs_rewind.wav", rw0, 0.75)
+        place(sfx_dir / "vhs_rewind.wav", rw0 + 0.7, 0.6)
+        place(sfx_dir / "stamp_slam.wav", v2["right_stamp"], 0.75)
+        place(sfx_dir / "happy_ding.wav", v2["right_stamp"] + 0.06, 0.55)
+        mix_wav = tmp / "mix.wav"
+        save_wav(mix_wav, audio)
+
+        print(f"3/4 Rendering {total_frames} Style 3 3D frames on GPU ({total_dur:.1f}s)...")
+        raw_dir, comp_dir = tmp / "raw", tmp / "comp"
+        comp_dir.mkdir(parents=True, exist_ok=True)
+        render_three_frames(scene_html, total_frames, raw_dir, {}, theme=theme, time_mapper=lambda t: t)
+
+        label = v2["pov_label"]
+        fe_pill, fj_pill = fnt(FONT_EN_BOLD, 38), fnt(FONT_JP_BOLD, 38)
+        for i in range(total_frames):
+            t = i / FPS
+            im = Image.open(raw_dir / f"f_{i:05d}.png").convert("RGB")
+            if rw0 <= t < rw1:
+                im = apply_vhs_rewind_glitch(im, i)
+                im.save(comp_dir / f"c_{i:05d}.png")
+                continue
+            d = ImageDraw.Draw(im)
+            lw = measure_mixed(d, label, fe_pill, fj_pill)[0] + 70
+            draw_card(d, (W // 2 - lw // 2, 182, W // 2 + lw // 2, 260), fill=INK, radius=24)
+            draw_centered_mixed(d, W // 2, 221, label, fe_pill, fj_pill, WHITE)
+            for c in v2.get("callouts", []):
+                if c["t0"] <= t < c["t1"]:
+                    draw_v2_callout(im, c["text"], t - c["t0"], c.get("y", 1300))
+            if v2["wrong_stamp"] <= t < rw0:
+                p = min(1.0, (t - v2["wrong_stamp"]) / 0.14)
+                paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=v2.get("wrong_stamp_y", 1220), scale=1.18 - 0.18 * p)
+            if t >= v2["right_stamp"]:
+                p = min(1.0, (t - v2["right_stamp"]) / 0.14)
+                paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=-6.5, cy=v2.get("right_stamp_y", 420), scale=0.98 - 0.14 * p)
+            for b in bubbles:
+                if b["t0"] <= t < b["t1"]:
+                    draw_v2_bubble(im, b["jp"], b["en"], t - b["t0"])
+            im.save(comp_dir / f"c_{i:05d}.png")
+
+        print(f"4/4 Encoding Full HD MP4 ({enc_name})...")
+        out_mp4 = out_dir / f"{ep['output_name']}.mp4"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-framerate", str(FPS), "-i", str(comp_dir / "c_%05d.png"),
+                        "-i", str(mix_wav), *enc_args, "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
+                        "-shortest", str(out_mp4)], check=True)
+        final_dur = float(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(out_mp4)], text=True).strip())
+        assert final_dur >= speech_end + 0.35, f"QA FAILED: {final_dur:.2f}s < {speech_end + 0.35:.2f}s"
+        print(f"QA PASSED! SpeechEnd={speech_end:.2f}s | FinalVideo={final_dur:.2f}s (+{final_dur - speech_end:.2f}s clean tail)")
+        print(f"DONE! Video saved to: {out_mp4}")
+
+
 def main():
     args = sys.argv[1:]
     theme = "japan_logic"
@@ -694,7 +869,7 @@ def main():
         args = args[:idx] + args[idx + 2:]
 
     if len(args) < 1:
-        print("Usage: python render_pov3d.py scripts/ep06_free_paid.json [--theme japan_logic|vivid] [--format ep3|4act]")
+        print("Usage: python render_pov3d.py scripts/ep06_free_paid.json [--theme japan_logic|vivid] [--format ep3|4act|v2]")
         sys.exit(1)
 
     root = Path(__file__).resolve().parent
@@ -718,6 +893,10 @@ def main():
     enc_name, enc_args = detect_gpu_encoder()
     print(f"=== KanjiCrack 3D POV Renderer ({ep['id'].upper()}: {ep['title']}) ===")
     print(f"    Resolution: {W}x{H} @ {FPS}fps | Encoder: {enc_name} | Theme: {theme} | Format: {fmt}")
+
+    if fmt == "v2":
+        render_v2(ep, scene_html, out_dir, sfx_dir, enc_name, enc_args, theme)
+        return
 
     with tempfile.TemporaryDirectory(prefix=f"kc_{ep['id']}_") as tmp_str:
         tmp = Path(tmp_str)

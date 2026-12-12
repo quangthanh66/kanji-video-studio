@@ -27,14 +27,14 @@ _Last updated: 2026-12-12_
 | 05 | 開 / 閉 (Open / Close) | `ep05_elevator.html` | ✅ Rendered (`output/ep05_open_close_pov3d.mp4`) |
 | 06 | 無料 / 有料 (Free / Paid) | `ep06_self_checkout.html` | 🟡 Scene built & pushed — **needs local GPU render** |
 | 07 | 空き / 使用中 (Vacant / Occupied) | `ep07_restroom_door.html` | ✅ Rendered (`output/ep07_vacant_occupied_pov3d.mp4`, QA PASSED 22.5s) |
-| 08 | 土足 / 厳禁 (Shoes on / Strictly banned) | — | ⏭️ **Next to build** — Ryokan genkan & tatami (`scripts/ep08_shoes_off.json`) |
-| 09–16 | High-stakes set, see `scripts/NEXT_10_HIGH_STAKES.md` | — | ⬜ Scripts written, scenes not built |
+| 08 | 土足厳禁 (No shoes inside) — **first Format V2** | `ep08_ryokan_genkan.html` | ✅ Rendered (`output/ep08_shoes_off_pov3d.mp4`, 44s, no narrator) |
+| 09–17 | New Japan-Logic-style topic set, see `scripts/FORMAT_V2.md` | — | ⏭️ Ep09 next. Old JSON for ep09–16 is the previous high-stakes set and must be rewritten to `render_format: "v2"` |
 | 17–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
 
 - **Render Ep 06 now:** `.\.venv\Scripts\python.exe render_pov3d.py scripts\ep06_free_paid.json`
 - **Topic rule (from Ep01–06 data):** pick high-stakes mistakes (embarrassment, privacy, fines, refusal, getting stranded), hide the outcome in the hook, and end every caption with a comment question.
 - **Hook text on screen:** no emoji in `hook_en` (font has no emoji glyphs → tofu box). Emoji are fine in captions.
-- **Format to reuse:** Ep 03's viral 4-act structure (WRONG WAY / RIGHT WAY stamps, VHS rewind, dark-grid explanation, Act 4 ≈ 3.5s).
+- **Format from Ep08 on: Format V2** (`render_format: "v2"`, spec in `scripts/FORMAT_V2.md`): ~44s, opens in the mistake + WRONG WAY, VHS rewind, correct replay with the kanji sign glowing + yellow callout, NPC bubbles (JP + EN, voiced by Nanami/Keita), RIGHT WAY, no narrator. The scene's `renderAt(t)` takes real seconds; all overlays/SFX/voices live in the JSON `v2` block.
 
 ---
 
