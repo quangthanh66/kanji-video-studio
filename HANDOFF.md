@@ -16,10 +16,21 @@
 ## 2. 30-Episode Series Progress
 All 30 everyday Japan scripts live in `scripts/ep01_pull_push.json` through `scripts/ep30_first_last_train.json` (master index: `scripts/SERIES_30_PLAN.md`).
 
-- **Completed Pilot:**
-  - **Ep 01 (`scripts/ep01_pull_push.json`)** — `引` (Pull) vs `押` (Push) at Tokyo Konbini (`pov3d_scenes/konbini_pov.html`) — **Approved & ready to post!**
-- **Next Episode to Build:**
-  - **Ep 02 (`scripts/ep02_entrance_exit.json`)** — `入口` (Entrance) vs `出口` (Exit) at Tokyo Metro Ticket Gate (`pov3d_scenes/ep02_station_gate.html`).
+_Last updated: 2026-12-12_
+
+| Ep | Kanji | Scene HTML | Status |
+|----|-------|------------|--------|
+| 01 | 引 / 押 (Pull / Push) | `konbini_pov.html` | ✅ Rendered & approved |
+| 02 | 入口 / 出口 (Entrance / Exit) | `ep02_station_gate.html` | ✅ Rendered (`output/ep02_entrance_exit_pov3d.mp4`) |
+| 03 | 男 / 女 (Men / Women) | `ep03_onsen_noren.html` | ✅ Rendered — **reference format (10K views)** |
+| 04 | 冷 / 温 (Cold / Hot) | `ep04_vending_machine.html` | ✅ Rendered (`output/ep04_cold_hot_pov3d.mp4`) |
+| 05 | 開 / 閉 (Open / Close) | `ep05_elevator.html` | ✅ Rendered (`output/ep05_open_close_pov3d.mp4`) |
+| 06 | 無料 / 有料 (Free / Paid) | `ep06_self_checkout.html` | 🟡 Scene built & pushed — **needs local GPU render** |
+| 07 | 辛 / 甘 (Spicy / Sweet) | — | ⏭️ **Next to build** — Cozy Tokyo Curry Shop (warm lunchtime sun) |
+| 08–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
+
+- **Render Ep 06 now:** `.\.venv\Scripts\python.exe render_pov3d.py scripts\ep06_free_paid.json`
+- **Format to reuse:** Ep 03's viral 4-act structure (WRONG WAY / RIGHT WAY stamps, VHS rewind, dark-grid explanation, Act 4 ≈ 3.5s).
 
 ---
 
