@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 09: Buffet Leftovers (お残しは別料金) — Format V2</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #f4efe6; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+import { createStage, JP_FONT, EN_FONT, smooth, lerp, lerp3, seg, makePovHand, makePlate, makeFood,
+         restPose, gaspPose, waveR, waveL, bow, talk, place } from './v2_kit.js';
+
+// FORMAT V2 timeline (real seconds):
+//  0-4 WRONG: table piled with full plates, staff + diner gasp | 4-6 REWIND
+//  6-11 enter, staff greets | 11-16 食べ放題 / お残しは別料金 sign glows
+// 16-24 small portions at the buffet | 24-32 eat it all, stack the plate
+// 32-36 staff praises the clean plate | 36-44 bow + RIGHT WAY
+const st = createStage({ bg: 0xf4efe6, fog: [18, 36], exposure: 1.05, hemi: [0xffffff, 0xd8c8b0, 1.45] });
+const { scene, camera, M, box, plane, canvas, tex } = st;
+
+const sun = new THREE.DirectionalLight(0xfff3df, 1.0);
+sun.position.set(6, 7, 2); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.5, far: 30 });
+scene.add(sun);
+const lampA = new THREE.PointLight(0xffe6c0, 0.6, 10, 1.6); lampA.position.set(-0.8, 3.2, 1.0); scene.add(lampA);
+const lampB = new THREE.PointLight(0xffe6c0, 0.5, 10, 1.6); lampB.position.set(0, 3.2, -3.2); scene.add(lampB);
+
+const CEIL = 3.8;
+// ---------- room ----------
+plane(11, 14, M({ map: st.tileTex('#e9e1d3', '#e1d7c6', 8, 6), roughness: 0.5 }), 0, 0, 0, -Math.PI / 2);
+const wallMat = M({ map: st.plasterTex('#f1ebe0') });
+box(0.2, CEIL, 14, wallMat, -5.6, CEIL / 2, 0, false);
+box(0.2, CEIL, 14, wallMat, 5.6, CEIL / 2, 0, false);
+box(11.4, CEIL, 0.2, wallMat, 0, CEIL / 2, -7.0, false);
+const ceil = plane(11.4, 14, M({ color: 0xfaf6ef, roughness: 1 }), 0, CEIL, 0, Math.PI / 2);
+// oak wainscot
+const oak = M({ map: st.woodTex('#d8b48a', 'rgba(110,70,30,0.18)', 3), roughness: 0.6 });
+box(11.2, 1.0, 0.04, oak, 0, 0.5, -6.88, false);
+box(0.04, 1.0, 14, oak, -5.48, 0.5, 0, false);
+// daylight windows (right wall + back wall)
+const winMat = new THREE.MeshBasicMaterial({ color: 0xf2f7ff });
+const frameMat = M({ color: 0x6b4a2b });
+for (const z of [-5.2, -2.6, 0.0, 2.6]) {
+  plane(2.0, 1.9, winMat, 5.48, 2.05, z, 0, -Math.PI / 2);
+  box(0.06, 1.95, 0.06, frameMat, 5.46, 2.05, z, false);
+  box(0.06, 0.06, 2.05, frameMat, 5.46, 2.05, z, false);
+}
+for (const x of [-3.0, 0.0, 3.0]) {
+  plane(2.2, 1.6, winMat, x, 2.25, -6.88);
+  box(2.25, 0.06, 0.06, frameMat, x, 2.25, -6.86, false);
+}
+// pendant lamps
+const shadeMat = new THREE.MeshStandardMaterial({ color: 0xf6e7c8, emissive: 0xffd9a0, emissiveIntensity: 0.8 });
+for (const [x, z] of [[-0.8, 1.0], [0, -2.3], [-3, -2.8], [3, -2.8], [-3, -5.2], [3, -5.4]]) {
+  const s = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.26, 24, 1, true), shadeMat);
+  s.position.set(x, CEIL - 0.9, z); scene.add(s);
+  box(0.015, 0.75, 0.015, frameMat, x, CEIL - 0.4, z, false);
+}
+// plants
+function plant(x, z) {
+  const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.46, 18), M({ color: 0xe9e2d4 })); pot.position.set(x, 0.23, z); scene.add(pot);
+  for (let i = 0; i < 7; i++) {
+    const lf = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), M({ color: 0x4f7a55 }));
+    lf.scale.set(0.6, 1.5, 0.6); lf.position.set(x + Math.cos(i) * 0.13, 0.75 + (i % 3) * 0.17, z + Math.sin(i) * 0.13); scene.add(lf);
+  }
+}
+plant(-5.0, -6.4); plant(5.0, -6.4); plant(-5.0, 2.8);
+
+// ---------- buffet island ----------
+const ISL = [-0.8, 1.0];
+box(3.6, 0.72, 0.9, oak, ISL[0], 0.36, ISL[1]);
+box(3.7, 0.04, 1.0, M({ color: 0xf2efe8, roughness: 0.4 }), ISL[0], 0.74, ISL[1]);
+const glass = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.02, 0.55), new THREE.MeshStandardMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.25, roughness: 0.1 }));
+glass.position.set(ISL[0], 1.22, ISL[1] - 0.05); scene.add(glass);
+for (const dx of [-1.7, 1.7]) box(0.03, 0.48, 0.03, M({ color: 0xbfc5cc, metalness: 0.6, roughness: 0.3 }), ISL[0] + dx, 0.98, ISL[1] - 0.05, false);
+const panMat = M({ color: 0xc8ccd2, metalness: 0.6, roughness: 0.3 });
+const trayKinds = ['karaage', 'shrimp', 'salad', 'roll', 'cake'];
+trayKinds.forEach((k, i) => {
+  const x = ISL[0] - 1.36 + i * 0.68;
+  box(0.6, 0.06, 0.42, panMat, x, 0.79, ISL[1], false);
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 3; c++) {
+    const f = makeFood(st, k); f.position.set(x - 0.18 + c * 0.18, 0.82, ISL[1] - 0.1 + r * 0.2); f.scale.setScalar(1.15); scene.add(f);
+  }
+});
+// stack of clean plates at the island start
+for (let i = 0; i < 6; i++) { const p = makePlate(st); p.position.set(ISL[0] - 1.95, 0.76 + i * 0.024, ISL[1] + 0.25); scene.add(p); }
+
+// ---------- 食べ放題 sign ----------
+const signPair = st.signPair(600, 820, (x, w) => {
+  x.fillStyle = '#2f6f4f'; x.fillRect(24, 24, w - 48, 170);
+  x.fillStyle = '#ffffff'; x.font = `bold 110px ${JP_FONT}`; x.fillText('食べ放題', w / 2, 112, 520);
+  x.fillStyle = '#2b2b2b'; x.font = `bold 46px ${EN_FONT}`; x.fillText('ALL YOU CAN EAT · 90 min', w / 2, 248, 520);
+  x.fillStyle = '#c0392b'; x.font = `bold 120px ${JP_FONT}`;
+  x.fillText('お残しは', w / 2, 400, 520); x.fillText('別料金', w / 2, 540, 520);
+  x.fillStyle = '#2b2b2b'; x.font = `bold 44px ${JP_FONT}`; x.fillText('おのこしはべつりょうきん', w / 2, 650, 520);
+  x.font = `bold 40px ${EN_FONT}`; x.fillText('LEFTOVERS COST EXTRA', w / 2, 726, 520);
+});
+const signMat = st.signMaterial(signPair);
+const sign = new THREE.Group();
+const darkWood = M({ color: 0x4a3020 });
+const board = new THREE.Mesh(new THREE.BoxGeometry(0.78, 1.07, 0.05), [darkWood, darkWood, darkWood, darkWood, signMat, darkWood]);
+board.position.y = 1.2; board.castShadow = true; sign.add(board);
+for (const dx of [-0.3, 0.3]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.7, 0.05), darkWood); l.position.set(dx, 0.35, -0.03); sign.add(l); }
+const base = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.05, 0.3), darkWood); base.position.y = 0.025; sign.add(base);
+sign.position.set(1.6, 0, 1.25); sign.rotation.y = -0.15;
+scene.add(sign);
+
+// ---------- dining tables ----------
+const tableTop = M({ map: st.woodTex('#c9a173', 'rgba(110,70,30,0.2)', 2), roughness: 0.5 });
+function diningTable(x, z, withPlates, chairs = [-0.75, 0.75]) {
+  box(1.3, 0.04, 0.85, tableTop, x, 0.72, z);
+  for (const [dx, dz] of [[-0.58, -0.36], [0.58, -0.36], [-0.58, 0.36], [0.58, 0.36]]) box(0.05, 0.7, 0.05, darkWood, x + dx, 0.35, z + dz);
+  for (const dz of chairs) {
+    box(0.46, 0.04, 0.44, oak, x, 0.45, z + dz);
+    box(0.46, 0.5, 0.04, oak, x, 0.7, z + dz + Math.sign(dz) * 0.21);
+    for (const [cx, cz] of [[-0.2, -0.19], [0.2, -0.19], [-0.2, 0.19], [0.2, 0.19]]) box(0.035, 0.45, 0.035, darkWood, x + cx, 0.225, z + dz + cz, false);
+  }
+  if (withPlates) for (const dx of [-0.3, 0.3]) { const p = makePlate(st); p.position.set(x + dx, 0.74, z); scene.add(p); const f = makeFood(st, dx < 0 ? 'cake' : 'roll'); f.position.set(x + dx, 0.765, z); scene.add(f); }
+}
+diningTable(-3.0, -2.8, true); diningTable(3.0, -2.8, true); diningTable(-3.0, -5.2, false); diningTable(3.0, -5.4, true); diningTable(0, -6.0, true);
+const T = [0, -2.3];          // our table
+diningTable(T[0], T[1], false, [0.75]);
+// tent card on our table
+const tentTex = (() => {
+  const [c, x] = canvas(256, 160);
+  x.fillStyle = '#fffaf0'; x.fillRect(0, 0, 256, 160);
+  x.fillStyle = '#c0392b'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 40px ${JP_FONT}`; x.fillText('お残しは', 128, 52); x.fillText('別料金', 128, 104);
+  return tex(c);
+})();
+const tent = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.1), M({ map: tentTex, side: THREE.DoubleSide }));
+tent.position.set(0.48, 0.79, T[1] - 0.2); tent.rotation.set(-0.35, -0.3, 0); scene.add(tent);
+
+// Our table props
+const piled = new THREE.Group();     // WRONG: full plates left everywhere
+[[-0.32, -2.12, 'karaage'], [0.0, -2.2, 'shrimp'], [0.3, -2.1, 'cake'], [-0.22, -2.48, 'salad'], [0.14, -2.5, 'roll'], [-0.45, -2.42, 'karaage']].forEach(([x, z, k]) => {
+  const p = makePlate(st, 0.12); p.position.set(x, 0.74, z); piled.add(p);
+  for (let i = 0; i < 3; i++) { const f = makeFood(st, k); f.position.set(x + (i - 1) * 0.04, 0.76 + i * 0.03, z + (i % 2) * 0.03); piled.add(f); }
+});
+scene.add(piled);
+const myPlate = makePlate(st, 0.12); myPlate.position.set(0, 0.74, T[1] + 0.27); scene.add(myPlate);
+const myFoodA = makeFood(st, 'karaage'), myFoodB = makeFood(st, 'salad');
+myFoodA.position.set(-0.04, 0.765, T[1] + 0.27); myFoodB.position.set(0.05, 0.765, T[1] + 0.25);
+scene.add(myFoodA, myFoodB);
+const stack = new THREE.Group();
+for (let i = 0; i < 2; i++) { const p = makePlate(st, 0.12); p.position.y = i * 0.024; stack.add(p); }
+stack.position.set(0.36, 0.74, T[1] - 0.05); scene.add(stack);
+const chop = new THREE.Group();
+for (const dx of [-0.008, 0.008]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.22, 6), M({ color: 0x7a4a26 })); c.rotation.x = Math.PI / 2; c.position.set(dx, 0, 0); chop.add(c); }
+chop.position.set(-0.22, 0.75, T[1] + 0.3); scene.add(chop);
+
+// ---------- POV hand ----------
+const hand = makePovHand(st, 0x7a5a8a);
+const heldPlate = makePlate(st, 0.12); heldPlate.position.set(0.0, -0.035, -0.12); hand.held.add(heldPlate);
+const heldA = makeFood(st, 'karaage'), heldB = makeFood(st, 'salad');
+heldA.position.set(-0.04, -0.012, -0.12); heldB.position.set(0.05, -0.012, -0.14);
+hand.held.add(heldA, heldB);
+const heldChop = chop.clone(); heldChop.position.set(0.0, -0.01, -0.13); heldChop.rotation.set(0.25, 0, 0); hand.held.add(heldChop);
+
+// ---------- characters ----------
+const staff = createStyle3Character({ outfitStyle: 'clerk', outfitColor: 0x2f6f4f, accentColor: 0xf3ead8, pantsColor: 0x2b3440, hairStyle: 'f_long', theme: st.theme });
+const diner = createStyle3Character({ outfitStyle: 'casual', outfitColor: 0xc96f3b, pantsColor: 0x3d4a5c, hatStyle: 'cap_baseball', hatColor: 0x2c3e66, theme: st.theme });
+scene.add(staff.root, diner.root);
+const S_ENTR = [1.35, 0, -0.7, -0.32];
+const S_TABLE = [0.5, 0, -4.7, -0.1];
+place(diner, [-0.75, 0, -5.05, 0.18]);
+
+// ---------- camera keys ----------
+const SEAT = [0, 1.18, -1.45];
+const A0 = { p: SEAT, l: [0, 0.72, -2.32] };
+const A1 = { p: SEAT, l: [0.0, 1.05, -4.8] };
+const C0 = { p: [0, 1.56, 6.2], l: [0.4, 1.1, -1.0] };
+const C1 = { p: [0.15, 1.56, 4.4], l: [0.95, 1.2, -0.7] };
+const D1 = { p: [1.05, 1.5, 3.5], l: [1.6, 1.17, 1.25] };
+const E0 = { p: [-0.2, 1.5, 2.1], l: [-0.35, 0.74, 1.0] };
+const E1 = { p: [-1.3, 1.5, 2.1], l: [-1.45, 0.74, 1.0] };
+const F0 = { p: SEAT, l: [0, 0.72, -2.05] };
+
+window.renderAt = function (t) {
+  const blink = (t % 2.9) > 2.76;
+  restPose(staff, blink); restPose(diner, blink);
+  place(staff, S_TABLE);
+  st.setGlow(signMat, signPair, false, t);
+  hand.group.visible = false;
+  piled.visible = false; myPlate.visible = false; myFoodA.visible = false; myFoodB.visible = false;
+  stack.visible = false; chop.visible = true;
+  heldA.visible = heldB.visible = false; heldPlate.visible = false; heldChop.visible = false;
+  let cam = C0.p, look = C0.l;
+  const bob = (s) => Math.abs(Math.sin(t * s)) * 0.018;
+
+  if (t < 4.0) {
+    piled.visible = true;
+    const tilt = seg(t, 1.0, 2.1);
+    cam = SEAT.slice(); look = lerp3(A0.l, A1.l, tilt);
+    if (t > 2.2) cam[0] += Math.sin(t * 40) * 0.004;
+    if (t > 0.45) { gaspPose(staff, t); gaspPose(diner, t + 0.3); }
+  } else if (t < 6.0) {
+    const p = smooth((t - 4.0) / 1.9);
+    cam = lerp3(SEAT, C0.p, p); look = lerp3(A1.l, C0.l, p);
+    piled.visible = p < 0.4;
+    if (p < 0.5) { gaspPose(staff, t); gaspPose(diner, t); }
+  } else if (t < 11.0) {
+    place(staff, S_ENTR);
+    const p = seg(t, 6.0, 7.8);
+    cam = lerp3(C0.p, C1.p, p); cam[1] += t < 7.8 ? bob(6.2) : 0;
+    look = lerp3(C0.l, C1.l, p);
+    const b = seg(t, 7.0, 7.6) * (1 - seg(t, 8.4, 9.1));
+    bow(staff, b); talk(staff, t, t > 7.1 && t < 8.6);
+    if (t > 9.1) waveL(staff, t);
+  } else if (t < 16.0) {
+    place(staff, S_ENTR);
+    const p = seg(t, 11.0, 12.2), back = seg(t, 15.4, 16.0);
+    cam = lerp3(lerp3(C1.p, D1.p, p), E0.p, back);
+    look = lerp3(lerp3(C1.l, D1.l, p), E0.l, back);
+    st.setGlow(signMat, signPair, t > 12.4 && t < 15.8, t - 12.4);
+  } else if (t < 24.0) {
+    // small portions with a plate in hand
+    const p = seg(t, 16.6, 22.4);
+    cam = lerp3(E0.p, E1.p, p); look = lerp3(E0.l, E1.l, p);
+    hand.group.visible = true; heldPlate.visible = true;
+    heldA.visible = t >= 19.0; heldB.visible = t >= 21.6;
+    const dip = Math.max(Math.exp(-Math.pow((t - 18.8) * 4, 2)), Math.exp(-Math.pow((t - 21.4) * 4, 2)));
+    hand.group.position.set(0.03, -0.3 - 0.05 * dip, -0.5 - 0.06 * dip);
+    hand.group.rotation.set(0.15, 0, 0.05);
+    if (t > 23.0) { const q = seg(t, 23.0, 24.0); cam = lerp3(E1.p, [-0.6, 1.4, 0.2], q); look = lerp3(E1.l, [0, 0.9, -2.2], q); }
+  } else if (t < 32.0) {
+    // eat everything, then stack the plate
+    const p = seg(t, 24.0, 25.2);
+    cam = lerp3([-0.6, 1.4, 0.2], SEAT, p); look = lerp3([0, 0.9, -2.2], F0.l, p);
+    myPlate.visible = true; stack.visible = true;
+    myFoodA.visible = t < 26.6; myFoodB.visible = t < 28.6;
+    const reach = Math.max(Math.exp(-Math.pow((t - 26.4) * 3, 2)), Math.exp(-Math.pow((t - 28.4) * 3, 2)));
+    if (t > 25.4 && t < 29.4) {
+      hand.group.visible = true; heldChop.visible = true; chop.visible = false;
+      hand.group.position.set(0.06, -0.36 + 0.06 * reach, -0.42 - 0.12 * reach);
+      hand.group.rotation.set(0.6, 0, 0.15);
+    }
+    if (t >= 29.6) {
+      const m = seg(t, 29.6, 30.4);
+      myPlate.position.set(lerp(0, 0.36, m), 0.74 + 0.048 * m + Math.sin(m * Math.PI) * 0.06, lerp(T[1] + 0.27, T[1] - 0.05, m));
+    } else myPlate.position.set(0, 0.74, T[1] + 0.27);
+    if (t > 31.0) { const u = seg(t, 31.0, 32.0); look = lerp3(F0.l, [0.0, 1.05, -4.8], u); }
+  } else {
+    // praise + bow
+    myPlate.visible = true; stack.visible = true;
+    myPlate.position.set(0.36, 0.788, T[1] - 0.05);
+    cam = SEAT.slice(); cam[0] += Math.sin(t * 0.9) * 0.012;
+    look = [0.0, 1.05, -4.8];
+    if (t < 36.0) { waveL(staff, t); talk(staff, t, t > 32.3 && t < 34.8); }
+    else {
+      const b = seg(t, 36.3, 36.9) * (1 - seg(t, 38.2, 38.9));
+      bow(staff, b); talk(staff, t, t > 36.4 && t < 39.8 && b < 0.6);
+      if (t > 37.0) waveR(diner, t);
+    }
+  }
+  camera.position.set(cam[0], cam[1], cam[2]);
+  camera.lookAt(look[0], look[1], look[2]);
+  st.renderer.render(scene, camera);
+};
+
+window.__dbg = { camera, host: staff.root, guest: diner.root };
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>

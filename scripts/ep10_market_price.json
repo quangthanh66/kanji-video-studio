@@ -1,0 +1,88 @@
+{
+  "id": "ep10",
+  "day": 10,
+  "status": "built",
+  "render_format": "v2",
+  "stakes": "high",
+  "title": "Ordering The Fish With No Price At A Sushi Bar",
+  "title_vi": "Gọi món không ghi giá ở quầy sushi",
+  "output_name": "ep10_market_price_pov3d",
+  "scene_html": "pov3d_scenes/ep10_sushi_jika.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "kit_module": "pov3d_scenes/v2_kit.js",
+    "resolution": [1080, 1920],
+    "fps": 30,
+    "fov_deg": 57,
+    "min_camera_to_npc_m": 2.4,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "key_sign": {
+    "kanji": "時価",
+    "kana": "じか",
+    "romaji": "jika",
+    "meaning": "MARKET PRICE (no fixed price)",
+    "breakdown": "時 (ji) = time + 価 (ka) = price → the price of the day, often high; ask before ordering"
+  },
+  "location": {
+    "venue": "Evening sushi bar with a long hinoki counter",
+    "layout": "10m-wide room, pale hinoki counter (0.72m) with glass fish case, chef 2.6m away behind a deep prep counter, row of wooden menu tags (nafuda) with prices on the back wall, one red tag 大トロ 時価, indigo noren and paper lanterns",
+    "lighting": "Warm evening downlights on the counter + cool indigo walls",
+    "palette": ["#f3e6cc", "#1f2f4a", "#c0392b", "#e8d3a8"]
+  },
+  "cast": [
+    {
+      "role": "Sushi chef (itamae)",
+      "outfitStyle": "chef",
+      "hatStyle": "chef_hat",
+      "outfitColor": "#f4f1ea",
+      "reaction": "hands over the bill with a smile -> answers the price, serves salmon, bows"
+    },
+    {
+      "role": "Waitress",
+      "outfitStyle": "clerk",
+      "hairStyle": "f_bun",
+      "outfitColor": "#1f2f4a",
+      "reaction": "awkward when the bill arrives -> smiles and waves at the end"
+    }
+  ],
+  "v2": {
+    "duration": 44.0,
+    "pov_label": "POV: your first sushi bar in Japan",
+    "music_stop": 0.3,
+    "wrong_stamp": 1.6,
+    "wrong_stamp_y": 1180,
+    "rewind": [4.0, 6.0],
+    "right_stamp": 37.6,
+    "right_stamp_y": 430,
+    "callouts": [
+      { "t0": 12.4, "t1": 16.6, "text": "時価 = MARKET PRICE · ASK FIRST", "y": 1560 }
+    ],
+    "bubbles": [
+      { "t0": 0.5,  "t1": 3.95, "jp": "お会計、こちらです！", "en": "Here's your bill!", "voice": "ja-JP-KeitaNeural", "tts": "おかいけい、こちらです！", "rate": "+12%" },
+      { "t0": 7.0,  "t1": 10.4, "jp": "へい、らっしゃい！", "en": "Hey, welcome in!", "voice": "ja-JP-KeitaNeural" },
+      { "t0": 16.8, "t1": 20.3, "jp": "大トロはおいくらですか？", "en": "How much is the otoro?", "voice": "ja-JP-NanamiNeural", "tts": "おおとろは、おいくらですか？" },
+      { "t0": 20.7, "t1": 24.7, "jp": "今日は二貫で三千円です", "en": "Today it's ¥3,000 for two pieces.", "voice": "ja-JP-KeitaNeural", "tts": "きょうは、にかんで、さんぜんえんです", "rate": "+10%" },
+      { "t0": 24.9, "t1": 27.3, "jp": "じゃあ、サーモンで！", "en": "Then salmon, please!", "voice": "ja-JP-NanamiNeural" },
+      { "t0": 27.5, "t1": 30.0, "jp": "はい、お待ち！", "en": "Here you go!", "voice": "ja-JP-KeitaNeural", "tts": "はい、おまち！" },
+      { "t0": 36.4, "t1": 40.6, "jp": "毎度ありがとうございます！", "en": "Thank you, come again!", "voice": "ja-JP-KeitaNeural", "tts": "まいど、ありがとうございます！" }
+    ],
+    "sfx": [
+      { "t": 0.3,  "name": "record_scratch", "gain": 0.8 },
+      { "t": 0.5,  "name": "crowd_gasp", "gain": 0.6 },
+      { "t": 6.3,  "name": "shop_bell", "gain": 0.5 },
+      { "t": 8.4,  "name": "wood_step", "gain": 0.45 },
+      { "t": 12.5, "name": "ding", "gain": 0.6 },
+      { "t": 27.0, "name": "shoe_place", "gain": 0.6 },
+      { "t": 31.4, "name": "pop", "gain": 0.5 },
+      { "t": 33.4, "name": "pop", "gain": 0.5 },
+      { "t": 35.0, "name": "water_chime", "gain": 0.5 }
+    ]
+  },
+  "caption": {
+    "en": "POV: your first sushi bar in Japan, and you just ordered the ¥¥¥ fish 🍣💸\n\nSome menu tags have no number, just 時価 (jika) = MARKET PRICE. 時 = time + 価 = price → it changes daily and can be very expensive.\nSee 時価? Just ask \"おいくらですか？\" (o-ikura desu ka = how much is it?) before you order.\n\nWould you order something with no price? 👇\n\n#japantravel #firsttimeinjapan #japantips #sushi #kanji",
+    "vi_explanation": "Dòng đầu: Lần đầu ngồi quầy sushi ở Nhật, và bạn vừa gọi con cá giá cắt cổ.\n- 時価 (じか / jika) = GIÁ THEO THỜI GIÁ, không ghi giá cố định. 時 = thời (thời điểm) + 価 = giá → giá thay đổi theo ngày và có thể rất đắt.\n- Dòng tiếp: Thấy chữ 時価 thì hỏi \"おいくらですか？\" (o-ikura desu ka = bao nhiêu tiền ạ?) trước khi gọi.\n- Câu hỏi cuối: Bạn có dám gọi món không ghi giá không?\n- Thoại: お会計、こちらです！ = Hoá đơn của quý khách đây ạ! / へい、らっしゃい！ = Xin mời vào! / 大トロはおいくらですか？ = Otoro (bụng cá ngừ béo) bao nhiêu tiền ạ? / 今日は二貫で三千円です = Hôm nay 2 miếng 3.000 yên ạ. / じゃあ、サーモンで！ = Vậy cho tôi cá hồi! / はい、お待ち！ = Có ngay đây! / 毎度ありがとうございます！ = Cảm ơn quý khách, hẹn gặp lại!\n- Lưu ý: giá 3.000 yên trong video chỉ là ví dụ minh hoạ, caption không ghi con số.",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

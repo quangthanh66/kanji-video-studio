@@ -717,10 +717,15 @@ def ensure_v2_sfx(sfx_dir: Path):
 def draw_v2_bubble(im: Image.Image, jp: str, en: str, appear: float):
     """White speech card in the lower third: big JP line + smaller EN line."""
     d = ImageDraw.Draw(im)
-    fj, fe = fnt(FONT_JP_BOLD, 58), fnt(FONT_EN_BOLD, 58)
-    fj2, fe2 = fnt(FONT_JP_BOLD, 38), fnt(FONT_EN_BOLD, 38)
-    w1 = measure_mixed(d, jp, fe, fj)[0]
-    w2 = measure_mixed(d, en, fe2, fj2)[0]
+    s1, s2 = 58, 38
+    while True:
+        fj, fe = fnt(FONT_JP_BOLD, s1), fnt(FONT_EN_BOLD, s1)
+        fj2, fe2 = fnt(FONT_JP_BOLD, s2), fnt(FONT_EN_BOLD, s2)
+        w1 = measure_mixed(d, jp, fe, fj)[0]
+        w2 = measure_mixed(d, en, fe2, fj2)[0]
+        if max(w1, w2) + 110 <= W - 80 or s1 <= 40:
+            break
+        s1, s2 = s1 - 2, s2 - 1
     bw = min(W - 80, max(w1, w2) + 110)
     s = 0.86 + 0.14 * min(1.0, appear / 0.16)
     bw_s, bh_s = int(bw * s), int(200 * s)
@@ -737,8 +742,13 @@ def draw_v2_bubble(im: Image.Image, jp: str, en: str, appear: float):
 
 def draw_v2_callout(im: Image.Image, text: str, appear: float, cy: int = 1300):
     d = ImageDraw.Draw(im)
-    fj, fe = fnt(FONT_JP_BOLD, 50), fnt(FONT_EN_BOLD, 50)
-    w = measure_mixed(d, text, fe, fj)[0] + 90
+    size = 50
+    while True:
+        fj, fe = fnt(FONT_JP_BOLD, size), fnt(FONT_EN_BOLD, size)
+        w = measure_mixed(d, text, fe, fj)[0] + 90
+        if w <= W - 70 or size <= 30:
+            break
+        size -= 2
     s = 0.8 + 0.2 * min(1.0, appear / 0.16)
     w_s, h_s = int(w * s), int(104 * s)
     cx = W // 2

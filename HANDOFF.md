@@ -28,7 +28,9 @@ _Last updated: 2026-12-12_
 | 06 | 無料 / 有料 (Free / Paid) | `ep06_self_checkout.html` | 🟡 Scene built & pushed — **needs local GPU render** |
 | 07 | 空き / 使用中 (Vacant / Occupied) | `ep07_restroom_door.html` | ✅ Rendered (`output/ep07_vacant_occupied_pov3d.mp4`, QA PASSED 22.5s) |
 | 08 | 土足厳禁 (No shoes inside) — **first Format V2** | `ep08_ryokan_genkan.html` | ✅ Rendered (`output/ep08_shoes_off_pov3d.mp4`, 44s, no narrator) |
-| 09–17 | New Japan-Logic-style topic set, see `scripts/FORMAT_V2.md` | — | ⏭️ Ep09 next. Old JSON for ep09–16 is the previous high-stakes set and must be rewritten to `render_format: "v2"` |
+| 09 | お残しは別料金 (Leftovers cost extra) | `ep09_buffet_leftovers.html` | ✅ Rendered (`output/ep09_leftovers_fee_pov3d.mp4`, V2, 44s) |
+| 10 | 時価 (Market price) | `ep10_sushi_jika.html` | ✅ Rendered (`output/ep10_market_price_pov3d.mp4`, V2, 44s) |
+| 11–17 | New Japan-Logic-style topic set, see `scripts/FORMAT_V2.md` | — | ⏭️ Ep11 next. Old JSON for ep11–16 is the previous high-stakes set and must be rewritten to `render_format: "v2"`. New V2 scenes can reuse `pov3d_scenes/v2_kit.js` |
 | 17–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
 
 - **Render Ep 06 now:** `.\.venv\Scripts\python.exe render_pov3d.py scripts\ep06_free_paid.json`

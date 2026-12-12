@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 10: Sushi Bar Market Price (時価) — Format V2</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #1f2a3a; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+import { createStage, JP_FONT, EN_FONT, smooth, lerp, lerp3, seg, makePovHand, makeFood,
+         restPose, waveR, waveL, offerBoth, bow, talk, place } from './v2_kit.js';
+
+// FORMAT V2 timeline (real seconds):
+//  0-4 WRONG: the bill (¥¥¥¥¥) on the counter, chef smiling | 4-6 REWIND
+//  6-11 walk in, sit, "へい、らっしゃい" | 11-17 menu board: red 大トロ 時価 tag glows
+// 17-23 ask the price, chef answers | 23-30 order salmon, chef serves
+// 30-36 eat | 36-44 chef bows, waitress waves, RIGHT WAY
+const st = createStage({ bg: 0x24324a, fog: [14, 30], exposure: 1.08, hemi: [0xfff1dc, 0x3a3f4a, 1.25] });
+const { scene, camera, M, box, plane, canvas, tex } = st;
+
+const key = new THREE.DirectionalLight(0xffe9c8, 0.9);
+key.position.set(2, 6, 4); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 0.5, far: 25 });
+scene.add(key);
+for (const x of [-2.2, 0, 2.2]) {
+  const s = new THREE.SpotLight(0xffe3b8, 1.4, 7, 0.55, 0.5, 1.4);
+  s.position.set(x, 3.6, 0.6); s.target.position.set(x, 0.7, 0.4); scene.add(s, s.target);
+}
+const backFill = new THREE.PointLight(0xffd8a8, 0.6, 9, 1.5); backFill.position.set(0, 3.0, -1.8); scene.add(backFill);
+
+const CEIL = 3.8;
+// ---------- room ----------
+plane(10, 9, M({ map: st.woodTex('#5a3b26', 'rgba(20,10,5,0.3)', 3), roughness: 0.6 }), 0, 0, 0.4, -Math.PI / 2);
+const indigo = M({ map: st.plasterTex('#2a3c5c') });
+const cream = M({ map: st.plasterTex('#efe4cc') });
+box(10, 1.6, 0.2, indigo, 0, 0.8, -2.7, false);
+box(10, CEIL - 1.6, 0.2, cream, 0, 1.6 + (CEIL - 1.6) / 2, -2.7, false);
+box(0.2, CEIL, 9, indigo, -5, CEIL / 2, 0.4, false);
+box(0.2, CEIL, 9, indigo, 5, CEIL / 2, 0.4, false);
+plane(10, 9, M({ map: st.woodTex('#c8a77c', 'rgba(90,55,25,0.18)', 3) }), 0, CEIL, 0.4, Math.PI / 2);
+const darkWood = M({ color: 0x3a2618 });
+for (const x of [-4.9, -2.5, 2.5, 4.9]) box(0.14, CEIL, 0.14, darkWood, x, CEIL / 2, -2.58, false);
+box(10, 0.12, 0.14, darkWood, 0, 1.62, -2.58, false);
+// back shelves with sake bottles + plates
+const hinoki = M({ map: st.woodTex('#ecd6ad', 'rgba(120,80,40,0.16)', 2), roughness: 0.45 });
+for (const y of [1.95, 2.55]) box(3.8, 0.04, 0.3, hinoki, -2.6 + 3.8 / 2 - 1.9 + 0.0 - 0.0, y, -2.45, false);
+for (let i = 0; i < 6; i++) {
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 0.32, 14), M({ color: [0x2f5a3a, 0x6b2a2a, 0x2a3f5f][i % 3], roughness: 0.3 }));
+  b.position.set(-2.4 + i * 0.36, 2.13, -2.45); scene.add(b);
+  const pl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 20), M({ color: 0xf2ece0 }));
+  pl.rotation.x = Math.PI / 2 - 0.2; pl.position.set(-2.4 + i * 0.36, 2.68, -2.48); scene.add(pl);
+}
+// noren (right back doorway) + paper lanterns
+const norenTex = (() => {
+  const [c, x] = canvas(512, 256);
+  x.fillStyle = '#e9dcc0'; x.fillRect(0, 0, 512, 256);
+  x.fillStyle = '#1f2f4a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 140px ${JP_FONT}`; x.fillText('寿司', 256, 128);
+  x.fillStyle = '#24324a'; x.fillRect(168, 0, 4, 256); x.fillRect(340, 0, 4, 256);
+  return tex(c);
+})();
+plane(1.6, 0.8, M({ map: norenTex, side: THREE.DoubleSide, roughness: 1 }), 3.6, 2.4, -2.55);
+const lanMat = new THREE.MeshStandardMaterial({ color: 0xf6e1b8, emissive: 0xffc070, emissiveIntensity: 0.9 });
+for (const [x, z] of [[-4.2, -1.6], [4.2, -1.6], [-4.2, 2.2], [4.2, 2.2]]) {
+  const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 14), lanMat); l.scale.y = 1.3; l.position.set(x, 2.9, z); scene.add(l);
+}
+
+// ---------- counters ----------
+const FRONT_Z = 0.95, BACK_Z = 0.35;
+box(7.2, 0.68, 0.5, darkWood, 0, 0.34, (FRONT_Z + BACK_Z) / 2 - 0.05);                 // body
+box(7.4, 0.05, FRONT_Z - BACK_Z + 0.1, hinoki, 0, 0.72, (FRONT_Z + BACK_Z) / 2);       // customer counter top
+// glass neta case
+const glassMat = new THREE.MeshStandardMaterial({ color: 0xe6f4ff, transparent: true, opacity: 0.22, roughness: 0.05 });
+const gcase = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.2, 0.3), glassMat); gcase.position.set(0, 0.85, 0.2); scene.add(gcase);
+box(5.4, 0.02, 0.3, M({ color: 0xdfe6ea, metalness: 0.4, roughness: 0.3 }), 0, 0.755, 0.2, false);
+[0xf08a4b, 0xb3263a, 0xf2a7a0, 0xe9e4d8, 0xd96a3a, 0xb3263a, 0xf08a4b].forEach((c, i) => {
+  box(0.42, 0.06, 0.14, M({ color: c, roughness: 0.5 }), -2.2 + i * 0.73, 0.8, 0.2, false);
+});
+// chef prep counter
+box(7.2, 0.74, 0.8, M({ color: 0xd8c6a2 }), 0, 0.37, -0.5);
+box(7.3, 0.04, 0.85, hinoki, 0, 0.76, -0.5);
+box(7.2, 0.12, 1.6, M({ map: st.woodTex('#b89870', 'rgba(60,40,20,0.3)', 3) }), 0, 0.06, -1.7);   // raised duckboard behind the counter
+// stools
+for (const x of [-2.4, -1.2, 0, 1.2, 2.4]) {
+  const s = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 20), darkWood); s.position.set(x, 0.62, 1.55); s.castShadow = true; scene.add(s);
+  box(0.05, 0.6, 0.05, darkWood, x, 0.3, 1.55, false);
+}
+// counter dressing: tea cups, soy dish, ginger
+for (const x of [-2.4, -1.2, 1.2, 2.4]) {
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.1, 16), M({ color: 0x5a6b5a, roughness: 0.5 })); cup.position.set(x + 0.18, 0.795, 0.7); scene.add(cup);
+  box(0.24, 0.02, 0.1, M({ color: 0x7a5232 }), x, 0.755, 0.7, false);
+}
+const myCup = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.1, 16), M({ color: 0x5a6b5a, roughness: 0.5 })); myCup.position.set(0.32, 0.795, 0.72); scene.add(myCup);
+const ginger = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 8), M({ color: 0xf2c6b4 })); ginger.scale.y = 0.5; ginger.position.set(-0.3, 0.755, 0.7); scene.add(ginger);
+
+// ---------- hanging menu board (お品書き) above the glass case ----------
+const ITEMS = [['まぐろ', '¥500'], ['サーモン', '¥400'], ['えび', '¥450'], ['いか', '¥350'], ['たまご', '¥200'], ['大トロ', '時価']];
+function tagCanvas(name, price, red, glow) {
+  const [c, x] = canvas(160, 520);
+  x.fillStyle = glow ? '#ffd84a' : (red ? '#8e1f1f' : '#3a2618'); x.fillRect(0, 0, 160, 520);
+  x.fillStyle = red ? '#fff2e8' : '#f3e6c8'; x.fillRect(10, 10, 140, 500);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#1e1e1e'; x.font = `bold 62px ${JP_FONT}`;
+  [...name].forEach((ch, i) => x.fillText(ch, 80, 60 + i * 68));
+  if (price === '時価') { x.fillStyle = '#c0392b'; x.font = `bold 66px ${JP_FONT}`; x.fillText('時', 80, 380); x.fillText('価', 80, 450); }
+  else { x.fillStyle = '#7a2e1e'; x.font = `bold 44px ${EN_FONT}`; x.fillText(price, 80, 440); }
+  return tex(c);
+}
+const menuBar = box(3.3, 0.06, 0.06, darkWood, 0, 3.07, 0.05, false);
+for (const dx of [-1.5, 1.5]) box(0.015, 0.7, 0.015, darkWood, dx, 3.45, 0.05, false);
+const tagMats = [];
+ITEMS.forEach(([n, p], i) => {
+  const red = p === '時価';
+  const norm = tagCanvas(n, p, red, false), glow = red ? tagCanvas(n, p, red, true) : null;
+  const mat = new THREE.MeshStandardMaterial({ map: norm, emissive: 0xffffff, emissiveMap: norm, emissiveIntensity: 0.22, roughness: 0.8 });
+  const tag = plane(0.3, 0.97, mat, -1.35 + i * 0.54, 2.55, 0.07, 0.12, 0);
+  tagMats.push({ mat, norm, glow });
+});
+const jikaTag = tagMats[5];
+const JIKA_POS = [-1.35 + 5 * 0.54, 2.55, 0.07];
+
+// ---------- bill tray (WRONG) and sushi geta (RIGHT) ----------
+const billTex = (() => {
+  const [c, x] = canvas(300, 420);
+  x.fillStyle = '#fbf8f0'; x.fillRect(0, 0, 300, 420);
+  x.fillStyle = '#222'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 54px ${JP_FONT}`; x.fillText('お会計', 150, 70);
+  x.fillStyle = '#999'; x.fillRect(30, 120, 240, 3);
+  x.fillStyle = '#444'; x.font = `bold 34px ${JP_FONT}`; x.fillText('大トロ ×6', 150, 175);
+  x.fillStyle = '#c0392b'; x.font = `bold 74px ${EN_FONT}`; x.fillText('¥¥¥¥¥', 150, 290);
+  x.fillStyle = '#999'; x.fillRect(30, 350, 240, 3);
+  return tex(c);
+})();
+const billTray = new THREE.Group();
+const trayBase = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.02, 0.32), M({ color: 0x2a1410, roughness: 0.25 })); trayBase.castShadow = true; billTray.add(trayBase);
+const bill = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.28), M({ map: billTex, roughness: 0.9 }));
+bill.rotation.x = -Math.PI / 2; bill.rotation.z = 0.08; bill.position.y = 0.012; billTray.add(bill);
+billTray.position.set(0.0, 0.755, 0.66); scene.add(billTray);
+const geta = new THREE.Group();
+const getaBoard = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.03, 0.16), hinoki); getaBoard.castShadow = true; getaBoard.position.y = 0.035; geta.add(getaBoard);
+for (const dx of [-0.12, 0.12]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.03, 0.16), hinoki); f.position.set(dx, 0.01, 0); geta.add(f); }
+const sushiA = makeFood(st, 'nigiri_salmon'); sushiA.position.set(-0.035, 0.05, 0); sushiA.scale.setScalar(1.2);
+// split the two pieces so they can be eaten one by one
+const pieceL = new THREE.Group(), pieceR = new THREE.Group();
+[...sushiA.children].forEach(ch => { (ch.position.x < 0 ? pieceL : pieceR).add(ch); });
+pieceL.scale.setScalar(1.25); pieceR.scale.setScalar(1.25);
+pieceL.position.set(0.0, 0.05, 0); pieceR.position.set(0.0, 0.05, 0);
+geta.add(pieceL, pieceR);
+geta.position.set(0.0, 0.72, 0.64); scene.add(geta);
+
+// ---------- POV hand with chopsticks ----------
+const hand = makePovHand(st, 0x3d5a6e);
+const chop = new THREE.Group();
+for (const dx of [-0.008, 0.008]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.004, 0.23, 6), M({ color: 0x7a4a26 })); c.rotation.x = Math.PI / 2; c.position.set(dx, 0, 0); chop.add(c); }
+chop.position.set(-0.01, -0.02, -0.14); chop.rotation.set(0.3, 0, 0); hand.held.add(chop);
+
+// ---------- characters ----------
+const chef = createStyle3Character({ outfitStyle: 'chef', outfitColor: 0xf4f1ea, accentColor: 0x1f2f4a, pantsColor: 0x2a2f38, hatStyle: 'chef_hat', theme: st.theme });
+const waitress = createStyle3Character({ outfitStyle: 'clerk', outfitColor: 0x1f2f4a, accentColor: 0xe9dcc0, pantsColor: 0x222831, hairStyle: 'f_bun', theme: st.theme });
+scene.add(chef.root, waitress.root);
+place(chef, [-0.3, 0.12, -1.7, 0.08]);
+place(waitress, [0.85, 0.12, -2.25, -0.2]);
+
+// ---------- camera keys ----------
+const SEAT = [0, 1.3, 1.45];
+const LOOK_CHEF = [0.15, 1.1, -1.9];
+const A0l = [0, 0.74, 0.66];
+const C0 = { p: [0.3, 1.56, 3.7], l: [0.1, 1.2, -1.6] };
+const D1 = { p: [0.25, 1.34, 1.38], l: [JIKA_POS[0] - 0.1, JIKA_POS[1] - 0.05, JIKA_POS[2]] };
+const GETA_L = [0, 0.74, 0.62];
+
+window.renderAt = function (t) {
+  const blink = (t % 2.9) > 2.76;
+  restPose(chef, blink); restPose(waitress, blink);
+  tagMats.forEach(m => { m.mat.map = m.norm; m.mat.emissiveMap = m.norm; m.mat.emissiveIntensity = 0.22; });
+  billTray.visible = false; geta.visible = false; pieceL.visible = pieceR.visible = true;
+  hand.group.visible = false;
+  let cam = SEAT, look = LOOK_CHEF;
+
+  if (t < 4.0) {
+    billTray.visible = true;
+    const tilt = seg(t, 1.1, 2.2);
+    cam = SEAT.slice(); look = lerp3(A0l, LOOK_CHEF, tilt);
+    if (t > 0.4) { cam[0] += Math.sin(t * 38) * 0.003; }
+    offerBoth(chef, 0.6); talk(chef, t, t > 0.6 && t < 2.6);
+    if (t > 0.6) waitress.setMood('awkward', false);
+  } else if (t < 6.0) {
+    const p = smooth((t - 4.0) / 1.9);
+    cam = lerp3(SEAT, C0.p, p); look = lerp3(LOOK_CHEF, C0.l, p);
+    billTray.visible = p < 0.4;
+  } else if (t < 11.0) {
+    const p = seg(t, 6.0, 8.6);
+    cam = lerp3(C0.p, SEAT, p); cam[1] += t < 8.0 ? Math.abs(Math.sin(t * 6.2)) * 0.016 : 0;
+    look = lerp3(C0.l, LOOK_CHEF, p);
+    if (t > 7.0 && t < 9.6) { waveR(chef, t); talk(chef, t, t < 8.8); }
+  } else if (t < 17.0) {
+    const p = seg(t, 11.0, 12.2), back = seg(t, 16.2, 17.0);
+    cam = lerp3(lerp3(SEAT, D1.p, p), SEAT, back);
+    look = lerp3(lerp3(LOOK_CHEF, D1.l, p), LOOK_CHEF, back);
+    if (t > 12.4 && t < 16.4) {
+      const q = 0.5 + 0.5 * Math.sin((t - 12.4) * 6.0);
+      jikaTag.mat.map = jikaTag.glow; jikaTag.mat.emissiveMap = jikaTag.glow; jikaTag.mat.emissiveIntensity = 0.4 + 0.35 * q;
+    }
+  } else if (t < 23.0) {
+    cam = SEAT; look = LOOK_CHEF;
+    talk(chef, t, t > 20.8 && t < 23.6);
+    if (t > 20.8 && t < 23.8) { chef.armL.shoulder.rotation.set(-0.5, 0, -0.5); chef.armL.elbow.rotation.set(-0.9, 0, 0); }
+  } else if (t < 30.0) {
+    const serve = seg(t, 25.6, 26.8) * (1 - seg(t, 27.4, 28.0));
+    offerBoth(chef, serve);
+    talk(chef, t, t > 27.6 && t < 29.0);
+    geta.visible = t >= 27.0;
+    const down = seg(t, 27.4, 28.6);
+    cam = SEAT; look = lerp3(LOOK_CHEF, GETA_L, down);
+  } else if (t < 36.0) {
+    geta.visible = true;
+    pieceL.visible = t < 31.4; pieceR.visible = t < 33.4;
+    cam = SEAT; look = GETA_L;
+    const reach = Math.max(Math.exp(-Math.pow((t - 31.2) * 3, 2)), Math.exp(-Math.pow((t - 33.2) * 3, 2)));
+    if (t > 30.4 && t < 34.2) {
+      hand.group.visible = true;
+      hand.group.position.set(0.06, -0.36 + 0.06 * reach, -0.42 - 0.12 * reach);
+      hand.group.rotation.set(0.6, 0, 0.15);
+    }
+    const up = seg(t, 34.6, 35.8);
+    look = lerp3(GETA_L, LOOK_CHEF, up);
+  } else {
+    geta.visible = true; pieceL.visible = pieceR.visible = false;
+    cam = SEAT.slice(); cam[0] += Math.sin(t * 0.9) * 0.012;
+    look = LOOK_CHEF;
+    const b = seg(t, 36.3, 36.9) * (1 - seg(t, 38.2, 38.9));
+    bow(chef, b); talk(chef, t, t > 36.4 && t < 39.8 && b < 0.6);
+    if (t > 37.0) waveL(waitress, t);
+  }
+  camera.position.set(cam[0], cam[1], cam[2]);
+  camera.lookAt(look[0], look[1], look[2]);
+  st.renderer.render(scene, camera);
+};
+
+window.__dbg = { camera, host: chef.root, guest: waitress.root };
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>

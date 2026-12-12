@@ -1,0 +1,89 @@
+{
+  "id": "ep09",
+  "day": 9,
+  "status": "built",
+  "render_format": "v2",
+  "stakes": "high",
+  "title": "Charged For Leftovers At An All-You-Can-Eat",
+  "title_vi": "Bị tính thêm tiền vì để thừa đồ ăn ở quán ăn thả ga",
+  "output_name": "ep09_leftovers_fee_pov3d",
+  "scene_html": "pov3d_scenes/ep09_buffet_leftovers.html",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "kit_module": "pov3d_scenes/v2_kit.js",
+    "resolution": [1080, 1920],
+    "fps": 30,
+    "fov_deg": 57,
+    "min_camera_to_npc_m": 2.4,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "key_sign": {
+    "kanji": "お残しは別料金",
+    "kana": "おのこしはべつりょうきん",
+    "romaji": "o-nokoshi wa betsu ryoukin",
+    "meaning": "LEFTOVERS COST EXTRA",
+    "breakdown": "食べ放題 (tabehoudai) = all you can eat; お残し (o-nokoshi) = leftovers (残 = remain); 別料金 (betsu ryoukin) = separate charge (別 separate + 料金 fee)"
+  },
+  "location": {
+    "venue": "Bright all-you-can-eat buffet restaurant",
+    "layout": "11m-wide hall, light oak buffet island (0.74m) with food trays near the entrance, standing 食べ放題 sign at the island's end, dining tables beyond with tent cards, big windows with daylight",
+    "lighting": "Bright midday daylight + warm pendant lamps",
+    "palette": ["#f4efe6", "#d8b48a", "#c0392b", "#2f6f4f"]
+  },
+  "cast": [
+    {
+      "role": "Buffet staff",
+      "outfitStyle": "clerk",
+      "hairStyle": "f_long",
+      "outfitColor": "#2f6f4f",
+      "reaction": "shocked at the piled plates -> greets, smiles at the clean plates, bows"
+    },
+    {
+      "role": "Diner at the next table",
+      "outfitStyle": "casual",
+      "hatStyle": "cap_baseball",
+      "outfitColor": "#c96f3b",
+      "reaction": "stares at the pile -> thumbs-up wave"
+    }
+  ],
+  "v2": {
+    "duration": 44.0,
+    "pov_label": "POV: your first all-you-can-eat in Japan",
+    "music_stop": 0.3,
+    "wrong_stamp": 1.6,
+    "wrong_stamp_y": 1180,
+    "rewind": [4.0, 6.0],
+    "right_stamp": 37.6,
+    "right_stamp_y": 430,
+    "callouts": [
+      { "t0": 12.6, "t1": 16.6, "text": "お残しは別料金 = LEFTOVERS COST EXTRA", "y": 1560 }
+    ],
+    "bubbles": [
+      { "t0": 0.5,  "t1": 3.95, "jp": "お残しは別料金です！", "en": "Leftovers cost extra!", "voice": "ja-JP-NanamiNeural", "tts": "おのこしは、べつりょうきんです！", "rate": "+14%" },
+      { "t0": 7.0,  "t1": 10.6, "jp": "いらっしゃいませ！", "en": "Welcome!", "voice": "ja-JP-NanamiNeural" },
+      { "t0": 17.2, "t1": 21.2, "jp": "少しずつどうぞ", "en": "Take a little at a time.", "voice": "ja-JP-NanamiNeural", "tts": "すこしずつ、どうぞ" },
+      { "t0": 32.2, "t1": 35.8, "jp": "きれいに食べましたね！", "en": "You cleaned your plate!", "voice": "ja-JP-NanamiNeural", "tts": "きれいに、たべましたね！" },
+      { "t0": 36.4, "t1": 40.6, "jp": "ありがとうございます！", "en": "Thank you very much!", "voice": "ja-JP-NanamiNeural" }
+    ],
+    "sfx": [
+      { "t": 0.3,  "name": "record_scratch", "gain": 0.8 },
+      { "t": 0.45, "name": "crowd_gasp", "gain": 0.75 },
+      { "t": 6.4,  "name": "wood_step", "gain": 0.45 },
+      { "t": 6.9,  "name": "wood_step", "gain": 0.45 },
+      { "t": 7.4,  "name": "wood_step", "gain": 0.45 },
+      { "t": 12.7, "name": "ding", "gain": 0.6 },
+      { "t": 19.0, "name": "pop", "gain": 0.55 },
+      { "t": 21.6, "name": "pop", "gain": 0.55 },
+      { "t": 26.6, "name": "pop", "gain": 0.5 },
+      { "t": 28.6, "name": "pop", "gain": 0.5 },
+      { "t": 30.4, "name": "shoe_place", "gain": 0.55 },
+      { "t": 32.0, "name": "water_chime", "gain": 0.5 }
+    ]
+  },
+  "caption": {
+    "en": "POV: your first all-you-can-eat in Japan, and you just got charged for leftovers 🍖😳\n\nMany 食べ放題 (tabehoudai = all you can eat) places post お残しは別料金 (o-nokoshi wa betsu ryoukin) = LEFTOVERS COST EXTRA. 残 = remain, 別料金 = separate fee.\nTake small portions, go back as often as you like, and finish your plate.\n\nHow many plates could you finish? 👇\n\n#japantravel #firsttimeinjapan #japantips #japanesefood #kanji",
+    "vi_explanation": "Dòng đầu: Lần đầu ăn buffet thả ga ở Nhật, và bạn vừa bị tính thêm tiền vì để thừa.\n- 食べ放題 (たべほうだい / tabehoudai) = ăn thả ga, ăn bao nhiêu tuỳ thích.\n- お残しは別料金 (おのこしはべつりょうきん / o-nokoshi wa betsu ryoukin) = đồ ăn thừa tính thêm tiền. 残 = còn lại (thừa), 別料金 = phí riêng (別 riêng + 料金 tiền phí).\n- Dòng tiếp: Lấy từng ít một, lấy thêm bao nhiêu lần cũng được, và ăn hết đĩa.\n- Câu hỏi cuối: Bạn ăn hết được bao nhiêu đĩa?\n- Thoại NPC: お残しは別料金です！ = Đồ ăn thừa phải trả thêm tiền ạ! / いらっしゃいませ！ = Xin chào quý khách! / 少しずつどうぞ = Xin lấy từng ít một ạ. / きれいに食べましたね！ = Bạn ăn sạch đĩa rồi nhỉ! / ありがとうございます！ = Cảm ơn quý khách rất nhiều!",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}
