@@ -16,28 +16,31 @@
 ## 2. 30-Episode Series Progress
 All 30 everyday Japan scripts live in `scripts/ep01_pull_push.json` through `scripts/ep30_first_last_train.json` (master index: `scripts/SERIES_30_PLAN.md`).
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
 
 | Ep | Kanji | Scene HTML | Status |
 |----|-------|------------|--------|
-| 01 | 引 / 押 (Pull / Push) | `konbini_pov.html` | ✅ Rendered & approved |
-| 02 | 入口 / 出口 (Entrance / Exit) | `ep02_station_gate.html` | ✅ Rendered (`output/ep02_entrance_exit_pov3d.mp4`) |
-| 03 | 男 / 女 (Men / Women) | `ep03_onsen_noren.html` | ✅ Rendered — **reference format (10K views)** |
-| 04 | 冷 / 温 (Cold / Hot) | `ep04_vending_machine.html` | ✅ Rendered (`output/ep04_cold_hot_pov3d.mp4`) |
-| 05 | 開 / 閉 (Open / Close) | `ep05_elevator.html` | ✅ Rendered (`output/ep05_open_close_pov3d.mp4`) |
-| 06 | 無料 / 有料 (Free / Paid) | `ep06_self_checkout.html` | 🟡 Scene built & pushed — **needs local GPU render** |
-| 07 | 空き / 使用中 (Vacant / Occupied) | `ep07_restroom_door.html` | ✅ Rendered (`output/ep07_vacant_occupied_pov3d.mp4`, QA PASSED 22.5s) |
-| 08 | 土足厳禁 (No shoes inside) — **first Format V2** | `ep08_ryokan_genkan.html` | ✅ Rendered (`output/ep08_shoes_off_pov3d.mp4`, 44s, no narrator) |
-| 09 | お残しは別料金 (Leftovers cost extra) | `ep09_buffet_leftovers.html` | ✅ Rendered (`output/ep09_leftovers_fee_pov3d.mp4`, V2, 44s) |
-| 10 | 時価 (Market price) | `ep10_sushi_jika.html` | ✅ Rendered (`output/ep10_market_price_pov3d.mp4`, V2, 44s) |
-| 11–17 | New Japan-Logic-style topic set, see `scripts/FORMAT_V2.md` | — | ⏭️ Ep11 next. Old JSON for ep11–16 is the previous high-stakes set and must be rewritten to `render_format: "v2"`. New V2 scenes can reuse `pov3d_scenes/v2_kit.js` |
+| 01 | 引 / 押 (Pull / Push) | `konbini_pov.html` | ✅ Rendered & posted |
+| 02 | 入口 / 出口 (Entrance / Exit) | `ep02_station_gate.html` | ✅ Rendered & posted |
+| 03 | 男 / 女 (Men / Women) | `ep03_onsen_noren.html` | ✅ Rendered & posted — **reference hit (10.4K IG / 9.7K FB)** |
+| 04 | 冷 / 温 (Cold / Hot) | `ep04_vending_machine.html` | ✅ Rendered & posted |
+| 05 | 開 / 閉 (Open / Close) | `ep05_elevator.html` | ✅ Rendered & posted (1.79K IG / 280 FB) |
+| 06 | 無料 / 有料 (Free / Paid) | `ep06_self_checkout.html` | ✅ Rendered & posted (1.49K IG / 255 FB) |
+| 07 | 空き / 使用中 (Vacant / Occupied) | `ep07_restroom_door.html` | ✅ Rendered & posted (1.27K IG / 281 FB) |
+| 08 | 土足厳禁 (No shoes inside — V2 44s) | `ep08_ryokan_genkan.html` | ✅ Rendered & posted (1.25K IG / 225 FB — 44s too long: 14% avg viewed) |
+| 09 | 残 / 別 — お残しは別料金 (Leftovers cost extra — V2 18.0s) | `ep09_buffet_leftovers.html` | ✅ Tightened to 18.0s & posted 13/12 10:24 AM VN (33.3% avg viewed, 296 FB in 2h) |
+| C1 | 5 Japanese Signs Carousel (6 slides 4:5) | `carousels/carousel_01_5_signs/` | ✅ Built, QA'd & pushed — ready to post 17:00–20:00 VN |
+| 10 | 時価 (Market price — Sushi Bar) | `ep10_sushi_jika.html` | ⏭️ **NEXT:** compress 44s → **18–20s** + put huge **`時価` + ¥¥¥ consequence on Frame `0.0s`** before rendering! |
+| 11–17 | New Japan-Logic-style topic set, see `scripts/FORMAT_V2.md` | — | ⬜ Rewrite to **18–22s** V2 with Frame `0.0s` Kanji hook |
 | 17–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
 
-- **Posting status (2026-12-12):** Ep07 posted 12/12 09:52 VN (IG ~1.27K views at +4h, plateaued after ~2h; FB 228). Ep08, Ep09, Ep10 rendered, not posted yet. Plan: 1–2 reels/day, alternate ~8h and ~20h VN to test which slot works; audience country data stays locked by Meta until 100 followers.
-- **Render Ep 06 now:** `.\.venv\Scripts\python.exe render_pov3d.py scripts\ep06_free_paid.json`
-- **Topic rule (from Ep01–06 data):** pick high-stakes mistakes (embarrassment, privacy, fines, refusal, getting stranded), hide the outcome in the hook, and end every caption with a comment question.
-- **Hook text on screen:** no emoji in `hook_en` (font has no emoji glyphs → tofu box). Emoji are fine in captions.
-- **Format from Ep08 on: Format V2** (`render_format: "v2"`, spec in `scripts/FORMAT_V2.md`): ~44s, opens in the mistake + WRONG WAY, VHS rewind, correct replay with the kanji sign glowing + yellow callout, NPC bubbles (JP + EN, voiced by Nanami/Keita), RIGHT WAY, no narrator. The scene's `renderAt(t)` takes real seconds; all overlays/SFX/voices live in the JSON `v2` block.
+- **Verified Meta / FB AI Growth Rules (2026-12-13 — LOCKED):**
+  1. **Target duration: `18–22 seconds` MAX** (Ep08 44s dropped to 14% avg viewed / 4.3% completion; Ep09 18s jumped to 33.3% avg viewed!). Never make 30–45s reels.
+  2. **Frame `0.0s` Mandatory Rule:** Always visually inspect `t = 0.0s` before pushing! The **1–2 core Kanji MUST be huge, centered, and unmistakable at `t = 0.0s`**, paired immediately with the **consequence/risk** (to hold ≥ 35–38% past 3s like Ep03 Onsen).
+  3. **Max 1–2 core Kanji on screen** (never 4–7 character phrases on screen; put full romaji/details in caption).
+  4. **Golden Posting Slot:** **1 Reel/day at `8:00–10:00 AM` VN time** (29–32% retention vs 14–15% at 6–8 PM). Supplement 2–3x/week in the evening (`17:00–20:00` VN) with a **6-slide `4:5` Carousel** for saves/follows.
+  5. **Caption formula:** Hook + 1–2 Kanji meaning + **debate question for comments** + **tag-a-buddy line for shares** + ≤ 5 hashtags (no URLs, no AI label).
+  6. **Hook text on screen:** Zero emoji in on-screen text (prevents `□` tofu boxes). Emoji are fine in captions.
 
 ---
 
