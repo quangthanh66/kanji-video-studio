@@ -195,71 +195,69 @@ window.renderAt = function (t) {
   stack.visible = false; chop.visible = true;
   heldA.visible = heldB.visible = false; heldPlate.visible = false; heldChop.visible = false;
   let cam = C0.p, look = C0.l;
-  const bob = (s) => Math.abs(Math.sin(t * s)) * 0.018;
 
-  if (t < 4.0) {
+  if (t < 3.4) {
+    // 0.0 - 3.4s: MISTAKE right on Frame 1 (piled leftovers + shocked staff/diner + WRONG WAY at 1.4s)
     piled.visible = true;
-    const tilt = seg(t, 1.0, 2.1);
+    const tilt = seg(t, 0.7, 1.6);
     cam = SEAT.slice(); look = lerp3(A0.l, A1.l, tilt);
-    if (t > 2.2) cam[0] += Math.sin(t * 40) * 0.004;
-    if (t > 0.45) { gaspPose(staff, t); gaspPose(diner, t + 0.3); }
-  } else if (t < 6.0) {
-    const p = smooth((t - 4.0) / 1.9);
-    cam = lerp3(SEAT, C0.p, p); look = lerp3(A1.l, C0.l, p);
-    piled.visible = p < 0.4;
-    if (p < 0.5) { gaspPose(staff, t); gaspPose(diner, t); }
-  } else if (t < 11.0) {
+    if (t > 1.7) cam[0] += Math.sin(t * 42) * 0.004;
+    if (t > 0.35) { gaspPose(staff, t); gaspPose(diner, t + 0.3); }
+  } else if (t < 4.6) {
+    // 3.4 - 4.6s: Snappy 1.2s VHS rewind straight to buffet sign!
+    const p = smooth((t - 3.4) / 1.15);
+    cam = lerp3(SEAT, D1.p, p); look = lerp3(A1.l, D1.l, p);
+    piled.visible = p < 0.35;
+    if (p < 0.45) { gaspPose(staff, t); gaspPose(diner, t); }
+  } else if (t < 6.8) {
+    // 4.6 - 6.8s (2.2s): Snappy sign zoom & glow (残 = LEFTOVER | 別 = EXTRA FEE)
     place(staff, S_ENTR);
-    const p = seg(t, 6.0, 7.8);
-    cam = lerp3(C0.p, C1.p, p); cam[1] += t < 7.8 ? bob(6.2) : 0;
-    look = lerp3(C0.l, C1.l, p);
-    const b = seg(t, 7.0, 7.6) * (1 - seg(t, 8.4, 9.1));
-    bow(staff, b); talk(staff, t, t > 7.1 && t < 8.6);
-    if (t > 9.1) waveL(staff, t);
-  } else if (t < 16.0) {
-    place(staff, S_ENTR);
-    const p = seg(t, 11.0, 12.2), back = seg(t, 15.4, 16.0);
-    cam = lerp3(lerp3(C1.p, D1.p, p), E0.p, back);
-    look = lerp3(lerp3(C1.l, D1.l, p), E0.l, back);
-    st.setGlow(signMat, signPair, t > 12.4 && t < 15.8, t - 12.4);
-  } else if (t < 24.0) {
-    // small portions with a plate in hand
-    const p = seg(t, 16.6, 22.4);
+    const back = seg(t, 6.3, 6.8);
+    cam = lerp3(D1.p, E0.p, back);
+    look = lerp3(D1.l, E0.l, back);
+    st.setGlow(signMat, signPair, t > 4.65 && t < 6.55, t - 4.65);
+  } else if (t < 8.8) {
+    // 6.8 - 8.8s (2.0s): Quick small-portion pick at buffet island!
+    const p = seg(t, 6.8, 8.3);
     cam = lerp3(E0.p, E1.p, p); look = lerp3(E0.l, E1.l, p);
     hand.group.visible = true; heldPlate.visible = true;
-    heldA.visible = t >= 19.0; heldB.visible = t >= 21.6;
-    const dip = Math.max(Math.exp(-Math.pow((t - 18.8) * 4, 2)), Math.exp(-Math.pow((t - 21.4) * 4, 2)));
+    heldA.visible = t >= 7.5; heldB.visible = t >= 8.2;
+    const dip = Math.max(Math.exp(-Math.pow((t - 7.45) * 6, 2)), Math.exp(-Math.pow((t - 8.15) * 6, 2)));
     hand.group.position.set(0.03, -0.3 - 0.05 * dip, -0.5 - 0.06 * dip);
     hand.group.rotation.set(0.15, 0, 0.05);
-    if (t > 23.0) { const q = seg(t, 23.0, 24.0); cam = lerp3(E1.p, [-0.6, 1.4, 0.2], q); look = lerp3(E1.l, [0, 0.9, -2.2], q); }
-  } else if (t < 32.0) {
-    // eat everything, then stack the plate
-    const p = seg(t, 24.0, 25.2);
-    cam = lerp3([-0.6, 1.4, 0.2], SEAT, p); look = lerp3([0, 0.9, -2.2], F0.l, p);
+    if (t > 8.35) {
+      const q = seg(t, 8.35, 8.8);
+      cam = lerp3(E1.p, SEAT, q); look = lerp3(E1.l, F0.l, q);
+    }
+  } else if (t < 10.8) {
+    // 8.8 - 10.8s (2.0s): Eat clean + stack plate neatly -> "Clean plate!" at 9.5s!
+    cam = SEAT.slice(); look = F0.l.slice();
     myPlate.visible = true; stack.visible = true;
-    myFoodA.visible = t < 26.6; myFoodB.visible = t < 28.6;
-    const reach = Math.max(Math.exp(-Math.pow((t - 26.4) * 3, 2)), Math.exp(-Math.pow((t - 28.4) * 3, 2)));
-    if (t > 25.4 && t < 29.4) {
+    myFoodA.visible = t < 9.2; myFoodB.visible = t < 9.55;
+    const reach = Math.max(Math.exp(-Math.pow((t - 9.15) * 6, 2)), Math.exp(-Math.pow((t - 9.50) * 6, 2)));
+    if (t > 8.85 && t < 9.7) {
       hand.group.visible = true; heldChop.visible = true; chop.visible = false;
       hand.group.position.set(0.06, -0.36 + 0.06 * reach, -0.42 - 0.12 * reach);
       hand.group.rotation.set(0.6, 0, 0.15);
     }
-    if (t >= 29.6) {
-      const m = seg(t, 29.6, 30.4);
+    if (t >= 9.7) {
+      const m = seg(t, 9.7, 10.25);
       myPlate.position.set(lerp(0, 0.36, m), 0.74 + 0.048 * m + Math.sin(m * Math.PI) * 0.06, lerp(T[1] + 0.27, T[1] - 0.05, m));
     } else myPlate.position.set(0, 0.74, T[1] + 0.27);
-    if (t > 31.0) { const u = seg(t, 31.0, 32.0); look = lerp3(F0.l, [0.0, 1.05, -4.8], u); }
+    if (t > 10.25) { const u = seg(t, 10.25, 10.8); look = lerp3(F0.l, [0.0, 1.05, -4.8], u); }
   } else {
-    // praise + bow
+    // 10.8 - 18.0s: RIGHT WAY early at 11.2s + happy staff praise at 11.8s + polite bow!
     myPlate.visible = true; stack.visible = true;
     myPlate.position.set(0.36, 0.788, T[1] - 0.05);
     cam = SEAT.slice(); cam[0] += Math.sin(t * 0.9) * 0.012;
     look = [0.0, 1.05, -4.8];
-    if (t < 36.0) { waveL(staff, t); talk(staff, t, t > 32.3 && t < 34.8); }
-    else {
-      const b = seg(t, 36.3, 36.9) * (1 - seg(t, 38.2, 38.9));
-      bow(staff, b); talk(staff, t, t > 36.4 && t < 39.8 && b < 0.6);
-      if (t > 37.0) waveR(diner, t);
+    if (t < 14.8) {
+      waveL(staff, t); talk(staff, t, t > 11.8 && t < 14.6);
+      if (t > 11.2) waveR(diner, t);
+    } else {
+      const b = seg(t, 14.9, 15.6) * (1 - seg(t, 16.8, 17.5));
+      bow(staff, b);
+      waveR(diner, t);
     }
   }
   camera.position.set(cam[0], cam[1], cam[2]);

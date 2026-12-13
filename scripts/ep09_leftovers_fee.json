@@ -47,42 +47,37 @@
     }
   ],
   "v2": {
-    "duration": 44.0,
+    "duration": 18.0,
     "pov_label": "POV: your first all-you-can-eat in Japan",
-    "music_stop": 0.3,
-    "wrong_stamp": 1.6,
+    "music_stop": 0.25,
+    "wrong_stamp": 1.4,
     "wrong_stamp_y": 1180,
-    "rewind": [4.0, 6.0],
-    "right_stamp": 37.6,
+    "rewind": [3.4, 4.6],
+    "right_stamp": 11.2,
     "right_stamp_y": 430,
     "callouts": [
-      { "t0": 12.6, "t1": 16.6, "text": "お残しは別料金 = LEFTOVERS COST EXTRA", "y": 1560 }
+      { "t0": 4.65, "t1": 6.8,  "text": "残 = LEFTOVER  |  別 = EXTRA FEE", "y": 1560 },
+      { "t0": 9.5,  "t1": 10.9, "text": "Clean plate!", "y": 1560 }
     ],
     "bubbles": [
-      { "t0": 0.5,  "t1": 3.95, "jp": "お残しは別料金です！", "en": "Leftovers cost extra!", "voice": "ja-JP-NanamiNeural", "tts": "おのこしは、べつりょうきんです！", "rate": "+14%" },
-      { "t0": 7.0,  "t1": 10.6, "jp": "いらっしゃいませ！", "en": "Welcome!", "voice": "ja-JP-NanamiNeural" },
-      { "t0": 17.2, "t1": 21.2, "jp": "少しずつどうぞ", "en": "Take a little at a time.", "voice": "ja-JP-NanamiNeural", "tts": "すこしずつ、どうぞ" },
-      { "t0": 32.2, "t1": 35.8, "jp": "きれいに食べましたね！", "en": "You cleaned your plate!", "voice": "ja-JP-NanamiNeural", "tts": "きれいに、たべましたね！" },
-      { "t0": 36.4, "t1": 40.6, "jp": "ありがとうございます！", "en": "Thank you very much!", "voice": "ja-JP-NanamiNeural" }
+      { "t0": 0.5,  "t1": 3.3,  "jp": "お残しは別料金です！", "en": "Leftovers cost extra!", "voice": "ja-JP-NanamiNeural", "tts": "おのこしは、べつりょうきんです！", "rate": "+16%" },
+      { "t0": 6.8,  "t1": 9.4,  "jp": "少しずつどうぞ", "en": "Take a little at a time.", "voice": "ja-JP-NanamiNeural", "tts": "すこしずつ、どうぞ", "rate": "+14%" },
+      { "t0": 11.8, "t1": 16.0, "jp": "きれいに食べましたね！", "en": "You cleaned your plate!", "voice": "ja-JP-NanamiNeural", "tts": "きれいに、たべましたね！", "rate": "+10%" }
     ],
     "sfx": [
-      { "t": 0.3,  "name": "record_scratch", "gain": 0.8 },
-      { "t": 0.45, "name": "crowd_gasp", "gain": 0.75 },
-      { "t": 6.4,  "name": "wood_step", "gain": 0.45 },
-      { "t": 6.9,  "name": "wood_step", "gain": 0.45 },
-      { "t": 7.4,  "name": "wood_step", "gain": 0.45 },
-      { "t": 12.7, "name": "ding", "gain": 0.6 },
-      { "t": 19.0, "name": "pop", "gain": 0.55 },
-      { "t": 21.6, "name": "pop", "gain": 0.55 },
-      { "t": 26.6, "name": "pop", "gain": 0.5 },
-      { "t": 28.6, "name": "pop", "gain": 0.5 },
-      { "t": 30.4, "name": "shoe_place", "gain": 0.55 },
-      { "t": 32.0, "name": "water_chime", "gain": 0.5 }
+      { "t": 0.25, "name": "record_scratch", "gain": 0.8 },
+      { "t": 0.40, "name": "crowd_gasp", "gain": 0.75 },
+      { "t": 4.70, "name": "ding", "gain": 0.65 },
+      { "t": 7.50, "name": "pop", "gain": 0.55 },
+      { "t": 8.30, "name": "pop", "gain": 0.55 },
+      { "t": 9.35, "name": "pop", "gain": 0.5 },
+      { "t": 9.95, "name": "shoe_place", "gain": 0.55 },
+      { "t": 11.1, "name": "water_chime", "gain": 0.60 }
     ]
   },
   "caption": {
-    "en": "POV: your first all-you-can-eat in Japan, and you just got charged for leftovers 🍖😳\n\nMany 食べ放題 (tabehoudai = all you can eat) places post お残しは別料金 (o-nokoshi wa betsu ryoukin) = LEFTOVERS COST EXTRA. 残 = remain, 別料金 = separate fee.\nTake small portions, go back as often as you like, and finish your plate.\n\nHow many plates could you finish? 👇\n\n#japantravel #firsttimeinjapan #japantips #japanesefood #kanji",
-    "vi_explanation": "Dòng đầu: Lần đầu ăn buffet thả ga ở Nhật, và bạn vừa bị tính thêm tiền vì để thừa.\n- 食べ放題 (たべほうだい / tabehoudai) = ăn thả ga, ăn bao nhiêu tuỳ thích.\n- お残しは別料金 (おのこしはべつりょうきん / o-nokoshi wa betsu ryoukin) = đồ ăn thừa tính thêm tiền. 残 = còn lại (thừa), 別料金 = phí riêng (別 riêng + 料金 tiền phí).\n- Dòng tiếp: Lấy từng ít một, lấy thêm bao nhiêu lần cũng được, và ăn hết đĩa.\n- Câu hỏi cuối: Bạn ăn hết được bao nhiêu đĩa?\n- Thoại NPC: お残しは別料金です！ = Đồ ăn thừa phải trả thêm tiền ạ! / いらっしゃいませ！ = Xin chào quý khách! / 少しずつどうぞ = Xin lấy từng ít một ạ. / きれいに食べましたね！ = Bạn ăn sạch đĩa rồi nhỉ! / ありがとうございます！ = Cảm ơn quý khách rất nhiều!",
+    "en": "POV: your first all-you-can-eat in Japan, and you just got charged for leftovers 🍖😳\n\nSpot just 2 kanji on the sign: 残 (nokoshi = leftover) + 別 (betsu = extra fee) → お残しは別料金 means leftovers cost extra.\nTake small portions, go back as often as you like, and finish your plate.\n\nFair rule to stop food waste, or too strict for a buffet? 👇\nSend this to your buffet buddy before Japan.\n\n#japantravel #firsttimeinjapan #japantips #japanesefood #kanji",
+    "vi_explanation": "Dòng đầu: Lần đầu ăn buffet thả ga ở Nhật, và bạn vừa bị tính thêm tiền vì để thừa.\n- Chỉ cần nhớ 2 chữ Kanji trên biển: 残 (nokoshi = thừa) + 別 (betsu = phí riêng/thêm) → お残しは別料金 = để thừa đồ ăn phải trả thêm tiền.\n- Lời khuyên: Lấy từng ít một, đi lấy thêm bao nhiêu lần cũng được, miễn là ăn hết đĩa.\n- Câu hỏi kéo bình luận: Quy định hợp lý để chống lãng phí, hay quá khắt khe với buffet?\n- Câu kéo chia sẻ: Gửi ngay cho đứa bạn đi ăn buffet cùng bạn trước khi sang Nhật.\n- Thoại NPC: お残しは別料金です！ = Đồ ăn thừa tính thêm tiền ạ! / 少しずつどうぞ = Xin lấy từng ít một ạ. / きれいに食べましたね！ = Bạn ăn sạch đĩa rồi nhỉ!",
     "hashtags_count": 5,
     "ai_label": false
   }
