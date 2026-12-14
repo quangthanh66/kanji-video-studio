@@ -783,12 +783,26 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
                 wp = tmp / f"npc_{k}.wav"
                 d = synth_voice(b.get("tts", b["jp"]), b["voice"], b.get("rate", "+0%"), wp)
                 b["wav"], b["dur"] = wp, d
+                # edge-tts pads 0.3-1.3s of silence after the speech: fit the bubble to the audible part
+                with wave.open(str(wp), "rb") as wf:
+                    pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
+                    loud = np.nonzero(np.abs(pcm) > 0.02)[0]
+                    if len(loud):
+                        d = min(d, (loud[-1] + 1) / wf.getframerate())
                 v_end = b["t0"] + 0.12 + d
+                b["v_end"] = v_end
                 voice_end = max(voice_end, v_end)
                 if b["t1"] < v_end + 0.25:
                     print(f"    note: bubble {k} extended {b['t1']:.2f}s -> {v_end + 0.25:.2f}s to fit voice")
                     b["t1"] = v_end + 0.25
             bubbles.append(b)
+        # a bubble never stays up under the next one (same y band)
+        for k in range(len(bubbles) - 1):
+            nxt = bubbles[k + 1]["t0"] - 0.02
+            if bubbles[k]["t1"] > nxt:
+                if bubbles[k].get("v_end", 0) > bubbles[k + 1]["t0"] + 0.12:
+                    print(f"    WARN bubble {k} voice runs into bubble {k + 1}: re-space the timings")
+                bubbles[k]["t1"] = nxt
         speech_end = voice_end
         assert total_dur >= speech_end + 0.35, f"v2 duration {total_dur}s too short for last voice ending {speech_end:.2f}s"
 
@@ -858,7 +872,7 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
             if v2["wrong_stamp"] <= t < rw0:
                 p = min(1.0, (t - v2["wrong_stamp"]) / 0.14)
                 paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=v2.get("wrong_stamp_y", V2_WRONG_STAMP_Y), scale=1.18 - 0.18 * p)
-            if t >= v2["right_stamp"]:
+            if v2["right_stamp"] <= t < v2.get("right_stamp_end", total_dur + 1):
                 p = min(1.0, (t - v2["right_stamp"]) / 0.14)
                 paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=-6.5, cy=v2.get("right_stamp_y", V2_RIGHT_STAMP_Y), scale=0.98 - 0.14 * p)
             for b in bubbles:

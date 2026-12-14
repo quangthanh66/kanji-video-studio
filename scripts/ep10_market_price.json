@@ -1,7 +1,7 @@
 {
   "id": "ep10",
   "day": 10,
-  "status": "built",
+  "status": "reviewed_ready_to_build",
   "render_format": "v2",
   "stakes": "high",
   "title": "Ordering The Fish With No Price At A Sushi Bar",
@@ -11,7 +11,10 @@
   "visual_spec": {
     "character_module": "pov3d_scenes/style3_char.js",
     "kit_module": "pov3d_scenes/v2_kit.js",
-    "resolution": [1080, 1920],
+    "resolution": [
+      1080,
+      1920
+    ],
     "fps": 30,
     "fov_deg": 57,
     "min_camera_to_npc_m": 2.4,
@@ -22,13 +25,18 @@
     "kana": "じか",
     "romaji": "jika",
     "meaning": "MARKET PRICE (no fixed price)",
-    "breakdown": "時 (ji) = time + 価 (ka) = price → the price of the day, often high; ask before ordering"
+    "breakdown": "時 (ji) = time (now) + 価 (ka) = price → today's market price, set by the day's catch; ask before ordering"
   },
   "location": {
     "venue": "Evening sushi bar with a long hinoki counter",
-    "layout": "10m-wide room, pale hinoki counter (0.72m) with glass fish case, chef 2.6m away behind a deep prep counter, row of wooden menu tags (nafuda) with prices on the back wall, one red tag 大トロ 時価, indigo noren and paper lanterns",
+    "layout": "10m-wide room, pale hinoki counter (0.715m) with glass fish case and a hinoki ledge on top of it; chef 3.15m away behind the prep counter. Two standing wooden tags (tate-fuda) on the front edge of the prep counter flank the chef: LEFT pale wood 'サーモン ¥500', RIGHT red '大トロ 時価' (大トロ small, 時価 huge). No hanging menu row, no conveyor belt, no wasabi.",
     "lighting": "Warm evening downlights on the counter + cool indigo walls",
-    "palette": ["#f3e6cc", "#1f2f4a", "#c0392b", "#e8d3a8"]
+    "palette": [
+      "#f3e6cc",
+      "#1f2f4a",
+      "#c0392b",
+      "#e8d3a8"
+    ]
   },
   "cast": [
     {
@@ -36,51 +44,130 @@
       "outfitStyle": "chef",
       "hatStyle": "chef_hat",
       "outfitColor": "#f4f1ea",
-      "reaction": "hands over the bill with a smile -> answers the price, serves salmon, bows"
-    },
-    {
-      "role": "Waitress",
-      "outfitStyle": "clerk",
-      "hairStyle": "f_bun",
-      "outfitColor": "#1f2f4a",
-      "reaction": "awkward when the bill arrives -> smiles and waves at the end"
+      "reaction": "neutral/slightly apologetic (not grinning) holding the upright bill -> answers the price -> serves salmon -> bows"
     }
   ],
   "v2": {
-    "duration": 44.0,
-    "pov_label": "POV: your first sushi bar in Japan",
-    "music_stop": 0.3,
-    "wrong_stamp": 1.6,
-    "rewind": [4.0, 6.0],
-    "right_stamp": 37.6,
+    "duration": 16.3,
+    "pov_label": "POV: you ordered the fish with no price",
+    "music_stop": 0.25,
+    "wrong_stamp": 1.2,
+    "rewind": [
+      2.2,
+      3.0
+    ],
+    "right_stamp": 9.5,
+    "right_stamp_end": 13.6,
     "callouts": [
-      { "t0": 12.4, "t1": 16.6, "text": "時価 = MARKET PRICE · ASK FIRST" }
+      {
+        "t0": 3.05,
+        "t1": 5.4,
+        "text": "時 TIME + 価 PRICE = TODAY'S PRICE"
+      },
+      {
+        "t0": 13.6,
+        "t1": 15.3,
+        "text": "時価 (jika) = MARKET PRICE · ASK!"
+      }
     ],
     "bubbles": [
-      { "t0": 0.5,  "t1": 3.95, "jp": "お会計、こちらです！", "en": "Here's your bill!", "voice": "ja-JP-KeitaNeural", "tts": "おかいけい、こちらです！", "rate": "+12%" },
-      { "t0": 7.0,  "t1": 10.4, "jp": "へい、らっしゃい！", "en": "Hey, welcome in!", "voice": "ja-JP-KeitaNeural" },
-      { "t0": 16.8, "t1": 20.3, "jp": "大トロはおいくらですか？", "en": "How much is the otoro?", "voice": "ja-JP-NanamiNeural", "tts": "おおとろは、おいくらですか？" },
-      { "t0": 20.7, "t1": 24.7, "jp": "今日は二貫で三千円です", "en": "Today it's ¥3,000 for two pieces.", "voice": "ja-JP-KeitaNeural", "tts": "きょうは、にかんで、さんぜんえんです", "rate": "+10%" },
-      { "t0": 24.9, "t1": 27.3, "jp": "じゃあ、サーモンで！", "en": "Then salmon, please!", "voice": "ja-JP-NanamiNeural" },
-      { "t0": 27.5, "t1": 30.0, "jp": "はい、お待ち！", "en": "Here you go!", "voice": "ja-JP-KeitaNeural", "tts": "はい、おまち！" },
-      { "t0": 36.4, "t1": 40.6, "jp": "毎度ありがとうございます！", "en": "Thank you, come again!", "voice": "ja-JP-KeitaNeural", "tts": "まいど、ありがとうございます！" }
+      {
+        "t0": 0.0,
+        "t1": 2.15,
+        "jp": "お会計、一万二千円です！",
+        "en": "Your bill: ¥12,000!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "おかいけい、いちまんにせんえんです！",
+        "rate": "+20%"
+      },
+      {
+        "t0": 5.4,
+        "t1": 7.3,
+        "jp": "大トロ、おいくらですか？",
+        "en": "How much is the fatty tuna?",
+        "voice": "ja-JP-NanamiNeural",
+        "tts": "おおとろ、おいくらですか？",
+        "rate": "+10%"
+      },
+      {
+        "t0": 7.3,
+        "t1": 9.5,
+        "jp": "今日は一貫、三千円です！",
+        "en": "¥3,000 a piece today!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "きょうは、いっかん、さんぜんえんです！",
+        "rate": "+25%"
+      },
+      {
+        "t0": 9.55,
+        "t1": 11.0,
+        "jp": "じゃあ、サーモンで！",
+        "en": "Salmon, then!",
+        "voice": "ja-JP-NanamiNeural",
+        "tts": "じゃあ、サーモンで！",
+        "rate": "+8%"
+      },
+      {
+        "t0": 11.05,
+        "t1": 13.6,
+        "jp": "へい、お待ち！毎度あり！",
+        "en": "Here you go, thanks!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "へい、おまち！まいどあり！",
+        "rate": "+12%"
+      }
     ],
     "sfx": [
-      { "t": 0.3,  "name": "record_scratch", "gain": 0.8 },
-      { "t": 0.5,  "name": "crowd_gasp", "gain": 0.6 },
-      { "t": 6.3,  "name": "shop_bell", "gain": 0.5 },
-      { "t": 8.4,  "name": "wood_step", "gain": 0.45 },
-      { "t": 12.5, "name": "ding", "gain": 0.6 },
-      { "t": 27.0, "name": "shoe_place", "gain": 0.6 },
-      { "t": 31.4, "name": "pop", "gain": 0.5 },
-      { "t": 33.4, "name": "pop", "gain": 0.5 },
-      { "t": 35.0, "name": "water_chime", "gain": 0.5 }
+      {
+        "t": 0.25,
+        "name": "record_scratch",
+        "gain": 0.8
+      },
+      {
+        "t": 0.4,
+        "name": "crowd_gasp",
+        "gain": 0.5
+      },
+      {
+        "t": 3.05,
+        "name": "ding",
+        "gain": 0.6
+      },
+      {
+        "t": 11.0,
+        "name": "shoe_place",
+        "gain": 0.6
+      },
+      {
+        "t": 13.6,
+        "name": "pop",
+        "gain": 0.5
+      }
     ]
   },
   "caption": {
-    "en": "POV: your first sushi bar in Japan, and you just ordered the ¥¥¥ fish 🍣💸\n\nSome menu tags have no number, just 時価 (jika) = MARKET PRICE. 時 = time + 価 = price → it changes daily and can be very expensive.\nSee 時価? Just ask \"おいくらですか？\" (o-ikura desu ka = how much is it?) before you order.\n\nWould you order something with no price? 👇\n\n#japantravel #firsttimeinjapan #japantips #sushi #kanji",
-    "vi_explanation": "Dòng đầu: Lần đầu ngồi quầy sushi ở Nhật, và bạn vừa gọi con cá giá cắt cổ.\n- 時価 (じか / jika) = GIÁ THEO THỜI GIÁ, không ghi giá cố định. 時 = thời (thời điểm) + 価 = giá → giá thay đổi theo ngày và có thể rất đắt.\n- Dòng tiếp: Thấy chữ 時価 thì hỏi \"おいくらですか？\" (o-ikura desu ka = bao nhiêu tiền ạ?) trước khi gọi.\n- Câu hỏi cuối: Bạn có dám gọi món không ghi giá không?\n- Thoại: お会計、こちらです！ = Hoá đơn của quý khách đây ạ! / へい、らっしゃい！ = Xin mời vào! / 大トロはおいくらですか？ = Otoro (bụng cá ngừ béo) bao nhiêu tiền ạ? / 今日は二貫で三千円です = Hôm nay 2 miếng 3.000 yên ạ. / じゃあ、サーモンで！ = Vậy cho tôi cá hồi! / はい、お待ち！ = Có ngay đây! / 毎度ありがとうございます！ = Cảm ơn quý khách, hẹn gặp lại!\n- Lưu ý: giá 3.000 yên trong video chỉ là ví dụ minh hoạ, caption không ghi con số.",
+    "en": "No price on the sushi menu in Japan? That's 時価 💸\nPOV: you ordered the fatty tuna without asking, and the bill says ¥12,000.\n\n2 kanji to know:\n時 (ji) = time\n価 (ka) = price\n→ 時価 (jika) = MARKET PRICE. It depends on today's catch.\n\nTotally normal and honest in Japan, just ask first:\n\"おいくらですか？\" (o-ikura desu ka) = How much is it?\n\nWhat's the most you'd pay for ONE piece of sushi? 👇\nSave this for your Japan trip.\n\n#japantravel #firsttimeinjapan #sushi #kanji #learnjapanese",
+    "pinned_comment": "Chinese menus write it 时价 too (HK/TW: 時價). Malaysia, Singapore: ever got a 时价 seafood bill shock back home? 👀",
+    "vi_explanation": "Dòng đầu: Thực đơn sushi ở Nhật không ghi giá? Đó là 時価.\n- POV: Bạn gọi cá ngừ béo (大トロ) mà không hỏi giá, và hoá đơn ghi 12.000 yên.\n- 2 chữ Kanji: 時 (ji) = thời gian + 価 (ka) = giá → 時価 (jika) = GIÁ THỊ TRƯỜNG, tuỳ theo mẻ cá hôm đó.\n- Hoàn toàn bình thường và minh bạch ở Nhật, chỉ cần hỏi trước: 「おいくらですか？」 (o-ikura desu ka) = Bao nhiêu tiền ạ?\n- Câu hỏi: Bạn chịu trả tối đa bao nhiêu cho MỘT miếng sushi?\n- Lưu lại cho chuyến đi Nhật.\n- Thoại: お会計、一万二千円です！ = Hoá đơn của quý khách là 12.000 yên! / 大トロ、おいくらですか？ = Cá ngừ béo bao nhiêu tiền ạ? / 今日は一貫、三千円です！ = Hôm nay 3.000 yên một miếng! / じゃあ、サーモンで！ = Vậy cho tôi cá hồi! / へい、お待ち！毎度あり！ = Có ngay đây, cảm ơn quý khách!\n- Bình luận ghim: Tiếng Trung cũng viết 时价 (Hồng Kông/Đài Loan: 時價). Bạn ở Malaysia, Singapore đã từng bị 'sốc' hoá đơn hải sản 时价 chưa?\n- Lưu ý: 12.000 yên và 3.000 yên chỉ là ví dụ minh hoạ trong video.",
     "hashtags_count": 5,
     "ai_label": false
-  }
+  },
+  "frame0_spec": {
+    "t": 0.0,
+    "camera": "position (0, 1.30, 1.45), look-at (0, 1.05, -1.70), FOV 57",
+    "must_show": "At t=0.0 already in place: LEFT tag 'サーモン ¥500' (pale wood, ~60% visual weight) and RIGHT red tag '大トロ 時価' (時/価 ~220px each on the texture, kept above screen y 1050), the chef between them holding an upright bill board 'お会計' small + '¥12,000' big in red (screen x 450-630, y 925-1110). Tags at screen x 120-400 and 680-960, y 400-1150.",
+    "loop": "15.3-16.3s returns to this exact camera with no stamp/callout/bubble; the bill board starts rising in the last 0.3s so frame 0 continues the motion.",
+    "cover": "Pick frame 0.0 as the Reel cover when posting."
+  },
+  "beat_sheet": [
+    "0.0-1.2  Frame 0: tags サーモン ¥500 | 大トロ 時価, chef holds bill お会計 ¥12,000; chef: お会計、一万二千円です！ / Your bill: ¥12,000!",
+    "1.2-2.2  WRONG WAY stamp, music cut",
+    "2.2-3.0  backwards replay (bill lowers, camera z 1.45->1.75) + VHS glitch",
+    "3.05-5.4 red 時価 tag pulses (scale 1.00->1.04, no push-in); callout 時 TIME + 価 PRICE = TODAY'S PRICE",
+    "5.4-9.5  you: 大トロ、おいくらですか？ / chef (left arm raised): 今日は一貫、三千円です！",
+    "9.5-11.0 you: じゃあ、サーモンで！ + RIGHT WAY at 9.5 (fix done before ~10s drop-off)",
+    "11.0-13.6 salmon geta pops on the case ledge, look-at eases down; chef: へい、お待ち！毎度あり！; chef bows",
+    "13.6-15.3 callout 時価 (jika) = MARKET PRICE · ASK! (camera back to frame-0 pose)",
+    "15.3-16.3 clean loop seam: exact frame-0 framing, bill board rising"
+  ]
 }

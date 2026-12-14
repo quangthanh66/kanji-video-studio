@@ -39,7 +39,7 @@ _Last updated: 2026-12-13_
   2. **Frame `0.0s` Mandatory Rule:** Always visually inspect `t = 0.0s` before pushing! The **1–2 core Kanji MUST be huge, centered, and unmistakable at `t = 0.0s`**, paired immediately with the **consequence/risk** (to hold ≥ 35–38% past 3s like Ep03 Onsen).
   3. **Max 1–2 core Kanji on screen** (never 4–7 character phrases on screen; put full romaji/details in caption).
   4. **Golden Posting Slot:** **1 Reel/day at `8:00–10:00 AM` VN time** (29–32% retention vs 14–15% at 6–8 PM). Supplement 2–3x/week in the evening (`17:00–20:00` VN) with a **6-slide `4:5` Carousel** for saves/follows.
-  5. **Caption formula:** Hook + 1–2 Kanji meaning + **debate question for comments** + **tag-a-buddy line for shares** + ≤ 5 hashtags (no URLs, no AI label).
+  5. **Caption formula:** Hook + 1–2 Kanji meaning + **debate question for comments** + **save/send line** (never "tag a friend" or "comment YES/NO": Meta demotes that as engagement bait) + ≤ 5 hashtags (no URLs, no AI label).
   7. **Safe zone (2026-12-14):** IG/FB UI covers the top ~270px, bottom ~420px (caption/username/audio) and the right ~120px icon column. All V2 overlays now sit in x 120–960, y 290–1450 (constants `SAFE_*` / `V2_*_Y` in `render_pov3d.py`). Ep08/09 as posted had bubbles/callouts at y≈1545–1560, partly hidden under the caption. Keep each scene's key sign out of the bubble band (y 1230–1430).
   6. **Hook text on screen:** Zero emoji in on-screen text (prevents `□` tofu boxes). Emoji are fine in captions.
 
