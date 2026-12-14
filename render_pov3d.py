@@ -161,14 +161,22 @@ def draw_card(draw, xy, fill=WHITE, radius=24, border=None, bw=0, shadow=0):
     draw.rounded_rectangle([x0, y0, x1, y1], radius=radius, fill=fill, outline=border if bw else None, width=bw)
 
 
+# Reels/TikTok safe zone (1080x1920): the app UI covers the top ~270px (Reels header, camera),
+# the bottom ~420px (caption, username, audio) and the right ~120px column (like/comment/share).
+# Keep every V2 overlay inside x 120..960, y 290..1450.
+SAFE_TOP, SAFE_BOTTOM, SAFE_RIGHT = 290, 1450, 960
+V2_POV_Y, V2_RIGHT_STAMP_Y, V2_WRONG_STAMP_Y, V2_CALLOUT_Y, V2_BUBBLE_Y = 339, 560, 1000, 1120, 1330
+V2_MAX_W = 2 * (SAFE_RIGHT - W // 2)  # 840: centred overlays never reach the right icon column
+
+
 def paste_tilted_stamp(im: Image.Image, text: str, color: tuple, angle: float = 8.0, cy: int = 860, scale: float = 1.0):
     """Draw a crisp Japan-Logic style tilted white stamp with bold colored border & text."""
-    bw, bh = int(760 * scale), int(185 * scale)
+    bw, bh = int(680 * scale), int(170 * scale)
     stamp = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
     d = ImageDraw.Draw(stamp)
     d.rounded_rectangle([8, 8, bw - 8, bh - 8], radius=24, fill=(252, 250, 244, 248), outline=color + (255,), width=14)
-    fe = fnt(FONT_EN_BOLD, int(88 * scale))
-    fj = fnt(FONT_JP_BOLD, int(88 * scale))
+    fe = fnt(FONT_EN_BOLD, int(80 * scale))
+    fj = fnt(FONT_JP_BOLD, int(80 * scale))
     draw_centered_mixed(d, bw // 2, bh // 2, text, fe, fj, color + (255,))
     rot = stamp.rotate(angle, resample=Image.BICUBIC, expand=True)
     px = (W - rot.width) // 2
@@ -196,8 +204,8 @@ def apply_vhs_rewind_glitch(im: Image.Image, frame_idx: int) -> Image.Image:
     res = Image.fromarray(out)
     d = ImageDraw.Draw(res)
     # Crisp "<< REWIND" indicator in top-left corner
-    draw_card(d, (64, 180, 340, 244), fill=(24, 32, 48), radius=18)
-    draw_centered_mixed(d, 202, 212, "<< REWIND", fnt(FONT_EN_BOLD, 34), fnt(FONT_JP_BOLD, 34), WHITE)
+    draw_card(d, (W // 2 - 138, V2_POV_Y - 32, W // 2 + 138, V2_POV_Y + 32), fill=(24, 32, 48), radius=18)
+    draw_centered_mixed(d, W // 2, V2_POV_Y, "<< REWIND", fnt(FONT_EN_BOLD, 34), fnt(FONT_JP_BOLD, 34), WHITE)
     return res
 
 
@@ -723,13 +731,13 @@ def draw_v2_bubble(im: Image.Image, jp: str, en: str, appear: float):
         fj2, fe2 = fnt(FONT_JP_BOLD, s2), fnt(FONT_EN_BOLD, s2)
         w1 = measure_mixed(d, jp, fe, fj)[0]
         w2 = measure_mixed(d, en, fe2, fj2)[0]
-        if max(w1, w2) + 110 <= W - 80 or s1 <= 40:
+        if max(w1, w2) + 90 <= V2_MAX_W or s1 <= 36:
             break
         s1, s2 = s1 - 2, s2 - 1
-    bw = min(W - 80, max(w1, w2) + 110)
+    bw = min(V2_MAX_W, max(w1, w2) + 90)
     s = 0.86 + 0.14 * min(1.0, appear / 0.16)
     bw_s, bh_s = int(bw * s), int(200 * s)
-    cx, cy = W // 2, 1545
+    cx, cy = W // 2, V2_BUBBLE_Y
     x0, y0 = cx - bw_s // 2, cy - bh_s // 2
     draw_card(d, (x0, y0, x0 + bw_s, y0 + bh_s), fill=(252, 250, 244), radius=34, border=INK, bw=6, shadow=6)
     # tail pointing up toward the speaker
@@ -740,13 +748,13 @@ def draw_v2_bubble(im: Image.Image, jp: str, en: str, appear: float):
         draw_centered_mixed(d, cx, cy + 48, en, fe2, fj2, (58, 92, 140))
 
 
-def draw_v2_callout(im: Image.Image, text: str, appear: float, cy: int = 1300):
+def draw_v2_callout(im: Image.Image, text: str, appear: float, cy: int = V2_CALLOUT_Y):
     d = ImageDraw.Draw(im)
     size = 50
     while True:
         fj, fe = fnt(FONT_JP_BOLD, size), fnt(FONT_EN_BOLD, size)
         w = measure_mixed(d, text, fe, fj)[0] + 90
-        if w <= W - 70 or size <= 30:
+        if w <= V2_MAX_W or size <= 28:
             break
         size -= 2
     s = 0.8 + 0.2 * min(1.0, appear / 0.16)
@@ -826,7 +834,13 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
         render_three_frames(scene_html, total_frames, raw_dir, {}, theme=theme, time_mapper=lambda t: t)
 
         label = v2["pov_label"]
-        fe_pill, fj_pill = fnt(FONT_EN_BOLD, 38), fnt(FONT_JP_BOLD, 38)
+        pill_size = 38
+        while True:
+            fe_pill, fj_pill = fnt(FONT_EN_BOLD, pill_size), fnt(FONT_JP_BOLD, pill_size)
+            _probe = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+            if measure_mixed(_probe, label, fe_pill, fj_pill)[0] + 70 <= V2_MAX_W or pill_size <= 28:
+                break
+            pill_size -= 2
         for i in range(total_frames):
             t = i / FPS
             im = Image.open(raw_dir / f"f_{i:05d}.png").convert("RGB")
@@ -836,17 +850,17 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
                 continue
             d = ImageDraw.Draw(im)
             lw = measure_mixed(d, label, fe_pill, fj_pill)[0] + 70
-            draw_card(d, (W // 2 - lw // 2, 182, W // 2 + lw // 2, 260), fill=INK, radius=24)
-            draw_centered_mixed(d, W // 2, 221, label, fe_pill, fj_pill, WHITE)
+            draw_card(d, (W // 2 - lw // 2, V2_POV_Y - 39, W // 2 + lw // 2, V2_POV_Y + 39), fill=INK, radius=24)
+            draw_centered_mixed(d, W // 2, V2_POV_Y, label, fe_pill, fj_pill, WHITE)
             for c in v2.get("callouts", []):
                 if c["t0"] <= t < c["t1"]:
-                    draw_v2_callout(im, c["text"], t - c["t0"], c.get("y", 1300))
+                    draw_v2_callout(im, c["text"], t - c["t0"], c.get("y", V2_CALLOUT_Y))
             if v2["wrong_stamp"] <= t < rw0:
                 p = min(1.0, (t - v2["wrong_stamp"]) / 0.14)
-                paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=v2.get("wrong_stamp_y", 1220), scale=1.18 - 0.18 * p)
+                paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=v2.get("wrong_stamp_y", V2_WRONG_STAMP_Y), scale=1.18 - 0.18 * p)
             if t >= v2["right_stamp"]:
                 p = min(1.0, (t - v2["right_stamp"]) / 0.14)
-                paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=-6.5, cy=v2.get("right_stamp_y", 420), scale=0.98 - 0.14 * p)
+                paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=-6.5, cy=v2.get("right_stamp_y", V2_RIGHT_STAMP_Y), scale=0.98 - 0.14 * p)
             for b in bubbles:
                 if b["t0"] <= t < b["t1"]:
                     draw_v2_bubble(im, b["jp"], b["en"], t - b["t0"])

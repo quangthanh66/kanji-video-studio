@@ -51,12 +51,10 @@
     "pov_label": "POV: your first sushi bar in Japan",
     "music_stop": 0.3,
     "wrong_stamp": 1.6,
-    "wrong_stamp_y": 1180,
     "rewind": [4.0, 6.0],
     "right_stamp": 37.6,
-    "right_stamp_y": 430,
     "callouts": [
-      { "t0": 12.4, "t1": 16.6, "text": "時価 = MARKET PRICE · ASK FIRST", "y": 1560 }
+      { "t0": 12.4, "t1": 16.6, "text": "時価 = MARKET PRICE · ASK FIRST" }
     ],
     "bubbles": [
       { "t0": 0.5,  "t1": 3.95, "jp": "お会計、こちらです！", "en": "Here's your bill!", "voice": "ja-JP-KeitaNeural", "tts": "おかいけい、こちらです！", "rate": "+12%" },

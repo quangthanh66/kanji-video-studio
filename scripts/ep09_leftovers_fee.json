@@ -51,13 +51,11 @@
     "pov_label": "POV: your first all-you-can-eat in Japan",
     "music_stop": 0.25,
     "wrong_stamp": 1.4,
-    "wrong_stamp_y": 1180,
     "rewind": [3.4, 4.6],
     "right_stamp": 11.2,
-    "right_stamp_y": 430,
     "callouts": [
-      { "t0": 4.65, "t1": 6.8,  "text": "残 = LEFTOVER  |  別 = EXTRA FEE", "y": 1560 },
-      { "t0": 9.5,  "t1": 10.9, "text": "Clean plate!", "y": 1560 }
+      { "t0": 4.65, "t1": 6.8,  "text": "残 = LEFTOVER  |  別 = EXTRA FEE" },
+      { "t0": 9.5,  "t1": 10.9, "text": "Clean plate!" }
     ],
     "bubbles": [
       { "t0": 0.5,  "t1": 3.3,  "jp": "お残しは別料金です！", "en": "Leftovers cost extra!", "voice": "ja-JP-NanamiNeural", "tts": "おのこしは、べつりょうきんです！", "rate": "+16%" },

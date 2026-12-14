@@ -50,12 +50,10 @@
     "pov_label": "POV: your first ryokan in Japan",
     "music_stop": 0.3,
     "wrong_stamp": 1.6,
-    "wrong_stamp_y": 1180,
     "rewind": [4.0, 6.0],
     "right_stamp": 37.6,
-    "right_stamp_y": 430,
     "callouts": [
-      { "t0": 12.6, "t1": 16.8, "text": "土足厳禁 = NO SHOES INSIDE", "y": 1560 }
+      { "t0": 12.6, "t1": 16.8, "text": "土足厳禁 = NO SHOES INSIDE" }
     ],
     "bubbles": [
       { "t0": 0.55, "t1": 3.9,  "jp": "あっ！お客様、靴！", "en": "Oh! Excuse me — your shoes!", "voice": "ja-JP-NanamiNeural", "tts": "あっ！おきゃくさま、くつ！", "rate": "+20%" },
