@@ -877,7 +877,8 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
                 paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=-6.5, cy=v2.get("right_stamp_y", V2_RIGHT_STAMP_Y), scale=0.98 - 0.14 * p)
             for b in bubbles:
                 if b["t0"] <= t < b["t1"]:
-                    draw_v2_bubble(im, b["jp"], b["en"], t - b["t0"])
+                    # a bubble that opens the video is shown fully on frame 0 (it is the cover)
+                    draw_v2_bubble(im, b["jp"], b["en"], t - b["t0"] if b["t0"] > 0 else 1.0)
             im.save(comp_dir / f"c_{i:05d}.png")
 
         print(f"4/4 Encoding Full HD MP4 ({enc_name})...")

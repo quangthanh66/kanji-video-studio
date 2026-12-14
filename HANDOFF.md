@@ -30,7 +30,7 @@ _Last updated: 2026-12-13_
 | 08 | 土足厳禁 (No shoes inside — V2 44s) | `ep08_ryokan_genkan.html` | ✅ Rendered & posted (1.25K IG / 225 FB — 44s too long: 14% avg viewed) |
 | 09 | 残 / 別 — お残しは別料金 (Leftovers cost extra — V2 18.0s) | `ep09_buffet_leftovers.html` | ✅ Tightened to 18.0s & posted 13/12 10:24 AM VN (33.3% avg viewed, 296 FB in 2h) |
 | C1 | 5 Japanese Signs Carousel (6 slides 4:5) | `carousels/carousel_01_5_signs/` | ✅ Built, QA'd & pushed — ready to post 17:00–20:00 VN |
-| 10 | 時価 (Market price — Sushi Bar) | `ep10_sushi_jika.html` | ⏭️ **NEXT:** compress 44s → **18–20s** + put huge **`時価` + ¥¥¥ consequence on Frame `0.0s`** before rendering! |
+| 10 | 時価 (Market price — Sushi Bar, V2 16.3s) | `ep10_sushi_jika.html` | ✅ Rebuilt after 10-reviewer pass & rendered (`output/ep10_market_price_pov3d.mp4`, QA PASSED, frame 0 = サーモン ¥500 \| 大トロ 時価 + bill ¥12,000). Post 8–10h VN, cover = frame 0 |
 | 11–17 | New Japan-Logic-style topic set, see `scripts/FORMAT_V2.md` | — | ⬜ Rewrite to **18–22s** V2 with Frame `0.0s` Kanji hook |
 | 17–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
 
