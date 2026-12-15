@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 11: Women-Only Car (女性専用車) — Format V2</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #cfe3f2; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+import { createStage, JP_FONT, EN_FONT, smooth, lerp, lerp3, seg,
+         restPose, gaspPose, bow, talk, place } from './v2_kit.js';
+
+// FORMAT V2 timeline (real seconds, 16.5s, beat sheet in scripts/ep11_women_only_car.json):
+//  0-2.2  WRONG: inside door 1, pink 女性専用車 sticker, two women look up | 2.2-3.0 backwards replay onto the platform
+//  3.05-5.4 pink hanging sign + floor marking pulse | 5.4-8.0 attendant points to the next door
+//  8.0-9.6 slide to door 2 (RIGHT WAY 9.6) | 9.6-13.8 inside car 2, attendant bows, doors close
+//  13.8-15.5 summary callout | 15.5-16.5 whoosh back to the frame-0 pose (loop)
+const st = createStage({ bg: 0xcfe3f2, fog: [22, 48], exposure: 1.05, hemi: [0xfff6e8, 0x8a8f96, 1.3] });
+const { scene, camera, M, box, plane, canvas, tex } = st;
+
+const sun = new THREE.DirectionalLight(0xffe2b8, 1.25);
+sun.position.set(-6, 7, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -12, right: 12, top: 10, bottom: -10, near: 0.5, far: 40 });
+scene.add(sun);
+
+// ---------- platform (z > 0) ----------
+const tileTex = st.tileTex('#d9dbdd', '#cfd2d5', 8, 6);
+plane(30, 12, M({ map: tileTex, roughness: 0.7 }), 0, 0, 6, -Math.PI / 2);
+box(30, 0.012, 0.32, M({ color: 0xf2c230 }), 0, 0.006, 0.9, false);                      // tactile yellow strip
+box(30, 0.012, 0.06, M({ color: 0xffffff }), 0, 0.006, 0.15, false);                     // white edge line
+const canopy = M({ color: 0xe8ebee, roughness: 0.6 });
+box(30, 0.12, 10, canopy, 0, 4.1, 5.6);
+for (const x of [-9, -3, 3, 9]) box(0.22, 4.1, 0.22, M({ color: 0x6b7a8a }), x, 2.05, 6.4);
+for (const x of [-12, -6, 0, 6, 12]) {                                                   // canopy light strips
+  const l = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.04, 0.16), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.8 }));
+  l.position.set(x, 4.02, 2.6); scene.add(l);
+}
+box(30, 1.2, 0.2, M({ color: 0x9aa8b6 }), 0, 0.6, 11.6);                                  // back fence
+for (const x of [-7.5, 7.5]) {                                                            // benches
+  box(1.8, 0.06, 0.45, M({ color: 0x3f6f9a }), x, 0.45, 8.5);
+  box(1.8, 0.5, 0.06, M({ color: 0x3f6f9a }), x, 0.72, 8.75);
+}
+
+// ---------- train: one long car body, z from -0.15 (platform side) to -3.55 ----------
+const ZN = -0.15, ZF = -3.55, CH = 2.5;           // near wall, far wall, interior height
+const DOORS = [0, 4.5];                            // door 1 = women-only, door 2 = regular
+const DW = 1.3, DH = 1.95;
+const silver = M({ color: 0xdfe3e7, metalness: 0.08, roughness: 0.5 });
+const inner = M({ color: 0xeef0ea, roughness: 0.8 });
+plane(30, 3.4, M({ color: 0x9aa0a6, roughness: 0.9 }), 0, 0.005, (ZN + ZF) / 2, -Math.PI / 2);   // car floor
+plane(30, 3.4, inner, 0, CH, (ZN + ZF) / 2, Math.PI / 2);                                          // car ceiling
+box(30, 0.3, 3.6, silver, 0, CH + 0.18, (ZN + ZF) / 2);                                            // roof
+// near wall (with door openings) — outside silver, inside cream
+function wallWithDoors(z, doorXs, thick, outMat, inMat, inSign) {
+  const xs = [-15, ...doorXs.flatMap(x => [x - DW / 2, x + DW / 2]), 15];
+  for (let i = 0; i < xs.length; i += 2) {
+    const a = xs[i], b = xs[i + 1];
+    box(b - a, CH, thick, outMat, (a + b) / 2, CH / 2, z);
+    plane(b - a, CH, inMat, (a + b) / 2, CH / 2, z + inSign * (thick / 2 + 0.002), 0, inSign > 0 ? 0 : Math.PI);
+  }
+  for (const x of doorXs) box(DW, CH - DH, thick, outMat, x, DH + (CH - DH) / 2, z);              // lintel
+}
+wallWithDoors(ZN, DOORS, 0.08, silver, inner, -1);
+// far wall: solid with windows (painted) + closed doors opposite
+box(30, CH, 0.08, inner, 0, CH / 2, ZF);
+const glass = new THREE.MeshStandardMaterial({ color: 0xbfe0f5, emissive: 0x9fd0f0, emissiveIntensity: 0.35, roughness: 0.1 });
+for (const x of [-3.2, -1.7, 1.7, 3.0, 6.0, 7.6]) plane(1.1, 0.75, glass, x, 1.55, ZF + 0.05);
+// green line stripe outside near wall
+{ const xs = [-15, ...DOORS.flatMap(x => [x - DW / 2, x + DW / 2]), 15];
+  for (let i = 0; i < xs.length; i += 2) box(xs[i + 1] - xs[i], 0.14, 0.02, M({ color: 0x3aa35a }), (xs[i] + xs[i + 1]) / 2, 1.0, ZN + 0.05, false); }
+// far (opposite) doors, closed, with windows
+for (const x of DOORS) {
+  box(DW, DH, 0.05, M({ color: 0xd8dcdf, metalness: 0.3, roughness: 0.5 }), x, DH / 2, ZF + 0.06, false);
+  for (const dx of [-0.33, 0.33]) plane(0.46, 0.8, glass, x + dx, 1.45, ZF + 0.095);
+  box(0.02, DH, 0.02, M({ color: 0x555b60 }), x, DH / 2, ZF + 0.1, false);
+}
+// bench seats along the far wall (between doors) and grab straps
+const seatMat = M({ color: 0x3e6e4a, roughness: 0.9 });
+for (const [a, b] of [[-7, -0.95], [0.95, 3.55], [5.45, 10]]) {
+  box(b - a, 0.12, 0.5, seatMat, (a + b) / 2, 0.45, ZF + 0.3);
+  box(b - a, 0.5, 0.1, seatMat, (a + b) / 2, 0.75, ZF + 0.1);
+}
+const pole = M({ color: 0xb8bec4, metalness: 0.7, roughness: 0.3 });
+for (const z of [-1.0, -2.7]) {
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 30, 8), pole); bar.rotation.z = Math.PI / 2; bar.position.set(0, 2.15, z); scene.add(bar);
+  for (let x = -6; x <= 9; x += 0.5) {
+    if (Math.abs(x) < 0.4 || Math.abs(x - 4.5) < 0.4) continue;
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 6, 16), M({ color: 0xf2f2f2 }));
+    ring.position.set(x, 1.9, z); scene.add(ring);
+    box(0.02, 0.2, 0.02, M({ color: 0xe0e0e0 }), x, 2.04, z, false);
+  }
+}
+for (const x of [-0.75, 0.75, 3.75, 5.25]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, CH, 8), pole); p.position.set(x, CH / 2, ZF + 0.3); scene.add(p); }
+for (const z of [-1.0, -2.7]) {                                                                  // ceiling light strips
+  const l = new THREE.Mesh(new THREE.BoxGeometry(30, 0.03, 0.14), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 1.0 }));
+  l.position.set(0, CH - 0.02, z); scene.add(l);
+}
+const carLight = new THREE.PointLight(0xf4f8ff, 1.3, 9, 1.4); carLight.position.set(0, 2.2, -1.8); scene.add(carLight);
+const carLight2 = new THREE.PointLight(0xf4f8ff, 1.2, 9, 1.4); carLight2.position.set(4.5, 2.2, -1.8); scene.add(carLight2);
+
+// ---------- signs ----------
+const PINK = '#e8558a';
+function stickerTex(glow) {                 // window sticker inside car 1 (frame 0)
+  const [c, x] = canvas(600, 760);
+  x.fillStyle = glow ? '#ffd84a' : '#ffffff'; x.fillRect(0, 0, 600, 760);
+  x.fillStyle = PINK; x.beginPath(); x.roundRect(14, 14, 572, 732, 26); x.fill();
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 250px ${JP_FONT}`; x.fillText('女性', 300, 210);
+  x.font = `bold 140px ${JP_FONT}`; x.fillText('専用車', 300, 470);
+  x.font = `bold 58px ${EN_FONT}`; x.fillText('WOMEN ONLY', 300, 650);
+  return tex(c);
+}
+const stickerN = stickerTex(false), stickerG = stickerTex(true);
+const stickerMat = new THREE.MeshStandardMaterial({ map: stickerN, emissive: 0xffffff, emissiveMap: stickerN, emissiveIntensity: 0.35, roughness: 0.6 });
+plane(0.78, 0.99, stickerMat, 0, 1.72, ZF + 0.12);
+// same sticker on the outside of door 1's frame (seen from the platform)
+for (const dx of [-0.95, 0.95]) plane(0.42, 0.53, stickerMat, dx, 1.55, ZN + 0.05);
+
+function hangSignTex(glow) {
+  const [c, x] = canvas(1200, 360);
+  x.fillStyle = glow ? '#ffd84a' : '#ffffff'; x.fillRect(0, 0, 1200, 360);
+  x.fillStyle = PINK; x.beginPath(); x.roundRect(14, 14, 1172, 332, 22); x.fill();
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 200px ${JP_FONT}`; x.fillText('女性専用車', 600, 150);
+  x.font = `bold 54px ${EN_FONT}`; x.fillText('WOMEN ONLY CAR', 600, 300);
+  return tex(c);
+}
+const hangN = hangSignTex(false), hangG = hangSignTex(true);
+const hangMat = new THREE.MeshStandardMaterial({ map: hangN, emissive: 0xffffff, emissiveMap: hangN, emissiveIntensity: 0.3, roughness: 0.6, side: THREE.DoubleSide });
+const hang = new THREE.Group();
+const hangFace = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 0.51), hangMat); hang.add(hangFace);
+for (const dx of [-0.7, 0.7]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 1.3, 6), pole); r.position.set(dx, 0.9, 0); hang.add(r); }
+hang.position.set(0, 2.5, 0.9); scene.add(hang);
+
+function floorTex(women) {
+  const [c, x] = canvas(800, 600);
+  x.fillStyle = women ? PINK : '#3f6fb0'; x.fillRect(0, 0, 800, 600);
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (women) { x.font = `bold 150px ${JP_FONT}`; x.fillText('女性専用車', 400, 300); }
+  else { x.font = `bold 300px ${EN_FONT}`; x.fillText('4', 400, 310); }
+  return tex(c);
+}
+const floorW = new THREE.MeshStandardMaterial({ map: floorTex(true), roughness: 0.8, emissive: 0xffffff, emissiveIntensity: 0.0 });
+plane(1.5, 1.1, floorW, 0, 0.014, 1.95, -Math.PI / 2);
+plane(1.5, 1.1, M({ map: floorTex(false), roughness: 0.8 }), 4.5, 0.014, 1.95, -Math.PI / 2);
+
+// ---------- door 2 sliding panels (close at 12.0) ----------
+const panelMat = M({ color: 0xd3d8dc, metalness: 0.35, roughness: 0.45 });
+const panels = [];
+for (const s of [-1, 1]) {
+  const g = new THREE.Group();
+  // panel = frame around a real window opening (0.42 x 0.8 centred at +0.45)
+  const PW = DW / 2, WW = 0.42, WH = 0.8, WY = 0.45;
+  const part = (w, h, x, y) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.04), panelMat); m.position.set(x, y, 0); g.add(m); };
+  part(PW, DH / 2 + WY - WH / 2, 0, (-DH / 2 + WY - WH / 2) / 2);
+  part(PW, DH / 2 - WY - WH / 2, 0, (DH / 2 + WY + WH / 2) / 2);
+  part((PW - WW) / 2, WH, -(PW + WW) / 4, WY); part((PW - WW) / 2, WH, (PW + WW) / 4, WY);
+  const w = new THREE.Mesh(new THREE.PlaneGeometry(WW, WH), new THREE.MeshStandardMaterial({ color: 0xdff0fa, transparent: true, opacity: 0.18, roughness: 0.05, side: THREE.DoubleSide }));
+  w.position.set(0, WY, 0); g.add(w);
+  g.position.set(4.5 + s * DW * 0.75, DH / 2, ZN - 0.06); scene.add(g);
+  panels.push({ g, s });
+}
+// door 1 panels stay open (parked inside the wall pocket)
+for (const s of [-1, 1]) box(DW / 2, DH, 0.04, panelMat, s * DW * 0.75, DH / 2, ZN - 0.06, false);
+
+// ---------- characters ----------
+const theme = st.theme;
+const womanA = createStyle3Character({ outfitStyle: 'salaryman', outfitColor: 0xb5838d, accentColor: 0xf4e6ea, pantsColor: 0x3a3340, hairStyle: 'f_long', theme });
+const womanB = createStyle3Character({ outfitStyle: 'clerk', outfitColor: 0x5b6c8f, accentColor: 0xe9eef5, pantsColor: 0x2a2f3a, hairStyle: 'f_bun', theme });
+const staff = createStyle3Character({ outfitStyle: 'clerk', outfitColor: 0x1f3b63, accentColor: 0xe9eef5, pantsColor: 0x1c2533, hatStyle: 'cap_clerk', theme });
+scene.add(womanA.root, womanB.root, staff.root);
+place(womanA, [-0.66, 0.005, -3.05, 0.12]);
+place(womanB, [0.66, 0.005, -3.05, -0.12]);
+const STAFF_POS = [3.3, 0, 1.6];
+place(staff, [STAFF_POS[0], 0, STAFF_POS[2], 0]);
+
+function faceToward(ch, px, pz) { ch.root.rotation.y = Math.atan2(px - ch.root.position.x, pz - ch.root.position.z); }
+function pointR(ch, up = 0) {          // character's anatomical left arm toward +x (as seen facing +z)
+  ch.armR.shoulder.rotation.set(-0.35 - up, 0, 1.35); ch.armR.elbow.rotation.set(0, 0, 0.1); ch.armR.hand.rotation.y = 0;
+}
+function frame0Women(t) {
+  womanB.setMood('surprised', false);                 // hand up to the mouth
+  womanB.armL.shoulder.rotation.set(-1.25, 0, -0.35); womanB.armL.elbow.rotation.set(-1.7, 0, 0); womanB.armL.hand.rotation.y = 0;
+  womanA.setMood('surprised', false);
+  pointR(womanA, 0.75);                // points up at the sticker beside her
+  womanA.headRig.rotation.set(0, 0, 0.05);
+}
+
+// ---------- camera keys ----------
+const P0 = { p: [0, 1.52, 0.3], l: [0, 1.5, -3.5] };
+const PL = { p: [0, 1.62, 4.3], l: [0, 1.95, -0.15] };          // platform, door 1 + pink sign
+const PS = { l: [STAFF_POS[0] - 0.2, 1.25, STAFF_POS[2] - 0.2] }; // look at the attendant
+const P2 = { p: [4.5, 1.62, 3.9], l: [4.5, 1.45, -0.15] };       // in front of door 2
+const PIN = { p: [4.5, 1.55, -0.75], l: [3.45, 1.25, 1.6] };     // inside car 2 looking out at the attendant
+
+window.renderAt = function (t) {
+  const blink = (t % 2.9) > 2.76;
+  restPose(womanA, blink); restPose(womanB, blink); restPose(staff, blink);
+  stickerMat.map = stickerN; stickerMat.emissiveMap = stickerN; stickerMat.emissiveIntensity = 0.35;
+  hangMat.map = hangN; hangMat.emissiveMap = hangN; hangMat.emissiveIntensity = 0.3; hang.scale.setScalar(1);
+  floorW.emissiveIntensity = 0;
+  staff.root.position.set(STAFF_POS[0], 0, STAFF_POS[2]);
+  faceToward(staff, 1.0, 4.3);
+  panels.forEach(({ g, s }) => { g.position.x = 4.5 + s * DW * 0.75; });
+  let cam = P0.p.slice(), look = P0.l.slice();
+
+  if (t < 2.2) {
+    frame0Women(t);
+    talk(womanA, t, t > 0.12 && t < 1.85);
+    if (t > 0.25) cam[0] += Math.sin(t * 38) * 0.003;
+  } else if (t < 3.0) {
+    const r = smooth((t - 2.2) / 0.8);            // backwards replay: step back out onto the platform
+    frame0Women(t);
+    cam = lerp3(P0.p, PL.p, r); look = lerp3(P0.l, PL.l, r);
+  } else if (t < 8.0) {
+    cam = PL.p.slice(); look = PL.l.slice();
+    if (t >= 3.05 && t < 5.4) {
+      const q = 0.5 + 0.5 * Math.sin((t - 3.05) * 6.0);
+      hangMat.map = hangG; hangMat.emissiveMap = hangG; hangMat.emissiveIntensity = 0.45 + 0.35 * q;
+      hang.scale.setScalar(1 + 0.04 * seg(t, 3.05, 3.4));
+      floorW.emissiveIntensity = 0.15 + 0.15 * q;
+    }
+    const pan = seg(t, 5.2, 5.8);
+    look = lerp3(PL.l, PS.l, pan);
+    if (t >= 5.4) {
+      pointR(staff, 0.05);
+      talk(staff, t, t > 5.5 && t < 7.9);
+    }
+  } else if (t < 9.6) {
+    const m = seg(t, 8.0, 9.3);
+    cam = lerp3(PL.p, P2.p, m); look = lerp3(PS.l, P2.l, m);
+    cam[1] += Math.abs(Math.sin(t * 7.5)) * 0.015 * (m < 1 ? 1 : 0);
+    faceToward(staff, cam[0], cam[2]);
+  } else if (t < 15.5) {
+    // step straight in through door 2 (looking into the car), then turn round to face the platform
+    const step = seg(t, 9.6, 10.1), turn = seg(t, 10.1, 10.6);
+    cam = lerp3(P2.p, PIN.p, step);
+    const inLook = [4.5, 1.45, -3.5];
+    look = turn <= 0 ? lerp3(P2.l, inLook, step) : (() => {
+      const ang = Math.PI * turn, base = Math.atan2(PIN.l[0] - PIN.p[0], PIN.l[2] - PIN.p[2]);
+      const yaw = Math.PI + (base - Math.PI) * turn;   // from facing -z to facing the attendant
+      return [cam[0] + Math.sin(yaw) * 2.4, lerp(inLook[1], PIN.l[1], turn), cam[2] + Math.cos(yaw) * 2.4];
+    })();
+    faceToward(staff, 4.5, -0.75);
+    bow(staff, seg(t, 11.3, 11.7) * (1 - seg(t, 12.3, 12.7)));
+    talk(staff, t, t > 10.6 && t < 12.5 && !(t > 11.3 && t < 12.3));
+    if (t > 12.8 && t < 14.6) { staff.armR.shoulder.rotation.set(-0.35, 0, 1.2); staff.armR.elbow.rotation.set(0, 0, 0.95 + Math.sin(t * 7) * 0.2); staff.armR.hand.rotation.y = 0; }
+    const close = seg(t, 14.8, 15.4);
+    panels.forEach(({ g, s }) => { g.position.x = 4.5 + s * DW * lerp(0.75, 0.25, close); });
+  } else {
+    // whoosh back to the frame-0 pose (loop seam): slide inside the car to door 1, then back out through it
+    const a = seg(t, 15.5, 15.95), b = seg(t, 15.95, 16.25);
+    cam = [lerp(PIN.p[0], 0, a), PIN.p[1] + (P0.p[1] - PIN.p[1]) * b, lerp(PIN.p[2], P0.p[2], b)];
+    const ang = Math.PI * seg(t, 15.5, 16.1);         // turn from looking out (+z) to looking in (-z)
+    look = [cam[0] - Math.sin(ang) * 1.5, lerp(PIN.l[1], P0.l[1], seg(t, 15.5, 16.1)), cam[2] + Math.cos(ang) * 2.0];
+    if (t >= 16.1) look = P0.l.slice();
+    panels.forEach(({ g, s }) => { g.position.x = 4.5 + s * DW * 0.25; });
+    if (t > 15.9) frame0Women(t);
+  }
+  camera.position.set(cam[0], cam[1], cam[2]);
+  camera.lookAt(look[0], look[1], look[2]);
+  st.renderer.render(scene, camera);
+};
+
+window.__dbg = { camera, host: womanA.root, guest: staff.root };
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>

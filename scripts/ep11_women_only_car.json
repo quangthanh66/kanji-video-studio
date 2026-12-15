@@ -1,7 +1,7 @@
 {
   "id": "ep11",
   "day": 11,
-  "status": "draft_script",
+  "status": "built",
   "render_format": "v2",
   "stakes": "high",
   "title": "Boarding The Women-Only Car At Rush Hour",
@@ -111,8 +111,8 @@
         "rate": "+15%"
       },
       {
-        "t0": 9.65,
-        "t1": 11.6,
+        "t0": 10.5,
+        "t1": 12.7,
         "jp": "ご協力ありがとうございます！",
         "en": "Thanks for your cooperation!",
         "voice": "ja-JP-KeitaNeural",
@@ -142,7 +142,7 @@
         "gain": 0.5
       },
       {
-        "t": 12.0,
+        "t": 14.8,
         "name": "door_thud",
         "gain": 0.5
       },
@@ -150,6 +150,11 @@
         "t": 13.8,
         "name": "pop",
         "gain": 0.5
+      },
+      {
+        "t": 15.5,
+        "name": "whoosh",
+        "gain": 0.4
       }
     ]
   },
@@ -182,9 +187,9 @@
     "5.4-8.0  attendant (cap_clerk) points right: お客様、一般車はあちらです！",
     "8.0-9.6  camera slides 3m right along the platform to the next door (plain marking), steps toward it",
     "9.6      RIGHT WAY (fix done before ~10s)",
-    "9.65-11.6 attendant bows: ご協力ありがとうございます！",
-    "11.6-13.8 door closes (door_thud); through the window the women in the pink car smile/nod",
-    "13.8-15.5 callout 女性専用車 = WOMEN-ONLY CAR",
-    "15.5-16.5 back to the pink door and push in = frame-0 framing (loop seam)"
+    "10.5-12.7 (after stepping in and turning round) attendant bows: ご協力ありがとうございます！",
+    "11.6-13.8 attendant waves from the platform, seen through the open door of car 2",
+    "13.8-15.5 callout 女性専用車 = WOMEN-ONLY CAR; door closes at 14.8 (door_thud)",
+    "15.5-16.5 whoosh: slide inside the train back to door 1 and turn = frame-0 framing (loop seam)"
   ]
 }
