@@ -1,0 +1,190 @@
+{
+  "id": "ep11",
+  "day": 11,
+  "status": "draft_script",
+  "render_format": "v2",
+  "stakes": "high",
+  "title": "Boarding The Women-Only Car At Rush Hour",
+  "title_vi": "Khách nam lên nhầm toa dành riêng cho phụ nữ giờ cao điểm",
+  "output_name": "ep11_women_only_car_pov3d",
+  "scene_html": "pov3d_scenes/ep11_women_only_car.html",
+  "why_this_topic": "Closest to Ep03 (男/女, the only Facebook burst): embarrassment + gender sign + a kanji (女) the audience already met. Very shareable ('send to the guy friend going to Tokyo') and debate-friendly: Malaysia (KTM) and the Philippines (MRT/LRT) have women-only coaches too, and Chinese readers can read 女性専用.",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "kit_module": "pov3d_scenes/v2_kit.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 57,
+    "min_camera_to_npc_m": 2.4,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "key_sign": {
+    "kanji": "女性専用車",
+    "kana": "じょせいせんようしゃ",
+    "romaji": "josei sen'yō-sha",
+    "meaning": "WOMEN-ONLY CAR",
+    "breakdown": "女性 (josei) = women (女 from Ep03) + 専用 (sen'yō) = exclusive use + 車 (sha) = car → women-only car, usually weekday morning rush hour"
+  },
+  "location": {
+    "venue": "Tokyo commuter train, weekday morning rush hour (bright morning, not crowded on screen)",
+    "layout": "Frame 0 inside a 3.0m-wide, 20m-long car (ceiling 2.6m inside but the camera sits in the open doorway with the 11m-wide platform behind, so the shot stays airy). Two women seated on the long bench opposite at 2.8-3.2m, between them a big pink window sticker '女性専用車' (女性 on the top line huge, 専用車 below). After the rewind: platform side, 11m wide, open canopy 4m high: pink floor marking + pink hanging sign '女性専用車' over door 1 (left), next door to the right has a plain blue/grey marking (no kanji, just a number).",
+    "lighting": "Low warm morning sun across the platform + cool white LED strip inside the car",
+    "palette": [
+      "#fde2e9",
+      "#e75480",
+      "#2b4c7e",
+      "#f4f1ea",
+      "#9fb3c8"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Commuter A (seated, speaks)",
+      "outfitStyle": "salaryman",
+      "hairStyle": "f_long",
+      "outfitColor": "#b5838d",
+      "reaction": "looks up surprised, polite (never angry) -> points at the pink sticker -> later small nod through the window"
+    },
+    {
+      "role": "Commuter B (seated, silent)",
+      "outfitStyle": "clerk",
+      "hairStyle": "f_bun",
+      "outfitColor": "#5b6c8f",
+      "reaction": "eyebrows up, hand to mouth -> smiles at the end"
+    },
+    {
+      "role": "Station attendant (platform)",
+      "outfitStyle": "clerk",
+      "hatStyle": "cap_clerk",
+      "outfitColor": "#1f3b63",
+      "reaction": "points to the next door -> bows. 3/4 or front facing, never back-turned"
+    }
+  ],
+  "staging_rules": [
+    "Nobody is angry or shamed: the women are surprised and polite, the attendant is friendly. The joke is the POV's mistake, not the women.",
+    "The POV stays in the doorway: never sits, never touches anyone.",
+    "No crowd crush, no physical contact, nothing suggestive. Keep the car half empty and bright."
+  ],
+  "v2": {
+    "duration": 16.5,
+    "pov_label": "POV: you boarded the wrong car in Tokyo",
+    "music_stop": 0.25,
+    "wrong_stamp": 1.2,
+    "rewind": [
+      2.2,
+      3.0
+    ],
+    "right_stamp": 9.6,
+    "right_stamp_end": 13.8,
+    "callouts": [
+      {
+        "t0": 3.05,
+        "t1": 5.4,
+        "text": "女 WOMAN + 専用 ONLY"
+      },
+      {
+        "t0": 13.8,
+        "t1": 15.5,
+        "text": "女性専用車 = WOMEN-ONLY CAR"
+      }
+    ],
+    "bubbles": [
+      {
+        "t0": 0.0,
+        "t1": 2.15,
+        "jp": "ここ、女性専用車です！",
+        "en": "This car is women-only!",
+        "voice": "ja-JP-NanamiNeural",
+        "tts": "ここ、じょせいせんようしゃです！",
+        "rate": "+25%"
+      },
+      {
+        "t0": 5.4,
+        "t1": 8.0,
+        "jp": "お客様、一般車はあちらです！",
+        "en": "Sir, regular cars are that way!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "おきゃくさま、いっぱんしゃは、あちらです！",
+        "rate": "+15%"
+      },
+      {
+        "t0": 9.65,
+        "t1": 11.6,
+        "jp": "ご協力ありがとうございます！",
+        "en": "Thanks for your cooperation!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "ごきょうりょく、ありがとうございます！",
+        "rate": "+15%"
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0.25,
+        "name": "record_scratch",
+        "gain": 0.8
+      },
+      {
+        "t": 0.4,
+        "name": "crowd_gasp",
+        "gain": 0.5
+      },
+      {
+        "t": 3.05,
+        "name": "ding",
+        "gain": 0.6
+      },
+      {
+        "t": 8.2,
+        "name": "wood_step",
+        "gain": 0.5
+      },
+      {
+        "t": 12.0,
+        "name": "door_thud",
+        "gain": 0.5
+      },
+      {
+        "t": 13.8,
+        "name": "pop",
+        "gain": 0.5
+      }
+    ]
+  },
+  "caption": {
+    "en": "Pink sign on a Tokyo train? Read the kanji before you step in 😳🚃\nPOV: you hopped on at rush hour and the whole car looked up.\n\n2 kanji to know:\n女 (onna) = woman\n専用 (sen'yō) = only / exclusive\n→ 女性専用車 (josei sen'yō-sha) = WOMEN-ONLY CAR, usually on weekday mornings.\n\nNo fine, it's a polite rule. Just walk to the next door.\n\nDo trains in your country have women-only cars? 👇\nSend this to the friend who's going to Tokyo.\n\n#japantravel #firsttimeinjapan #tokyo #kanji #learnjapanese",
+    "caption_fb": "Would you have noticed this sign in time? 🚃😳\n\n女性専用車 = WOMEN-ONLY CAR on Tokyo trains (weekday rush hour). 女 = woman, 専用 = only.\n\nMalaysia and the Philippines have them too. Do yours? 👇\n\n#japantravel #tokyo #kanji",
+    "fb_posting": "Upload this video DIRECTLY to the Facebook Page (not a cross-post from Instagram) with caption_fb, same morning slot. Experiment 1 of 3 for Facebook reach.",
+    "pinned_comment": "Malaysia 🇲🇾 KTM and Manila 🇵🇭 MRT/LRT have women-only coaches too. Which country did it first? 👀",
+    "vi_explanation": "Caption Instagram:\n- Dòng đầu: Thấy biển hồng trên tàu ở Tokyo? Đọc chữ Kanji trước khi bước lên!\n- POV: Bạn nhảy lên tàu giờ cao điểm và cả toa đều ngẩng lên nhìn.\n- 2 chữ cần biết: 女 (onna) = phụ nữ, 専用 (sen'yō) = dành riêng → 女性専用車 (josei sen'yō-sha) = TOA DÀNH RIÊNG CHO PHỤ NỮ, thường vào sáng các ngày trong tuần.\n- Không bị phạt, đây là quy tắc lịch sự. Chỉ cần đi sang cửa bên cạnh.\n- Câu hỏi: Tàu ở nước bạn có toa dành riêng cho phụ nữ không?\n- Gửi cho người bạn sắp đi Tokyo.\nCaption Facebook (ngắn hơn, câu hỏi lên đầu): Bạn có kịp nhận ra biển này không? / 女性専用車 = toa dành riêng cho phụ nữ trên tàu Tokyo (giờ cao điểm ngày thường). 女 = phụ nữ, 専用 = dành riêng. / Malaysia và Philippines cũng có. Nước bạn có không?\nThoại: ここ、女性専用車です！ = Toa này là toa dành riêng cho phụ nữ ạ! / お客様、一般車はあちらです！ = Thưa quý khách, toa thường ở phía kia ạ! / ご協力ありがとうございます！ = Cảm ơn quý khách đã hợp tác!\nBình luận ghim: Tàu KTM ở Malaysia và MRT/LRT ở Manila cũng có toa dành riêng cho phụ nữ. Nước nào làm trước nhỉ?",
+    "hashtags_count": 5,
+    "ai_label": false
+  },
+  "fact_check": [
+    "Women-only cars (女性専用車) run mainly on weekday morning rush hours on many Tokyo lines; signs and pink platform markings show the hours.",
+    "It is a request for cooperation, not a law: no fine. Elementary-school boys, passengers with disabilities and their carers may also ride.",
+    "Do NOT claim a fixed time window in the caption; say 'usually on weekday mornings'."
+  ],
+  "frame0_spec": {
+    "t": 0.0,
+    "camera": "in the open doorway, eye height 1.55m, looking into the car at the bench opposite (2.8-3.2m), FOV 57",
+    "must_show": "At t=0.0 already in place: big pink window sticker 女性専用車 between the two seated women (女性 ~200px tall on screen, kept above screen y 1050), both women looking at the camera, surprised but polite. English hook in the POV label. Nothing important in the bubble band y 1230-1430.",
+    "loop": "15.5-16.5 returns to the platform view of the same door with the pink sign, then pushes in so the last frame matches the frame-0 doorway framing.",
+    "cover": "Pick frame 0.0 as the cover."
+  },
+  "beat_sheet": [
+    "0.0-1.2  Frame 0: inside the doorway, pink 女性専用車 sticker, two women look up; A: ここ、女性専用車です！",
+    "1.2-2.2  WRONG WAY stamp, music cut",
+    "2.2-3.0  backwards replay: camera steps back out of the door onto the platform + VHS glitch",
+    "3.05-5.4 platform: pink floor marking + hanging sign 女性専用車 pulses; callout 女 WOMAN + 専用 ONLY",
+    "5.4-8.0  attendant (cap_clerk) points right: お客様、一般車はあちらです！",
+    "8.0-9.6  camera slides 3m right along the platform to the next door (plain marking), steps toward it",
+    "9.6      RIGHT WAY (fix done before ~10s)",
+    "9.65-11.6 attendant bows: ご協力ありがとうございます！",
+    "11.6-13.8 door closes (door_thud); through the window the women in the pink car smile/nod",
+    "13.8-15.5 callout 女性専用車 = WOMEN-ONLY CAR",
+    "15.5-16.5 back to the pink door and push in = frame-0 framing (loop seam)"
+  ]
+}

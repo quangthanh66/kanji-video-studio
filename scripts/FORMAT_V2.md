@@ -56,13 +56,15 @@ Nguồn tham khảo:
 | 08 | 13/12 | Ryokan | your first ryokan in Japan, and you just walked onto the tatami in shoes 😱 | **土足厳禁** (cấm đi giày) | Shoes off at home too, or only in Japan? |
 | 09 | 14/12 | Đồ ăn | your first all-you-can-eat in Japan, and you just got charged for leftovers 🍖 | **食べ放題・お残しは別料金** (ăn thả ga, để thừa tính thêm tiền) | How many plates could you finish? |
 | 10 | 15/12 | Đồ ăn | your first sushi bar in Japan, and you just ordered the ¥¥¥ fish 🍣💸 | **時価** (giá theo thời giá, không ghi giá) | Would you order something with no price? |
-| 11 | 16/12 | Đền | your first shrine in Japan, and you just pulled the worst fortune 😨 | **大凶** → **結び所** (quẻ xấu nhất → chỗ buộc quẻ) | What did you get: 大吉 or 大凶? |
+| 11 | 16/12 | Giao thông | your first rush hour train in Japan, and you just boarded the wrong car 😳 | **女性専用車** (toa dành riêng cho nữ) | Do trains in your country have this? |
 | 12 | 17/12 | Giao thông | your first taxi in Japan, and you just grabbed the door handle 🚕 | **自動ドア** (cửa tự động) | Did you know taxi doors open by themselves? |
 | 13 | 18/12 | Đồ ăn / phố | your first food street in Japan, and you just walked off eating 🍡 | **食べ歩き禁止** (cấm vừa đi vừa ăn) | What's the first street snack you'd buy? |
 | 14 | 19/12 | Onsen | your first onsen in Japan, and you just got stopped at the front desk ♨️ | **刺青お断り** → **貸切風呂** (từ chối hình xăm → bể tắm riêng) | Tattoo or no tattoo, would you still go? |
 | 15 | 20/12 | Chùa | your first temple in Japan, and you just photographed the Buddha 📸 | **撮影禁止** (cấm chụp ảnh) | Would you have spotted the sign? |
 | 16 | 21/12 | Đồ ăn, theo mùa | your first Christmas in Japan, and the cakes are all gone on the 24th 🎂 | **予約受付終了** (đã hết nhận đặt trước) | Christmas cake or fried chicken? |
-| 17 | 22/12 | Giao thông | your first rush hour train in Japan, and you just boarded the wrong car 😳 | **女性専用車** (toa dành riêng cho nữ) | Do trains in your country have this? |
+| 17 | 22/12 | Đền | your first shrine in Japan, and you just pulled the worst fortune 😨 | **大凶** → **結び所** (quẻ xấu nhất → chỗ buộc quẻ) | What did you get: 大吉 or 大凶? |
+
+> 2026-12-15: Ep11 swapped with Ep17 (女性専用車 first): closest to Ep03, the only Facebook burst. Ep11 is also Facebook experiment 1/3: upload directly to the Page with the short `caption_fb`, not a cross-post.
 
 Không làm lại tình huống nào của Japan Logic hay Hamza Noman: không wagyu tương cà, không KFC, không yukata mặc sai, không capsule hotel, không giao lộ Shibuya, không hươu Nara. Ep16 dùng bánh kem Giáng sinh và tiệm bánh không tên thương hiệu, không nhắc KFC hay bất kỳ hãng nào.
 
