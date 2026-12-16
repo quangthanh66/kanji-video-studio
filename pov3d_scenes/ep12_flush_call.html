@@ -16,7 +16,7 @@
 import * as THREE from 'three';
 import { createStyle3Character } from './style3_char.js';
 import { createStage, JP_FONT, EN_FONT, smooth, lerp, lerp3, seg,
-         restPose, gaspPose, talk } from './v2_kit.js';
+         restPose, gaspPose, talk, bow } from './v2_kit.js';
 
 // FORMAT V2 timeline (real seconds, 16.5s, beat sheet in scripts/ep12_flush_call.json):
 //  0-2.2 WRONG: red 呼出 lit + strobe, door open, attendant "大丈夫ですか！？" | 2.2-3.0 backwards replay
@@ -114,6 +114,7 @@ function panelTex(state) {        // state: { blueGlow, redGlow, redLit, bluePre
   const small = [['止', '#f08a24'], ['おしり', '#4f6d8a'], ['ビデ', '#4f6d8a']];
   small.forEach(([lab, col], i) => {
     const cx = 260 + i * 330, cy = 210;
+    if (state.smallGlow) { x.fillStyle = '#ffd84a'; x.beginPath(); x.roundRect(cx - 148, cy - 113, 296, 226, 38); x.fill(); }
     x.fillStyle = col; x.beginPath(); x.roundRect(cx - 130, cy - 95, 260, 190, 30); x.fill();
     x.fillStyle = '#ffffff'; x.font = `bold ${lab.length > 1 ? 66 : 110}px ${JP_FONT}`; x.fillText(lab, cx, cy + 4);
   });
@@ -138,6 +139,7 @@ const T = {
   blueGlow: panelTex({ blueGlow: true }),
   redGlow: panelTex({ redGlow: true }),
   bluePressed: panelTex({ bluePressed: true }),
+  smallGlow: panelTex({ smallGlow: true }),
 };
 const panelMat = new THREE.MeshStandardMaterial({ map: T.norm, emissive: 0xffffff, emissiveMap: T.norm, emissiveIntensity: 0.28, roughness: 0.5 });
 box(PWD + 0.04, PHT + 0.04, 0.04, M({ color: 0xaab4be }), PX, PY, BZ + 0.08, false);
@@ -170,7 +172,11 @@ function staffWorried(t) {
 // ---------- camera keys ----------
 const P0 = { p: [0.3, 1.4, 0.8], l: [0.3, 0.62, BZ] };        // frame 0: panel + open door, attendant ~3.5m
 const PM = { p: [-0.15, 1.45, -0.55], l: [-0.15, 1.05, BZ] };      // medium on the panel + toilet (callouts)
-const PC = { p: [-0.15, 1.42, -0.95], l: [-0.15, 1.2, BZ] };     // closer on the panel for the press
+const PC = { p: [-0.15, 1.42, -0.95], l: [-0.15, 1.2, BZ] };
+const PE = { p: [0.2, 1.55, 3.6], l: [0.1, 1.05, BZ] };          // entrance, door closed (start of the replay)
+const PB = { p: [-0.42, 1.45, -1.25], l: [-0.42, 1.25, BZ] };    // push in on blue 流す
+const PR = { p: [0.12, 1.45, -1.25], l: [0.12, 1.25, BZ] };      // pan to red 呼出
+const PW = { p: [0.3, 1.45, 0.6], l: [0.3, 0.95, BZ] };          // wide: panel + toilet + door     // closer on the panel for the press
 
 window.renderAt = function (t) {
   const blink = (t % 2.9) > 2.76;
@@ -182,48 +188,78 @@ window.renderAt = function (t) {
   doorG.position.x = DOOR_CLOSED;
   ripMat.opacity = 0; ripple.scale.setScalar(1); alarmMat.opacity = 0;
   let cam = P0.p.slice(), look = P0.l.slice();
+  const glow = (tex, t0) => { setPanel(tex); panelMat.emissiveIntensity = 0.35 + 0.2 * (0.5 + 0.5 * Math.sin((t - t0) * 5)); };
 
   const mistakeState = (tt, open) => {
-    const on = Math.sin(tt * 14) > 0;
+    const on = Math.sin(tt * 12) > 0;
     setPanel(on ? T.redLit : T.norm); panelMat.emissiveIntensity = 0.4;
     redStrobe.intensity = on ? 2.4 : 0.6;
-    const ph = (tt * 2.2) % 1; alarm.scale.setScalar(1 + ph * 1.4); alarmMat.opacity = 0.9 * (1 - ph);
+    const ph = (tt * 1.8) % 1; alarm.scale.setScalar(1 + ph * 1.4); alarmMat.opacity = 0.9 * (1 - ph);
     doorG.position.x = lerp(DOOR_CLOSED, DOOR_OPEN, open);
     staff.root.visible = open > 0.35;
     staff.root.position.set(STAFF_IN[0], 0, lerp(STAFF_OUT[2], STAFF_IN[2], smooth((open - 0.35) / 0.65)));
     staffWorried(tt);
   };
+  const walkBob = (on) => on ? Math.abs(Math.sin(t * 5.2)) * 0.02 : 0;
 
-  if (t < 2.2) {
+  if (t < 4.0) {                                   // MISTAKE
     mistakeState(t, 1);
-    talk(staff, t, t > 0.1 && t < 1.55);
-    if (t > 0.25) cam[0] += Math.sin(t * 38) * 0.003;
-  } else if (t < 3.0) {
-    const r = smooth((t - 2.2) / 0.8);          // backwards replay: attendant backs out, door closes, camera retreats to the panel shot
+    talk(staff, t, t > 0.1 && t < 1.7);
+    if (t > 0.25 && t < 2.0) cam[0] += Math.sin(t * 38) * 0.003;
+  } else if (t < 5.0) {                            // rewind: attendant backs out, door closes, camera back to the entrance
+    const r = smooth((t - 4.0) / 1.0);
     mistakeState(t, 1 - r);
-    if (r > 0.6) { setPanel(T.norm); redStrobe.intensity = 0; }
-    cam = lerp3(P0.p, PM.p, r); look = lerp3(P0.l, PM.l, r);
-  } else if (t < 8.0) {
-    cam = PM.p.slice(); look = PM.l.slice();
-    cam[1] += Math.sin(t * 1.3) * 0.006;
-    if (t >= 3.05 && t < 5.4) { setPanel(T.blueGlow); panelMat.emissiveIntensity = 0.35 + 0.2 * (0.5 + 0.5 * Math.sin((t - 3.05) * 6)); blueGlowL.intensity = 0.8; }
-    if (t >= 5.5 && t < 7.9) { setPanel(T.redGlow); panelMat.emissiveIntensity = 0.35 + 0.2 * (0.5 + 0.5 * Math.sin((t - 5.5) * 6)); }
-  } else if (t < 10.2) {
-    const m = seg(t, 8.0, 8.7);
-    cam = lerp3(PM.p, PC.p, m); look = lerp3(PM.l, PC.l, m);
-    if (t >= 8.7 && t < 9.2) { setPanel(T.blueGlow); panelMat.emissiveIntensity = 0.35 + 0.2 * (0.5 + 0.5 * Math.sin((t - 8.7) * 9)); }
-    if (t >= 9.2) { const r = (t - 9.2) / 0.9; ripple.scale.setScalar(1 + r * 3.2); ripMat.opacity = Math.max(0, 0.85 * (1 - r)); }
-    if (t >= 9.2) { setPanel(T.bluePressed); panelMat.emissiveIntensity = 0.45; blueGlowL.intensity = 1.2 * (1 - seg(t, 9.8, 10.2)); }
-  } else if (t < 15.5) {
-    const back = seg(t, 10.2, 11.2);
-    cam = lerp3(PC.p, PM.p, back); look = lerp3(PC.l, PM.l, back);
-    if (t < 10.6) setPanel(T.bluePressed);
-    if (t >= 13.6 && t < 15.4) { setPanel(T.blueGlow); panelMat.emissiveIntensity = 0.4; }
-  } else {
-    // whoosh back to the frame-0 pose (loop seam): pull back + door slides open, attendant appears
-    const w = seg(t, 15.5, 16.15);
+    if (r > 0.6) { setPanel(T.norm); redStrobe.intensity = 0; alarmMat.opacity = 0; }
+    cam = lerp3(P0.p, PE.p, r); look = lerp3(P0.l, PE.l, r);
+  } else if (t < 9.0) {                            // slow walk in to the panel
+    const w = seg(t, 5.0, 8.6);
+    cam = lerp3(PE.p, PM.p, w); look = lerp3(PE.l, PM.l, w);
+    cam[1] += walkBob(w > 0 && w < 1);
+  } else if (t < 14.0) {                           // blue 流す
+    const z = seg(t, 9.0, 9.8);
+    cam = lerp3(PM.p, PB.p, z); look = lerp3(PM.l, PB.l, z);
+    glow(T.blueGlow, 9.0); blueGlowL.intensity = 0.8;
+  } else if (t < 19.0) {                           // red 呼出
+    const z = seg(t, 14.0, 14.8);
+    cam = lerp3(PB.p, PR.p, z); look = lerp3(PB.l, PR.l, z);
+    glow(T.redGlow, 14.0);
+  } else if (t < 23.0) {                           // small buttons
+    const z = seg(t, 19.0, 19.8);
+    cam = lerp3(PR.p, PM.p, z); look = lerp3(PR.l, PM.l, z);
+    glow(T.smallGlow, 19.0);
+  } else if (t < 27.0) {                           // press blue
+    const z = seg(t, 23.0, 23.9);
+    cam = lerp3(PM.p, PC.p, z); look = lerp3(PM.l, PC.l, z);
+    if (t >= 23.6 && t < 24.3) glow(T.blueGlow, 23.6);
+    if (t >= 24.3) {
+      setPanel(t < 25.4 ? T.bluePressed : T.norm); panelMat.emissiveIntensity = 0.45;
+      blueGlowL.intensity = 1.2 * (1 - seg(t, 25.0, 25.6));
+      const r = (t - 24.3) / 1.1; ripple.scale.setScalar(1 + r * 3.2); ripMat.opacity = Math.max(0, 0.85 * (1 - r));
+    }
+  } else if (t < 31.0) {                           // nobody comes
+    const z = seg(t, 27.0, 28.0);
+    cam = lerp3(PC.p, PW.p, z); look = lerp3(PC.l, PW.l, z);
+  } else if (t < 38.9) {                           // tip: you pressed red by mistake -> tell staff you're okay
+    cam = PW.p.slice(); look = PW.l.slice();
+    const open = seg(t, 31.0, 31.9);
+    doorG.position.x = lerp(DOOR_CLOSED, DOOR_OPEN, open);
+    staff.root.visible = open > 0.35;
+    staff.root.position.set(STAFF_IN[0], 0, lerp(STAFF_OUT[2], STAFF_IN[2], smooth((open - 0.35) / 0.65)));
+    if (t < 36.5) { staffWorried(t); staff.setMood(t < 33.5 ? 'surprised' : 'smile', false); }
+    else { staff.setMood('smile', false); bow(staff, seg(t, 37.9, 38.3) * (1 - seg(t, 38.5, 38.85))); }
+    talk(staff, t, t > 36.6 && t < 37.9);
+  } else if (t < 41.4) {                           // cheat sheet
+    const z = seg(t, 38.9, 39.7);
+    cam = lerp3(PW.p, PM.p, z); look = lerp3(PW.l, PM.l, z);
+    const close = seg(t, 38.9, 39.5);
+    doorG.position.x = lerp(DOOR_OPEN, DOOR_CLOSED, close);
+    staff.root.visible = close < 0.6;
+    if (staff.root.visible) { staff.root.position.set(STAFF_IN[0], 0, lerp(STAFF_IN[2], STAFF_OUT[2], close)); staff.setMood('smile', false); }
+    glow(T.blueGlow, 38.9);
+  } else {                                         // whoosh back to frame 0 (loop)
+    const w = seg(t, 41.4, 41.95);
     cam = lerp3(PM.p, P0.p, w); look = lerp3(PM.l, P0.l, w);
-    const open = seg(t, 15.85, 16.35);
+    const open = seg(t, 41.55, 41.98);
     if (open > 0) mistakeState(t, open);
   }
 

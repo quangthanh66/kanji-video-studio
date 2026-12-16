@@ -54,48 +54,91 @@
     "No one is shamed: the attendant is worried/kind, not angry."
   ],
   "v2": {
-    "duration": 16.5,
+    "duration": 42.0,
     "pov_label": "POV: you wanted to flush… and pressed RED",
     "music_stop": 0.25,
-    "wrong_stamp": 1.2,
+    "wrong_stamp": 1.5,
     "rewind": [
-      2.2,
-      3.0
+      4.0,
+      5.0
     ],
-    "right_stamp": 9.4,
-    "right_stamp_end": 13.6,
+    "right_stamp": 24.6,
+    "right_stamp_end": 30.6,
     "callouts": [
       {
-        "t0": 3.05,
-        "t1": 5.4,
-        "text": "流 has 氵 WATER → FLUSH"
+        "t0": 5.4,
+        "t1": 8.8,
+        "text": "You just want to FLUSH. Which button?"
       },
       {
-        "t0": 5.5,
-        "t1": 7.9,
-        "text": "呼 has 口 MOUTH → CALL STAFF"
+        "t0": 9.3,
+        "t1": 11.7,
+        "text": "流す (nagasu) = FLUSH"
       },
       {
-        "t0": 13.6,
-        "t1": 15.4,
+        "t0": 11.8,
+        "t1": 14.0,
+        "text": "流 has 氵 WATER → water flows away"
+      },
+      {
+        "t0": 14.4,
+        "t1": 16.7,
+        "text": "呼出 (yobidashi) = CALL STAFF"
+      },
+      {
+        "t0": 16.8,
+        "t1": 19.0,
+        "text": "呼 has 口 MOUTH → calling someone"
+      },
+      {
+        "t0": 19.4,
+        "t1": 23.0,
+        "text": "止 STOP · おしり WASH · ビデ BIDET"
+      },
+      {
+        "t0": 31.0,
+        "t1": 32.6,
+        "text": "Pressed RED by mistake? Just tell staff:"
+      },
+      {
+        "t0": 38.9,
+        "t1": 41.3,
         "text": "流す FLUSH · 呼出 CALL · SAVE THIS!"
       }
     ],
     "bubbles": [
       {
         "t0": 0.0,
-        "t1": 2.15,
+        "t1": 3.6,
         "jp": "大丈夫ですか！？",
         "en": "Are you okay?!",
         "voice": "ja-JP-KeitaNeural",
         "tts": "だいじょうぶですか！？",
-        "rate": "+15%"
+        "rate": "+0%"
       },
       {
-        "t0": 10.2,
-        "t1": 12.6,
+        "t0": 27.4,
+        "t1": 30.4,
         "jp": "ジャー…",
         "en": "Flush… and nobody comes"
+      },
+      {
+        "t0": 32.6,
+        "t1": 36.45,
+        "jp": "大丈夫です！間違えました！",
+        "en": "I'm okay! Wrong button, sorry!",
+        "voice": "ja-JP-NanamiNeural",
+        "tts": "だいじょうぶです！まちがえました！",
+        "rate": "+10%"
+      },
+      {
+        "t0": 36.55,
+        "t1": 38.8,
+        "jp": "よかったです！",
+        "en": "Glad you're okay!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "よかったです！",
+        "rate": "+0%"
       }
     ],
     "sfx": [
@@ -110,32 +153,67 @@
         "gain": 0.6
       },
       {
+        "t": 1.2,
+        "name": "gate_error_beep",
+        "gain": 0.5
+      },
+      {
         "t": 0.25,
         "name": "record_scratch",
         "gain": 0.8
       },
       {
-        "t": 3.05,
+        "t": 5.2,
+        "name": "wood_step",
+        "gain": 0.4
+      },
+      {
+        "t": 6.4,
+        "name": "wood_step",
+        "gain": 0.4
+      },
+      {
+        "t": 7.6,
+        "name": "wood_step",
+        "gain": 0.4
+      },
+      {
+        "t": 9.3,
         "name": "ding",
         "gain": 0.6
       },
       {
-        "t": 5.5,
+        "t": 14.4,
         "name": "ding",
         "gain": 0.5
       },
       {
-        "t": 9.2,
-        "name": "water_chime",
-        "gain": 0.8
+        "t": 19.4,
+        "name": "ding",
+        "gain": 0.5
       },
       {
-        "t": 13.6,
+        "t": 24.3,
+        "name": "water_chime",
+        "gain": 0.85
+      },
+      {
+        "t": 31.0,
+        "name": "door_thud",
+        "gain": 0.4
+      },
+      {
+        "t": 36.55,
+        "name": "happy_ding",
+        "gain": 0.5
+      },
+      {
+        "t": 38.9,
         "name": "pop",
         "gain": 0.6
       },
       {
-        "t": 15.5,
+        "t": 41.4,
         "name": "whoosh",
         "gain": 0.6
       }
@@ -143,24 +221,27 @@
   },
   "frame0_spec": "Camera 2.9m from the back wall: panel big and readable (blue 流す left, red 呼出 right, finger on 呼出, red lamp lit), attendant in the open door right of the panel at ~2.7m, worried, bubble 大丈夫ですか！？ visible on frame 0.",
   "beat_sheet": [
-    "0.0-2.2 MISTAKE: finger on red 呼出, red lamp strobes + beeps, door slides open, attendant: 大丈夫ですか！？ WRONG WAY at 1.2",
-    "2.2-3.0 rewind: attendant steps back, door closes, finger lifts",
-    "3.05-5.4 blue 流す glows, callout 流 has 氵 WATER → FLUSH",
-    "5.5-7.9 red 呼出 glows, callout 呼 has 口 MOUTH → CALL STAFF",
-    "8.0-9.4 finger moves to the blue button and presses it (9.2 water sound), RIGHT WAY 9.4",
-    "10.2-12.6 small bubble: ジャー… (flush sound) / nobody comes",
-    "13.6-15.4 cheat-sheet callout, camera eases back to show the whole panel",
-    "15.5-16.5 whoosh: door slides open, attendant reappears, finger back on 呼出 = frame 0 (loop)"
+    "0.0-4.0 MISTAKE: red 呼出 + alarm ring + strobe, attendant at the open door: 大丈夫ですか！？ WRONG WAY at 1.5",
+    "4.0-5.0 rewind",
+    "5.0-9.0 slow walk in from the entrance (door closed): 'You just want to FLUSH. Which button?'",
+    "9.0-14.0 push in on blue 流す: meaning, then 氵 = water",
+    "14.0-19.0 pan to red 呼出: meaning, then 口 = mouth",
+    "19.0-23.0 small buttons 止 / おしり / ビデ",
+    "23.0-27.0 press blue 流す (24.3 water), RIGHT WAY 24.6",
+    "27.0-31.0 ジャー… nobody comes",
+    "31.0-38.9 tip: attendant opens the door; you: 大丈夫です！間違えました！ (32.6) attendant smiles: よかったです！ (36.55) and bows",
+    "38.9-41.3 cheat-sheet callout",
+    "41.4-42.0 whoosh back to frame 0 (loop)"
   ],
   "fact_check": [
     "Japanese public toilets often have a wall panel with 流す/洗浄 (flush) and a separate 呼出 (call / emergency) button; pressing 呼出 rings an alarm and staff check on you. Accessible restrooms (多目的トイレ) commonly have it.",
     "Do not claim a fine or penalty — it just calls staff."
   ],
   "caption": {
-    "en": "Blue or red? One of these calls the staff 😳🚽\nPOV: you wanted to flush in Japan, pressed the red button, and someone knocked on the door.\n\n2 kanji to know:\n流 (naga-su) has 氵 = water → 流す = FLUSH\n呼 (yobi) has 口 = mouth → 呼出 = CALL STAFF\n\nNo fine, staff just check you're okay. Press the one with 氵.\n\nWhich button would you have pressed? 👇\nSave this for your Japan trip and send it to the friend who presses every button.\n\n#japantravel #firsttimeinjapan #japantips #kanji #learnjapanese",
+    "en": "Blue or red? One of these calls the staff 😳🚽\nPOV: you wanted to flush in Japan, pressed the red button, and someone knocked on the door.\n\n2 kanji to know:\n流 (naga-su) has 氵 = water → 流す = FLUSH\n呼 (yobi) has 口 = mouth → 呼出 = CALL STAFF\n\nPressed red by mistake? No fine. When staff come, just say:\n\"大丈夫です！\" (daijōbu desu) = I'm okay!\n\nWhich button would you have pressed? 👇\nSave this for your Japan trip and send it to the friend who presses every button.\n\n#japantravel #firsttimeinjapan #japantips #kanji #learnjapanese",
     "caption_fb": "Blue or red? One of these calls the staff 😳🚽\n\n流す = FLUSH (流 has 氵 water). 呼出 = CALL STAFF (呼 has 口 mouth).\n\nWhich one would you press? 👇\n\n#japantravel #japantips #kanji",
     "fb_posting": "Turn OFF 'Share to Facebook' when posting on Instagram. Then upload the same video DIRECTLY to the Facebook Page with caption_fb (experiment 1 of 3, Ep11 was a cross-post by mistake).",
     "pinned_comment": "Real talk: have you ever pressed the wrong button in a Japanese toilet? Blue or red, be honest 👀",
-    "vi_explanation": "Caption Instagram:\n- Dòng đầu: Xanh hay đỏ? Một trong hai nút này gọi nhân viên tới.\n- POV: Bạn muốn xả nước ở Nhật, bấm nút đỏ, và có người gõ cửa.\n- 流 có bộ 氵 = nước → 流す (nagasu) = XẢ NƯỚC; 呼 có bộ 口 = miệng → 呼出 (yobidashi) = GỌI NHÂN VIÊN.\n- Không bị phạt, nhân viên chỉ kiểm tra xem bạn có ổn không. Hãy bấm nút có bộ 氵.\n- Câu hỏi: Bạn sẽ bấm nút nào?\n- Lưu lại cho chuyến đi Nhật và gửi cho người bạn hay bấm lung tung mọi nút.\nCaption Facebook: Xanh hay đỏ? 流す = xả nước (bộ 氵 nước), 呼出 = gọi nhân viên (bộ 口 miệng). Bạn sẽ bấm nút nào?\nBình luận ghim: Thật lòng đi, bạn đã bao giờ bấm nhầm nút trong WC Nhật chưa? Xanh hay đỏ?\nThoại: 大丈夫ですか！？ (daijōbu desu ka) = Quý khách có sao không ạ!? · ジャー = tiếng nước xả."
+    "vi_explanation": "Caption Instagram:\n- Dòng đầu: Xanh hay đỏ? Một trong hai nút này gọi nhân viên tới.\n- POV: Bạn muốn xả nước ở Nhật, bấm nút đỏ, và có người gõ cửa.\n- 流 có bộ 氵 = nước → 流す (nagasu) = XẢ NƯỚC; 呼 có bộ 口 = miệng → 呼出 (yobidashi) = GỌI NHÂN VIÊN.\n- Lỡ bấm nút đỏ? Không bị phạt. Khi nhân viên tới, chỉ cần nói \"大丈夫です！\" (daijōbu desu) = Tôi không sao!\n- Câu hỏi: Bạn sẽ bấm nút nào?\n- Lưu lại cho chuyến đi Nhật và gửi cho người bạn hay bấm lung tung mọi nút.\nCaption Facebook: Xanh hay đỏ? 流す = xả nước (bộ 氵 nước), 呼出 = gọi nhân viên (bộ 口 miệng). Bạn sẽ bấm nút nào?\nBình luận ghim: Thật lòng đi, bạn đã bao giờ bấm nhầm nút trong WC Nhật chưa? Xanh hay đỏ?\nThoại: 大丈夫ですか！？ (daijōbu desu ka) = Quý khách có sao không ạ!? · ジャー = tiếng nước xả.\nThoại mới: 大丈夫です！間違えました！ (daijōbu desu! machigaemashita!) = Tôi không sao! Tôi bấm nhầm ạ! · よかったです！ (yokatta desu) = May quá, vậy thì tốt rồi!\nNhãn: 止 = dừng · おしり = rửa phía sau · ビデ = rửa cho nữ (bidet)."
   }
 }
