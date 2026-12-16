@@ -33,7 +33,7 @@ scene.add(key);
 
 // ---------- room: 7.6m wide (x -3.8..3.8), back wall z = -3, ceiling 3.6 ----------
 const RW = 7.6, BZ = -3.0, CH = 3.6;
-const DOOR_X0 = 0.05, DOOR_X1 = 1.05, DOOR_H = 2.15;
+const DOOR_X0 = 0.55, DOOR_X1 = 1.55, DOOR_H = 2.15;
 const floorT = st.tileTex('#dfe5ea', '#d3dae0', 8, 6);
 plane(RW, 9, M({ map: floorT, roughness: 0.6 }), 0, 0, 1.5, -Math.PI / 2);
 plane(RW, 9, M({ color: 0xf4f6f8, roughness: 0.9 }), 0, CH, 1.5, Math.PI / 2);
@@ -74,13 +74,13 @@ const corLight = new THREE.PointLight(0xffffff, 1.0, 6, 1.5); corLight.position.
 const doorG = new THREE.Group();
 box(1.0, DOOR_H, 0.05, M({ color: 0xc9d3dc, roughness: 0.5 }), 0, DOOR_H / 2, 0, false, doorG);
 box(0.04, 0.5, 0.04, M({ color: 0x8a96a2, metalness: 0.6, roughness: 0.3 }), -0.4, 1.05, 0.05, false, doorG);
-doorG.position.set(0.55, 0, BZ - 0.1); scene.add(doorG);
-const DOOR_CLOSED = 0.55, DOOR_OPEN = 1.57;
+doorG.position.set(1.05, 0, BZ - 0.1); scene.add(doorG);
+const DOOR_CLOSED = 1.05, DOOR_OPEN = 2.07;
 // door frame trim
 const trim = M({ color: 0x9aa6b2, roughness: 0.5 });
 box(0.06, DOOR_H + 0.06, 0.16, trim, DOOR_X0 - 0.03, (DOOR_H + 0.06) / 2, BZ + 0.02, false);
 box(0.06, DOOR_H + 0.06, 0.16, trim, DOOR_X1 + 0.03, (DOOR_H + 0.06) / 2, BZ + 0.02, false);
-box(1.12, 0.06, 0.16, trim, 0.55, DOOR_H + 0.03, BZ + 0.02, false);
+box(1.12, 0.06, 0.16, trim, 1.05, DOOR_H + 0.03, BZ + 0.02, false);
 
 // ---------- toilet (left of the panel) + grab bars ----------
 const porcelain = M({ color: 0xffffff, roughness: 0.25 });
@@ -90,11 +90,11 @@ const porcelain = M({ color: 0xffffff, roughness: 0.25 });
   const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.04, 28), M({ color: 0xf1f3f5, roughness: 0.3 })); seat.scale.z = 1.35; seat.position.set(0, 0.42, 0); g.add(seat);
   const back = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.18), porcelain); back.position.set(0, 0.62, -0.32); g.add(back);
   const side = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.32), M({ color: 0xe8ecef })); side.position.set(0.3, 0.5, -0.05); g.add(side);
-  g.position.set(-1.6, 0, BZ + 0.45); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  g.position.set(-0.15, 0, BZ + 0.45); g.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
   scene.add(g);
   const bar = M({ color: 0xb9c2ca, metalness: 0.6, roughness: 0.3 });
-  box(0.8, 0.04, 0.04, bar, -1.75, 0.85, BZ + 0.12, false);
-  box(0.04, 0.6, 0.04, bar, -2.15, 0.95, BZ + 0.12, false);
+  box(0.3, 0.04, 0.04, bar, -0.62, 0.72, BZ + 0.12, false);
+  box(0.04, 0.5, 0.04, bar, -0.77, 0.72, BZ + 0.12, false);
 }
 // sink + mirror on the left wall
 box(0.5, 0.14, 0.4, porcelain, -RW / 2 + 0.3, 0.8, 0.6);
@@ -103,7 +103,7 @@ box(0.04, 0.9, 0.7, M({ color: 0xcfe6f2, metalness: 0.5, roughness: 0.05 }), -RW
 box(0.16, 0.4, 0.3, M({ color: 0xf3f5f7, roughness: 0.4 }), RW / 2 - 0.15, 1.25, 0.8);
 
 // ---------- control panel ----------
-const PX = -0.62, PY = 1.45, PWD = 1.0, PHT = 0.64;
+const PX = -0.15, PY = 1.32, PWD = 1.2, PHT = 0.77;
 function panelTex(state) {        // state: { blueGlow, redGlow, redLit, bluePressed }
   const W = 1560, H = 1000;
   const [c, x] = canvas(W, H);
@@ -144,17 +144,22 @@ box(PWD + 0.04, PHT + 0.04, 0.04, M({ color: 0xaab4be }), PX, PY, BZ + 0.08, fal
 plane(PWD, PHT, panelMat, PX, PY, BZ + 0.102);
 function setPanel(t) { panelMat.map = t; panelMat.emissiveMap = t; }
 const BLUE_W = [PX - PWD / 2 + PWD * (470 / 1560), PY + PHT / 2 - PHT * (660 / 1000), BZ + 0.11];   // centre of 流す
-const redStrobe = new THREE.PointLight(0xff2a2a, 0, 6, 1.6); redStrobe.position.set(-0.1, 1.7, BZ + 0.6); scene.add(redStrobe);
-const blueGlowL = new THREE.PointLight(0x7fc8ff, 0, 4, 1.8); blueGlowL.position.set(-0.8, 1.4, BZ + 0.5); scene.add(blueGlowL);
+const redStrobe = new THREE.PointLight(0xff2a2a, 0, 6, 1.6); redStrobe.position.set(0.25, 1.6, BZ + 0.6); scene.add(redStrobe);
+const blueGlowL = new THREE.PointLight(0x7fc8ff, 0, 4, 1.8); blueGlowL.position.set(-0.35, 1.4, BZ + 0.5); scene.add(blueGlowL);
 // press ripple on the blue button
 const ripMat = new THREE.MeshBasicMaterial({ color: 0x9fe0ff, transparent: true, opacity: 0, depthWrite: false });
 const ripple = new THREE.Mesh(new THREE.RingGeometry(0.1, 0.13, 40), ripMat);
 ripple.position.set(BLUE_W[0], BLUE_W[1], BZ + 0.115); scene.add(ripple);
+// alarm ring on the red button (mistake shot)
+const RED_W = [PX - PWD / 2 + PWD * (1170 / 1560), PY + PHT / 2 - PHT * (660 / 1000)];
+const alarmMat = new THREE.MeshBasicMaterial({ color: 0xff2a2a, transparent: true, opacity: 0, depthWrite: false });
+const alarm = new THREE.Mesh(new THREE.RingGeometry(0.2, 0.26, 48), alarmMat);
+alarm.position.set(RED_W[0], RED_W[1], BZ + 0.116); scene.add(alarm);
 
 // ---------- attendant ----------
 const staff = createStyle3Character({ outfitStyle: 'clerk', outfitColor: 0x1f3b63, accentColor: 0xe9eef5, pantsColor: 0x1c2533, hatStyle: 'cap_clerk', theme: st.theme });
 scene.add(staff.root);
-const STAFF_IN = [0.55, 0, BZ + 0.05], STAFF_OUT = [0.55, 0, BZ - 1.6];
+const STAFF_IN = [1.05, 0, BZ + 0.05], STAFF_OUT = [1.05, 0, BZ - 1.6];
 function staffWorried(t) {
   gaspPose(staff, t);
   staff.setMood('surprised', false);
@@ -163,9 +168,9 @@ function staffWorried(t) {
 
 
 // ---------- camera keys ----------
-const P0 = { p: [-0.05, 1.5, 0.95], l: [-0.05, 1.1, BZ] };        // frame 0: panel + open door, attendant ~3.5m
-const PM = { p: [-0.62, 1.5, -0.7], l: [-0.62, 1.12, BZ] };      // medium on the panel + toilet (callouts)
-const PC = { p: [-0.62, 1.47, -1.15], l: [-0.62, 1.32, BZ] };     // closer on the panel for the press
+const P0 = { p: [0.3, 1.4, 0.8], l: [0.3, 0.62, BZ] };        // frame 0: panel + open door, attendant ~3.5m
+const PM = { p: [-0.15, 1.45, -0.55], l: [-0.15, 1.05, BZ] };      // medium on the panel + toilet (callouts)
+const PC = { p: [-0.15, 1.42, -0.95], l: [-0.15, 1.2, BZ] };     // closer on the panel for the press
 
 window.renderAt = function (t) {
   const blink = (t % 2.9) > 2.76;
@@ -175,13 +180,14 @@ window.renderAt = function (t) {
   setPanel(T.norm); panelMat.emissiveIntensity = 0.28;
   redStrobe.intensity = 0; blueGlowL.intensity = 0;
   doorG.position.x = DOOR_CLOSED;
-  ripMat.opacity = 0; ripple.scale.setScalar(1);
+  ripMat.opacity = 0; ripple.scale.setScalar(1); alarmMat.opacity = 0;
   let cam = P0.p.slice(), look = P0.l.slice();
 
   const mistakeState = (tt, open) => {
     const on = Math.sin(tt * 14) > 0;
     setPanel(on ? T.redLit : T.norm); panelMat.emissiveIntensity = 0.4;
     redStrobe.intensity = on ? 2.4 : 0.6;
+    const ph = (tt * 2.2) % 1; alarm.scale.setScalar(1 + ph * 1.4); alarmMat.opacity = 0.9 * (1 - ph);
     doorG.position.x = lerp(DOOR_CLOSED, DOOR_OPEN, open);
     staff.root.visible = open > 0.35;
     staff.root.position.set(STAFF_IN[0], 0, lerp(STAFF_OUT[2], STAFF_IN[2], smooth((open - 0.35) / 0.65)));
