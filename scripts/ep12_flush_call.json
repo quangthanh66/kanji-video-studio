@@ -1,99 +1,166 @@
 {
   "id": "ep12",
   "day": 12,
-  "status": "planned",
-  "render_format": "ep3",
+  "status": "draft",
+  "render_format": "v2",
   "stakes": "high",
-  "title": "Pressing the Emergency Call Button Instead of Flush",
-  "title_vi": "Bấm nhầm nút gọi khẩn cấp trong WC vì tưởng là nút xả",
+  "title": "Pressing The Staff Call Button Instead Of Flush",
+  "title_vi": "Bấm nhầm nút gọi nhân viên trong WC vì tưởng là nút xả",
   "output_name": "ep12_flush_call_pov3d",
-  "scene_html": "pov3d_scenes/ep12_toilet_panel.html",
+  "scene_html": "pov3d_scenes/ep12_flush_call.html",
+  "why_this_topic": "Applies to almost every traveller (everyone uses a Japanese toilet). Frame 0 is a clear two-way choice like Ep03 (男|女) and Ep10 (¥500|時価): a blue 流す button next to a red 呼出 button. Useful enough to SAVE (toilet-panel cheat sheet at the end) and to SEND ('the friend who presses every button'). Lesson from Ep11: choice in frame 0 + save-worthy payoff.",
   "visual_spec": {
     "character_module": "pov3d_scenes/style3_char.js",
+    "kit_module": "pov3d_scenes/v2_kit.js",
     "resolution": [
       1080,
       1920
     ],
     "fps": 30,
-    "fov_deg": 56,
-    "min_camera_to_npc_m": 2.6,
+    "fov_deg": 57,
+    "min_camera_to_npc_m": 2.4,
     "spacious_room_rule": "wide_airy_non_cramped"
   },
-  "kanji_pair": [
-    {
-      "kanji": "流す",
-      "kana": "ながす",
-      "romaji": "nagasu",
-      "meaning": "FLUSH",
-      "mnemonic": "流 has 氵 (water) → water flowing away"
-    },
-    {
-      "kanji": "呼出",
-      "kana": "よびだし",
-      "romaji": "yobidashi",
-      "meaning": "CALL STAFF",
-      "mnemonic": "呼 has 口 (mouth) → calling someone out"
-    }
-  ],
+  "key_sign": {
+    "kanji": "流す / 呼出",
+    "kana": "ながす / よびだし",
+    "romaji": "nagasu / yobidashi",
+    "meaning": "FLUSH / CALL STAFF",
+    "breakdown": "流 has 氵 (water) → water flows away = FLUSH. 呼 has 口 (mouth) → calling someone = CALL STAFF (emergency call)."
+  },
   "location": {
-    "venue": "Modern Station Restroom Wash Area",
-    "layout": "Spacious 8m bright wash area outside the stalls, large wall-mounted toilet control panel shown as an oversized display replica with blue 流す and red 呼出 buttons, sinks and mirrors",
-    "camera_style": "Step to panel -> press big RED 呼出 -> red strobe + alarm, speaker crackles -> attendant hurries in -> pan to blue 流す, press -> calm water swirl chime",
-    "lighting": "Crisp cool blue-white LED + soft teal accent strips",
+    "venue": "Large modern accessible restroom (多目的トイレ) in a Tokyo station, stylised spacious 7.6m x 6m, ceiling 3.6m",
+    "layout": "Back wall: wall control panel at eye level with small 止 / おしり / ビデ buttons on top, a big BLUE 流す button bottom-left and a separate RED 呼出 box bottom-right. Toilet to the left of the panel, sink and mirror on the left wall. Sliding door in the back wall to the right of the panel: in the mistake shot it is open and the station attendant stands in it (≥2.6m from camera).",
+    "lighting": "Clean cool white LED, soft teal accent strip; red strobe from the 呼出 lamp during the mistake",
     "palette": [
-      "#e8f1f8",
+      "#eef3f7",
       "#1d70b8",
       "#d62828",
-      "#90e0ef"
+      "#7fc8c2",
+      "#c9d3dc"
     ]
   },
   "cast": [
     {
-      "role": "Station Attendant",
+      "role": "Station attendant (comes to the door)",
       "outfitStyle": "clerk",
       "hatStyle": "cap_clerk",
       "outfitColor": "#1f3b63",
-      "reaction": "hurries in worried -> relieved laugh and points to blue button"
-    },
-    {
-      "role": "Cleaning Staff",
-      "outfitStyle": "casual",
-      "hairStyle": "f_bun",
-      "outfitColor": "#5f7f6f",
-      "reaction": "looks up from mop, amused smile"
+      "reaction": "worried in the open doorway, hand raised -> after the rewind he never appears (no call was made)"
     }
   ],
-  "story_beats": {
-    "hook_en": "POV: You press one button in a Japanese toilet and staff come running",
-    "mistake_en": "You press the big red 呼出 button thinking it flushes — an alarm starts ringing!",
-    "mistake_vi": "Bấm nút đỏ 呼出 tưởng là nút xả — chuông báo động reo lên!",
-    "npc_line": {
-      "jp": "どうされましたか？大丈夫ですか？",
-      "romaji": "Dou saremashita ka? Daijoubu desu ka?",
-      "en": "What happened? Are you okay?",
-      "vi": "Có chuyện gì vậy ạ? Quý khách ổn chứ?"
-    }
-  },
-  "voice": {
-    "narrator_voice": "en-US-AvaMultilingualNeural",
-    "npc_voice": "ja-JP-NanamiNeural",
-    "narration_lines": [
-      "POV: a Japanese toilet panel full of buttons, and you press the big red one!",
-      "Wrong one! 呼出 has a mouth — it calls staff. 流す has water — that's flush!",
-      "Blue 流す, water flows — no alarm, no running staff!",
-      "Remember: 流す flush, 呼出 call!"
+  "staging_rules": [
+    "The attendant only appears in the open doorway, front-facing, ≥2.6m away. Nothing inside the toilet bowl is shown; the flush is shown by the blue button lighting up and a soft water sound.",
+    "No one is shamed: the attendant is worried/kind, not angry."
+  ],
+  "v2": {
+    "duration": 16.5,
+    "pov_label": "POV: you pressed the wrong toilet button in Japan",
+    "music_stop": 0.25,
+    "wrong_stamp": 1.2,
+    "rewind": [
+      2.2,
+      3.0
     ],
-    "npc_jp_line": "どうされましたか？大丈夫ですか？"
+    "right_stamp": 9.4,
+    "right_stamp_end": 13.6,
+    "callouts": [
+      {
+        "t0": 3.05,
+        "t1": 5.4,
+        "text": "流 has 氵 WATER → FLUSH"
+      },
+      {
+        "t0": 5.5,
+        "t1": 7.9,
+        "text": "呼 has 口 MOUTH → CALL STAFF"
+      },
+      {
+        "t0": 13.6,
+        "t1": 15.4,
+        "text": "流す FLUSH · 呼出 CALL · SAVE THIS!"
+      }
+    ],
+    "bubbles": [
+      {
+        "t0": 0.0,
+        "t1": 2.15,
+        "jp": "大丈夫ですか！？",
+        "en": "Are you okay?!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "だいじょうぶですか！？",
+        "rate": "+15%"
+      },
+      {
+        "t0": 10.2,
+        "t1": 12.6,
+        "jp": "ジャー…",
+        "en": "Flush… and nobody comes"
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0.05,
+        "name": "gate_error_beep",
+        "gain": 0.7
+      },
+      {
+        "t": 0.6,
+        "name": "gate_error_beep",
+        "gain": 0.6
+      },
+      {
+        "t": 0.25,
+        "name": "record_scratch",
+        "gain": 0.8
+      },
+      {
+        "t": 3.05,
+        "name": "ding",
+        "gain": 0.6
+      },
+      {
+        "t": 5.5,
+        "name": "ding",
+        "gain": 0.5
+      },
+      {
+        "t": 9.2,
+        "name": "water_chime",
+        "gain": 0.8
+      },
+      {
+        "t": 13.6,
+        "name": "pop",
+        "gain": 0.6
+      },
+      {
+        "t": 15.5,
+        "name": "whoosh",
+        "gain": 0.6
+      }
+    ]
   },
-  "sfx": [
-    "gate_error_beep",
-    "pop_card",
-    "water_chime"
+  "frame0_spec": "Camera 2.9m from the back wall: panel big and readable (blue 流す left, red 呼出 right, finger on 呼出, red lamp lit), attendant in the open door right of the panel at ~2.7m, worried, bubble 大丈夫ですか！？ visible on frame 0.",
+  "beat_sheet": [
+    "0.0-2.2 MISTAKE: finger on red 呼出, red lamp strobes + beeps, door slides open, attendant: 大丈夫ですか！？ WRONG WAY at 1.2",
+    "2.2-3.0 rewind: attendant steps back, door closes, finger lifts",
+    "3.05-5.4 blue 流す glows, callout 流 has 氵 WATER → FLUSH",
+    "5.5-7.9 red 呼出 glows, callout 呼 has 口 MOUTH → CALL STAFF",
+    "8.0-9.4 finger moves to the blue button and presses it (9.2 water sound), RIGHT WAY 9.4",
+    "10.2-12.6 small bubble: ジャー… (flush sound) / nobody comes",
+    "13.6-15.4 cheat-sheet callout, camera eases back to show the whole panel",
+    "15.5-16.5 whoosh: door slides open, attendant reappears, finger back on 呼出 = frame 0 (loop)"
+  ],
+  "fact_check": [
+    "Japanese public toilets often have a wall panel with 流す/洗浄 (flush) and a separate 呼出 (call / emergency) button; pressing 呼出 rings an alarm and staff check on you. Accessible restrooms (多目的トイレ) commonly have it.",
+    "Do not claim a fine or penalty — it just calls staff."
   ],
   "caption": {
-    "en": "POV: You press one button in a Japanese toilet and staff come running 😳🇯🇵\n\nJapanese toilet panels have a flush button and an emergency call button:\n• 流す (nagasu) = FLUSH: 流 has 氵 (water) → water flowing away\n• 呼出 (yobidashi) = CALL STAFF: 呼 has 口 (mouth) → calling someone out\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #japantoilet #japantravel #japantips",
-    "vi_explanation": "Tiêu đề: Bấm một nút trong WC Nhật và nhân viên chạy tới\n- 流す (ながす / nagasu) = FLUSH: 流 có bộ 氵 (nước) → nước chảy đi\n- 呼出 (よびだし / yobidashi) = CALL STAFF: 呼 có bộ 口 (miệng) → gọi người tới\n- Thoại NPC: どうされましたか？大丈夫ですか？ (Dou saremashita ka? Daijoubu desu ka?) = Có chuyện gì vậy ạ? Quý khách ổn chứ?\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
-    "hashtags_count": 5,
-    "ai_label": false
+    "en": "Blue or red? One of these calls the staff 😳🚽\nPOV: you wanted to flush in Japan, pressed the red button, and someone knocked on the door.\n\n2 kanji to know:\n流 (naga-su) has 氵 = water → 流す = FLUSH\n呼 (yobi) has 口 = mouth → 呼出 = CALL STAFF\n\nNo fine, staff just check you're okay. Press the one with 氵.\n\nWhich button would you have pressed? 👇\nSave this for your Japan trip and send it to the friend who presses every button.\n\n#japantravel #firsttimeinjapan #japantips #kanji #learnjapanese",
+    "caption_fb": "Blue or red? One of these calls the staff 😳🚽\n\n流す = FLUSH (流 has 氵 water). 呼出 = CALL STAFF (呼 has 口 mouth).\n\nWhich one would you press? 👇\n\n#japantravel #japantips #kanji",
+    "fb_posting": "Turn OFF 'Share to Facebook' when posting on Instagram. Then upload the same video DIRECTLY to the Facebook Page with caption_fb (experiment 1 of 3, Ep11 was a cross-post by mistake).",
+    "pinned_comment": "Real talk: have you ever pressed the wrong button in a Japanese toilet? Blue or red, be honest 👀",
+    "vi_explanation": "Caption Instagram:\n- Dòng đầu: Xanh hay đỏ? Một trong hai nút này gọi nhân viên tới.\n- POV: Bạn muốn xả nước ở Nhật, bấm nút đỏ, và có người gõ cửa.\n- 流 có bộ 氵 = nước → 流す (nagasu) = XẢ NƯỚC; 呼 có bộ 口 = miệng → 呼出 (yobidashi) = GỌI NHÂN VIÊN.\n- Không bị phạt, nhân viên chỉ kiểm tra xem bạn có ổn không. Hãy bấm nút có bộ 氵.\n- Câu hỏi: Bạn sẽ bấm nút nào?\n- Lưu lại cho chuyến đi Nhật và gửi cho người bạn hay bấm lung tung mọi nút.\nCaption Facebook: Xanh hay đỏ? 流す = xả nước (bộ 氵 nước), 呼出 = gọi nhân viên (bộ 口 miệng). Bạn sẽ bấm nút nào?\nBình luận ghim: Thật lòng đi, bạn đã bao giờ bấm nhầm nút trong WC Nhật chưa? Xanh hay đỏ?\nThoại: 大丈夫ですか！？ (daijōbu desu ka) = Quý khách có sao không ạ!? · ジャー = tiếng nước xả."
   }
 }
