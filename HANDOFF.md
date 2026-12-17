@@ -33,6 +33,7 @@ _Last updated: 2026-12-13_
 | 10 | 時価 (Market price — Sushi Bar, V2 16.3s) | `ep10_sushi_jika.html` | ✅ Rebuilt after 10-reviewer pass & rendered (`output/ep10_market_price_pov3d.mp4`, QA PASSED, frame 0 = サーモン ¥500 \| 大トロ 時価 + bill ¥12,000). Post 8–10h VN, cover = frame 0 |
 | 11 | 女性専用車 (Women-only car — Tokyo platform, V2 16.5s) | `ep11_women_only_car.html` | ✅ Rendered (`output/ep11_women_only_car_pov3d.mp4`, QA PASSED). Facebook experiment 1/3: upload directly to the Page with `caption_fb`, not a cross-post. Cover = frame 0 |
 | 12 | 流す / 呼出 (Toilet panel: flush vs staff call — station accessible restroom, V2 16.5s) | `ep12_flush_call.html` | ✅ Rendered (`output/ep12_flush_call_pov3d.mp4`, QA PASSED). Lesson from Ep11 (IG 1.4K, 2 saves): frame 0 = a two-way choice (blue 流す | red 呼出) + end cheat-sheet 'SAVE THIS!'. Ep11's IG post went out with the FB caption for ~75 min: check the caption before posting. FB experiment: post natively with `caption_fb` |
+| 13 | 男 / 女 + 本日入替 (Onsen night remake of Ep03, V2 18.5s, daily side swap twist) | `ep13_onsen_swap.html` | ✅ Rendered (`output/ep13_onsen_swap_pov3d.mp4`, QA PASSED). Decision 2026-12-17: back to the Ep10 length (16-20s) after Ep12's 42s cut held only ~40% of the video; remake the only FB-proven topic. One short caption for IG+FB |
 | 11–17 | New Japan-Logic-style topic set, see `scripts/FORMAT_V2.md` | — | ⬜ Rewrite to **18–22s** V2 with Frame `0.0s` Kanji hook |
 | 17–30 | see `scripts/SERIES_30_PLAN.md` | — | ⬜ Not started |
 

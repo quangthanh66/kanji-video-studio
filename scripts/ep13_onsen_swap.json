@@ -1,0 +1,190 @@
+{
+  "id": "ep13",
+  "day": 13,
+  "status": "built",
+  "render_format": "v2",
+  "stakes": "high",
+  "title": "Walking Under The Wrong Onsen Curtain (Night Remake)",
+  "title_vi": "Đi nhầm rèm onsen nữ (làm lại chủ đề Ep03 theo format mới)",
+  "output_name": "ep13_onsen_swap_pov3d",
+  "scene_html": "pov3d_scenes/ep13_onsen_swap.html",
+  "why_this_topic": "Ep03 (男/女 onsen) is the channel's only Facebook breakout (13K, 41 saves, 18 shares). Remake in the Ep10 formula (16-20s, two-way choice in frame 0, save-worthy tip). New angle: many onsen SWAP the men's/women's sides daily (男女入れ替え), so the viewer learns a reason to re-check the kanji every time. Different venue/look from Ep03: evening, stone + dark wood bath house hall, 女 on the LEFT and 男 on the RIGHT.",
+  "visual_spec": {
+    "character_module": "pov3d_scenes/style3_char.js",
+    "kit_module": "pov3d_scenes/v2_kit.js",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "fov_deg": 57,
+    "min_camera_to_npc_m": 2.4,
+    "spacious_room_rule": "wide_airy_non_cramped"
+  },
+  "key_sign": {
+    "kanji": "男 / 女",
+    "kana": "おとこ / おんな",
+    "romaji": "otoko / onna",
+    "meaning": "MEN / WOMEN",
+    "breakdown": "男 = 田 (rice field) + 力 (power) → the one working the field = MAN. 女 = a kneeling woman = WOMAN. Many onsen swap the two sides daily (男女入れ替え), so read the curtain every time."
+  },
+  "location": {
+    "venue": "Onsen bath-house hall at night, 10m wide, ceiling 3.8m",
+    "layout": "Back wall: two entrances 1.2m apart, LEFT = red noren 女, RIGHT = blue noren 男, small wooden board between them saying 本日 入替 (swapped today). Paper lanterns, stone floor, wooden benches at the sides. Female attendant comes out from under the 女 curtain in the mistake; male attendant at the 男 side later.",
+    "lighting": "Warm lantern light, dark wood, deep blue night beyond the windows",
+    "palette": [
+      "#2b1d14",
+      "#c0392b",
+      "#1f4e8c",
+      "#f2d6a2",
+      "#3a3f46"
+    ]
+  },
+  "cast": [
+    {
+      "role": "Female attendant (comes out of 女)",
+      "outfitStyle": "clerk",
+      "hairStyle": "f_bun",
+      "outfitColor": "#7a2e3a",
+      "reaction": "steps out surprised, hands up -> later bows"
+    },
+    {
+      "role": "Male attendant (男 side)",
+      "outfitStyle": "clerk",
+      "hatStyle": "cap_clerk",
+      "outfitColor": "#1f3b63",
+      "reaction": "welcomes you at the 男 curtain, bows"
+    }
+  ],
+  "staging_rules": [
+    "No bathing area, no nudity: only the entrance hall and the curtains are shown. Nobody is behind the curtains.",
+    "Attendants are polite and kind, never angry. Front or 3/4 facing only."
+  ],
+  "v2": {
+    "duration": 18.5,
+    "pov_label": "POV: you walked into the wrong onsen curtain",
+    "music_stop": 0.25,
+    "wrong_stamp": 1.2,
+    "rewind": [
+      2.2,
+      3.0
+    ],
+    "right_stamp": 9.3,
+    "right_stamp_end": 12.4,
+    "callouts": [
+      {
+        "t0": 3.05,
+        "t1": 5.4,
+        "text": "女 (onna) = WOMEN"
+      },
+      {
+        "t0": 5.5,
+        "t1": 7.8,
+        "text": "男 = 田 FIELD + 力 POWER → MEN"
+      },
+      {
+        "t0": 12.6,
+        "t1": 15.4,
+        "text": "Careful: many onsen SWAP sides daily!"
+      },
+      {
+        "t0": 15.5,
+        "t1": 17.5,
+        "text": "男 MEN · 女 WOMEN · READ IT EVERY TIME"
+      }
+    ],
+    "bubbles": [
+      {
+        "t0": 0.0,
+        "t1": 2.15,
+        "jp": "ここ、女湯です！",
+        "en": "This is the women's bath!",
+        "voice": "ja-JP-NanamiNeural",
+        "tts": "ここ、おんなゆです！",
+        "rate": "+25%"
+      },
+      {
+        "t0": 9.4,
+        "t1": 12.3,
+        "jp": "ごゆっくりどうぞ！",
+        "en": "Enjoy your bath!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "ごゆっくり、どうぞ！",
+        "rate": "+0%"
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0.25,
+        "name": "record_scratch",
+        "gain": 0.8
+      },
+      {
+        "t": 0.4,
+        "name": "crowd_gasp",
+        "gain": 0.5
+      },
+      {
+        "t": 3.05,
+        "name": "ding",
+        "gain": 0.6
+      },
+      {
+        "t": 5.5,
+        "name": "ding",
+        "gain": 0.5
+      },
+      {
+        "t": 8.0,
+        "name": "wood_step",
+        "gain": 0.45
+      },
+      {
+        "t": 8.6,
+        "name": "wood_step",
+        "gain": 0.45
+      },
+      {
+        "t": 12.6,
+        "name": "whoosh",
+        "gain": 0.5
+      },
+      {
+        "t": 13.0,
+        "name": "pop",
+        "gain": 0.5
+      },
+      {
+        "t": 15.5,
+        "name": "pop",
+        "gain": 0.6
+      },
+      {
+        "t": 17.6,
+        "name": "whoosh",
+        "gain": 0.6
+      }
+    ]
+  },
+  "frame0_spec": "Both curtains side by side (red 女 left, blue 男 right) huge in frame, female attendant stepping out from under 女 with hands up, bubble ここ、女湯です！ on frame 0.",
+  "beat_sheet": [
+    "0.0-2.2 MISTAKE: you're at the red 女 curtain, attendant steps out: ここ、女湯です！ WRONG WAY 1.2",
+    "2.2-3.0 rewind back to the middle of the hall",
+    "3.05-5.4 red 女 glows: 女 = WOMEN",
+    "5.5-7.8 blue 男 glows: 男 = 田 + 力 = MEN",
+    "7.8-9.3 walk to the 男 curtain, RIGHT WAY 9.3",
+    "9.4-12.3 male attendant: ごゆっくりどうぞ！ (bows)",
+    "12.6-15.4 twist: the 本日入替 board lights up and the two curtains swap places (red ↔ blue): many onsen swap daily",
+    "15.5-17.5 summary callout",
+    "17.6-18.5 whoosh back to frame 0 (loop)"
+  ],
+  "fact_check": [
+    "Many onsen/ryokan swap the men's and women's baths daily or morning/evening (男女入れ替え) so guests can try both; the noren move with them.",
+    "男 is commonly taught as 田 + 力. 女湯 (onna-yu) = women's bath."
+  ],
+  "caption": {
+    "en": "Red or blue? Read the kanji before you walk in ♨️😳\nPOV: you walked into the wrong onsen curtain in Japan.\n#japantravel #firsttimeinjapan #onsen #kanji #learnjapanese",
+    "pinned_comment": "Fun fact: many onsen SWAP the men's and women's sides every day. Did you know? 👀",
+    "vi_explanation": "Caption: Đỏ hay xanh? Đọc chữ Kanji trước khi bước vào. POV: Bạn đi nhầm rèm onsen ở Nhật.\nBình luận ghim: Mẹo thú vị: nhiều onsen ĐỔI bên nam/nữ mỗi ngày. Bạn có biết không?\nThoại: ここ、女湯です！ (koko, onna-yu desu) = Đây là bể tắm nữ đấy! · ごゆっくりどうぞ！ (go-yukkuri dōzo) = Xin cứ thư thả tắm nhé!\nNhãn: 女 = NỮ · 男 = 田 ruộng + 力 sức → NAM · nhiều onsen đổi bên mỗi ngày → lần nào cũng phải đọc biển · 本日入替 = hôm nay đã đổi bên."
+  }
+}

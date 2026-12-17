@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 13: Onsen 男 / 女 (night, daily swap) — Format V2</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #1c1712; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+import { createStage, JP_FONT, EN_FONT, smooth, lerp, lerp3, seg,
+         restPose, gaspPose, talk, bow } from './v2_kit.js';
+
+// FORMAT V2 timeline (real seconds, 18.5s, beat sheet in scripts/ep13_onsen_swap.json):
+//  0-2.2 WRONG at the red 女 curtain, attendant steps out | 2.2-3.0 rewind
+//  3.05-5.4 女 glows | 5.5-7.8 男 glows | 7.8-9.3 walk to 男 (RIGHT 9.3) | 9.4-12.3 male attendant welcomes
+//  12.6-15.4 本日入替 board lights, curtains swap | 15.5-17.5 summary | 17.6-18.5 whoosh to frame 0
+const st = createStage({ bg: 0x1c1712, fog: [14, 30], exposure: 1.12, fov: 57, hemi: [0xffe2b8, 0x3a2a1c, 1.05] });
+const { scene, camera, M, box, plane, canvas, tex } = st;
+
+const key = new THREE.DirectionalLight(0xffd9a8, 0.9);
+key.position.set(3, 6, 5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -7, right: 7, top: 6, bottom: -6, near: 0.5, far: 25 });
+scene.add(key);
+
+// ---------- hall: 10m wide (x -5..5), back wall z = -4, ceiling 3.8 ----------
+const BZ = -4.0, CH = 3.8, HW = 5;
+const EX = [-0.72, 0.72], EW = 1.0, EH = 2.55;     // entrance centres (女 left, 男 right)
+const stoneT = st.tileTex('#5d5650', '#544d47', 6, 5);
+plane(10, 10, M({ map: stoneT, roughness: 0.75 }), 0, 0, 1, -Math.PI / 2);
+const woodT = st.woodTex('#5a3a24', '#3e2716', 3);
+const wallWood = M({ map: woodT, roughness: 0.8 });
+const plaster = M({ map: st.plasterTex('#e9dcc0'), roughness: 0.9 });
+plane(10, 10, M({ color: 0x2a1f17, roughness: 0.9 }), 0, CH, 1, Math.PI / 2);
+// back wall: plaster upper, wood lower, with two openings
+const xs = [-HW, EX[0] - EW / 2, EX[0] + EW / 2, EX[1] - EW / 2, EX[1] + EW / 2, HW];
+for (let i = 0; i < xs.length; i += 2) {
+  const a = xs[i], b = xs[i + 1];
+  box(b - a, CH, 0.14, plaster, (a + b) / 2, CH / 2, BZ);
+  box(b - a, 1.0, 0.02, wallWood, (a + b) / 2, 0.5, BZ + 0.08, false);
+}
+for (const x of EX) box(EW, CH - EH, 0.14, plaster, x, EH + (CH - EH) / 2, BZ);
+// dark wood frames around the openings + lintel beam
+const beam = M({ color: 0x3b2414, roughness: 0.7 });
+for (const x of EX) {
+  box(0.1, EH, 0.2, beam, x - EW / 2 - 0.05, EH / 2, BZ + 0.04);
+  box(0.1, EH, 0.2, beam, x + EW / 2 + 0.05, EH / 2, BZ + 0.04);
+}
+box(4.2, 0.18, 0.24, beam, 0, EH + 0.09, BZ + 0.06);
+box(10, 0.16, 0.2, beam, 0, CH - 0.08, BZ + 0.05);
+// dim corridor behind the openings
+plane(4, CH, M({ color: 0x241a12, roughness: 1 }), 0, CH / 2, BZ - 1.4);
+plane(4, 1.4, M({ color: 0x30241a }), 0, 0.003, BZ - 0.7, -Math.PI / 2);
+// side walls with night windows
+for (const s of [-1, 1]) {
+  box(0.14, CH, 10, plaster, s * HW, CH / 2, 1);
+  box(0.02, 1.0, 10, wallWood, s * (HW - 0.08), 0.5, 1, false);
+  for (const z of [-2.2, 0.6]) {
+    plane(1.4, 1.1, new THREE.MeshStandardMaterial({ color: 0x14284a, emissive: 0x1a3566, emissiveIntensity: 0.6 }), s * (HW - 0.08), 1.9, z, 0, -s * Math.PI / 2);
+    box(0.06, 1.2, 1.5, beam, s * (HW - 0.09), 1.9, z, false);
+  }
+}
+// benches
+for (const s of [-1, 1]) {
+  box(0.45, 0.08, 1.8, M({ color: 0x6b4527 }), s * 3.6, 0.45, -1.6);
+  for (const z of [-2.3, -0.9]) box(0.4, 0.45, 0.08, beam, s * 3.6, 0.225, z);
+}
+// paper lanterns
+const lanternMat = new THREE.MeshStandardMaterial({ color: 0xffe0a8, emissive: 0xffb860, emissiveIntensity: 1.0, roughness: 0.9 });
+for (const [x, z] of [[-2.4, -3.4], [2.4, -3.4], [-3.8, -0.6], [3.8, -0.6]]) {
+  const l = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), lanternMat); l.scale.y = 1.3; l.position.set(x, 2.55, z); scene.add(l);
+  box(0.24, 0.05, 0.24, beam, x, 2.86, z, false); box(0.02, CH - 2.88, 0.02, beam, x, (CH + 2.88) / 2, z, false);
+  const pl = new THREE.PointLight(0xffbe70, 1.3, 6.5, 1.6); pl.position.set(x, 2.5, z + 0.2); scene.add(pl);
+}
+const fill = new THREE.PointLight(0xffd8a0, 1.2, 10, 1.3); fill.position.set(0, 3.2, -1.0); scene.add(fill);
+
+// ---------- noren curtains ----------
+function norenTex(bg, kanji, kana, eng, glow) {
+  const [c, x] = canvas(800, 1000);
+  x.fillStyle = glow ? '#ffd84a' : bg; x.fillRect(0, 0, 800, 1000);
+  x.fillStyle = bg; x.fillRect(glow ? 18 : 0, glow ? 18 : 0, glow ? 764 : 800, glow ? 964 : 1000);
+  x.fillStyle = 'rgba(0,0,0,0.18)'; x.fillRect(396, 0, 8, 1000);              // split between the two flaps
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 520px ${JP_FONT}`; x.fillText(kanji, 400, 430);
+  x.font = `bold 80px ${JP_FONT}`; x.fillText(kana, 400, 790);
+  x.font = `bold 70px ${EN_FONT}`; x.fillText(eng, 400, 900);
+  return tex(c);
+}
+const RED = '#b8312b', BLUE = '#1f4e9c';
+const TX = {
+  onna: norenTex(RED, '女', 'おんな', 'WOMEN', false), onnaG: norenTex(RED, '女', 'おんな', 'WOMEN', true),
+  otoko: norenTex(BLUE, '男', 'おとこ', 'MEN', false), otokoG: norenTex(BLUE, '男', 'おとこ', 'MEN', true),
+};
+const NW = 1.02, NH = 1.28;
+function makeNoren(x) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshStandardMaterial({ map: TX.onna, emissive: 0xffffff, emissiveMap: TX.onna, emissiveIntensity: 0.22, roughness: 0.9, side: THREE.DoubleSide });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(NW, NH), mat); m.position.y = -NH / 2; g.add(m);
+  const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.15, 8), M({ color: 0x2a1a10 })); rod.rotation.z = Math.PI / 2; g.add(rod);
+  g.position.set(x, EH - 0.02, BZ + 0.16); scene.add(g);
+  return { g, mat };
+}
+const NL = makeNoren(EX[0]), NR = makeNoren(EX[1]);
+function setNoren(n, which, glow, t) {
+  const tx = which === 'onna' ? (glow ? TX.onnaG : TX.onna) : (glow ? TX.otokoG : TX.otoko);
+  n.mat.map = tx; n.mat.emissiveMap = tx;
+  n.mat.emissiveIntensity = glow ? 0.35 + 0.25 * (0.5 + 0.5 * Math.sin(t * 6)) : 0.22;
+}
+
+// board between the entrances: 本日 入替 (swapped today)
+function boardTex(glow) {
+  const [c, x] = canvas(300, 520);
+  x.fillStyle = glow ? '#ffd84a' : '#3b2414'; x.fillRect(0, 0, 300, 520);
+  x.fillStyle = '#d8b98a'; x.fillRect(16, 16, 268, 488);
+  x.fillStyle = '#2a1a10'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 92px ${JP_FONT}`; x.fillText('本日', 150, 120);
+  x.font = `bold 120px ${JP_FONT}`; x.fillText('入', 150, 260); x.fillText('替', 150, 390);
+  return tex(c);
+}
+const BT = { n: boardTex(false), g: boardTex(true) };
+const boardMat = new THREE.MeshStandardMaterial({ map: BT.n, emissive: 0xffffff, emissiveMap: BT.n, emissiveIntensity: 0.2, roughness: 0.8 });
+plane(0.3, 0.52, boardMat, 0, 1.55, BZ + 0.08);
+
+// ---------- characters ----------
+const theme = st.theme;
+const woman = createStyle3Character({ outfitStyle: 'clerk', outfitColor: 0x7a2e3a, accentColor: 0xf3e3d0, pantsColor: 0x2a1d22, hairStyle: 'f_bun', theme });
+const man = createStyle3Character({ outfitStyle: 'clerk', outfitColor: 0x1f3b63, accentColor: 0xe9eef5, pantsColor: 0x1c2533, hatStyle: 'cap_clerk', theme });
+scene.add(woman.root, man.root);
+const W_OUT = [-0.22, 0, BZ + 0.75], W_IN = [EX[0], 0, BZ - 0.9];
+const MAN_POS = [1.5, 0, BZ + 0.45];
+
+// ---------- camera keys ----------
+const P0 = { p: [-0.05, 1.5, 0.25], l: [-0.05, 1.42, BZ] };       // frame 0: both curtains, attendant out of 女 (~3.6m)
+const PL = { p: [0, 1.55, 0.9], l: [0, 1.55, BZ] };                // replay: middle of the hall
+const PG = { p: [0.75, 1.55, -0.35], l: [1.15, 1.35, BZ] };          // at the 男 curtain, attendant beside it
+
+window.renderAt = function (t) {
+  const blink = (t % 2.9) > 2.76;
+  restPose(woman, blink); restPose(man, blink);
+  woman.root.visible = false; man.root.visible = false;
+  setNoren(NL, 'onna', false, t); setNoren(NR, 'otoko', false, t);
+  NL.g.scale.x = 1; NR.g.scale.x = 1;
+  NL.g.rotation.x = Math.sin(t * 1.8) * 0.03; NR.g.rotation.x = Math.sin(t * 1.8 + 1.1) * 0.03;
+  boardMat.map = BT.n; boardMat.emissiveMap = BT.n; boardMat.emissiveIntensity = 0.2;
+  let cam = P0.p.slice(), look = P0.l.slice();
+
+  const mistake = (tt, out) => {
+    woman.root.visible = out > 0.05;
+    const k = smooth(out);
+    woman.root.position.set(lerp(W_IN[0], W_OUT[0], smooth((out - 0.5) / 0.5)), 0, lerp(W_IN[2], W_OUT[2], k));
+    woman.root.rotation.y = -0.25;
+    gaspPose(woman, tt);
+    NL.g.rotation.x = -0.3 * Math.sin(Math.min(1, out * 1.6) * Math.PI) * (out < 1 ? 1 : 0);                     // curtain pushed open as she steps out
+  };
+
+  if (t < 2.2) {
+    mistake(t, 1);
+    talk(woman, t, t > 0.1 && t < 1.9);
+    if (t > 0.25) cam[0] += Math.sin(t * 38) * 0.003;
+  } else if (t < 3.0) {
+    const r = smooth((t - 2.2) / 0.8);
+    mistake(t, 1 - r);
+    cam = lerp3(P0.p, PL.p, r); look = lerp3(P0.l, PL.l, r);
+  } else if (t < 7.8) {
+    cam = PL.p.slice(); look = PL.l.slice();
+    cam[1] += Math.sin(t * 1.3) * 0.006;
+    if (t >= 3.05 && t < 5.4) setNoren(NL, 'onna', true, t);
+    if (t >= 5.5) setNoren(NR, 'otoko', true, t);
+  } else if (t < 12.5) {
+    const m = seg(t, 7.8, 9.2);
+    cam = lerp3(PL.p, PG.p, m); look = lerp3(PL.l, PG.l, m);
+    cam[1] += (m > 0 && m < 1) ? Math.abs(Math.sin(t * 6)) * 0.018 : 0;
+    man.root.visible = true;
+    man.root.position.set(MAN_POS[0], 0, MAN_POS[2]);
+    man.root.rotation.y = Math.atan2(cam[0] - MAN_POS[0], cam[2] - MAN_POS[2]);
+    if (t > 9.3) { setNoren(NR, 'otoko', true, t); NR.g.rotation.x = -0.25 * seg(t, 9.3, 9.8); }
+    talk(man, t, t > 9.5 && t < 10.9);
+    bow(man, 0.7 * seg(t, 11.0, 11.4) * (1 - seg(t, 11.9, 12.3)));
+  } else if (t < 17.6) {
+    const b = seg(t, 12.5, 13.2);
+    cam = lerp3(PG.p, PL.p, b); look = lerp3(PG.l, PL.l, b);
+    if (t >= 12.6 && t < 15.4) { boardMat.map = BT.g; boardMat.emissiveMap = BT.g; boardMat.emissiveIntensity = 0.4 + 0.3 * (0.5 + 0.5 * Math.sin(t * 6)); }
+    // curtains flip and swap sides at 13.2-13.8
+    const f = clampFlip(t, 13.2, 13.8);
+    const swapped = t >= 13.5;
+    setNoren(NL, swapped ? 'otoko' : 'onna', t >= 15.5, t);
+    setNoren(NR, swapped ? 'onna' : 'otoko', t >= 15.5, t);
+    NL.g.scale.x = f; NR.g.scale.x = f;
+  } else {
+    const w = seg(t, 17.6, 18.2);
+    cam = lerp3(PL.p, P0.p, w); look = lerp3(PL.l, P0.l, w);
+    if (t < 17.9) { setNoren(NL, 'otoko', false, t); setNoren(NR, 'onna', false, t); }
+    const out = seg(t, 18.0, 18.45);
+    if (out > 0) mistake(t, out);
+  }
+
+  camera.position.set(cam[0], cam[1], cam[2]);
+  camera.lookAt(look[0], look[1], look[2]);
+  st.renderer.render(scene, camera);
+};
+function clampFlip(t, a, b) {                 // 1 -> 0 -> 1 squash for the swap
+  if (t < a || t > b) return 1;
+  const p = (t - a) / (b - a);
+  return Math.max(0.02, Math.abs(Math.cos(p * Math.PI)));
+}
+
+window.__dbg = { camera, host: woman.root, guest: man.root };
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>
