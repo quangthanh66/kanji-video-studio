@@ -169,7 +169,7 @@ V2_POV_Y, V2_RIGHT_STAMP_Y, V2_WRONG_STAMP_Y, V2_CALLOUT_Y, V2_BUBBLE_Y = 339, 5
 V2_MAX_W = 2 * (SAFE_RIGHT - W // 2)  # 840: centred overlays never reach the right icon column
 
 
-def paste_tilted_stamp(im: Image.Image, text: str, color: tuple, angle: float = 8.0, cy: int = 860, scale: float = 1.0):
+def paste_tilted_stamp(im: Image.Image, text: str, color: tuple, angle: float = 8.0, cy: int = 860, scale: float = 1.0, cx: int = None):
     """Draw a crisp Japan-Logic style tilted white stamp with bold colored border & text."""
     bw, bh = int(680 * scale), int(170 * scale)
     stamp = Image.new("RGBA", (bw, bh), (0, 0, 0, 0))
@@ -179,7 +179,7 @@ def paste_tilted_stamp(im: Image.Image, text: str, color: tuple, angle: float = 
     fj = fnt(FONT_JP_BOLD, int(80 * scale))
     draw_centered_mixed(d, bw // 2, bh // 2, text, fe, fj, color + (255,))
     rot = stamp.rotate(angle, resample=Image.BICUBIC, expand=True)
-    px = (W - rot.width) // 2
+    px = (W - rot.width) // 2 if cx is None else int(cx - rot.width // 2)
     py = cy - rot.height // 2
     im.paste(rot, (px, py), rot)
 
@@ -722,7 +722,7 @@ def ensure_v2_sfx(sfx_dir: Path):
         save_wav(place_p, (hit + hit2 * 0.9) * 0.6)
 
 
-def draw_v2_bubble(im: Image.Image, jp: str, en: str, appear: float):
+def draw_v2_bubble(im: Image.Image, jp: str, en: str, appear: float, cx: int = None, cy: int = None, tail: str = "up", max_w: int = None):
     """White speech card in the lower third: big JP line + smaller EN line."""
     d = ImageDraw.Draw(im)
     s1, s2 = 58, 38
@@ -731,18 +731,23 @@ def draw_v2_bubble(im: Image.Image, jp: str, en: str, appear: float):
         fj2, fe2 = fnt(FONT_JP_BOLD, s2), fnt(FONT_EN_BOLD, s2)
         w1 = measure_mixed(d, jp, fe, fj)[0]
         w2 = measure_mixed(d, en, fe2, fj2)[0]
-        if max(w1, w2) + 90 <= V2_MAX_W or s1 <= 36:
+        if max(w1, w2) + 90 <= (max_w or V2_MAX_W) or s1 <= 36:
             break
         s1, s2 = s1 - 2, s2 - 1
-    bw = min(V2_MAX_W, max(w1, w2) + 90)
+    bw = min(max_w or V2_MAX_W, max(w1, w2) + 90)
     s = 0.86 + 0.14 * min(1.0, appear / 0.16)
     bw_s, bh_s = int(bw * s), int(200 * s)
-    cx, cy = W // 2, V2_BUBBLE_Y
+    cx = W // 2 if cx is None else int(min(SAFE_RIGHT - bw // 2, max(60 + bw // 2, cx)))
+    cy = V2_BUBBLE_Y if cy is None else int(cy)
     x0, y0 = cx - bw_s // 2, cy - bh_s // 2
     draw_card(d, (x0, y0, x0 + bw_s, y0 + bh_s), fill=(252, 250, 244), radius=34, border=INK, bw=6, shadow=6)
-    # tail pointing up toward the speaker
-    d.polygon([(cx - 26, y0 + 3), (cx + 26, y0 + 3), (cx, y0 - 34)], fill=INK)
-    d.polygon([(cx - 17, y0 + 8), (cx + 17, y0 + 8), (cx, y0 - 22)], fill=(252, 250, 244))
+    if tail == "down":  # bubble sits above the speaker's head
+        yb = y0 + bh_s
+        d.polygon([(cx - 26, yb - 3), (cx + 26, yb - 3), (cx, yb + 34)], fill=INK)
+        d.polygon([(cx - 17, yb - 8), (cx + 17, yb - 8), (cx, yb + 22)], fill=(252, 250, 244))
+    elif tail == "up":  # tail pointing up toward the speaker
+        d.polygon([(cx - 26, y0 + 3), (cx + 26, y0 + 3), (cx, y0 - 34)], fill=INK)
+        d.polygon([(cx - 17, y0 + 8), (cx + 17, y0 + 8), (cx, y0 - 22)], fill=(252, 250, 244))
     if s > 0.97:
         draw_centered_mixed(d, cx, cy - 34, jp, fe, fj, INK)
         draw_centered_mixed(d, cx, cy + 48, en, fe2, fj2, (58, 92, 140))
@@ -763,6 +768,199 @@ def draw_v2_callout(im: Image.Image, text: str, appear: float, cy: int = V2_CALL
     draw_card(d, (cx - w_s // 2, cy - h_s // 2, cx + w_s // 2, cy + h_s // 2), fill=YELLOW, radius=28, border=INK, bw=6, shadow=6)
     if s > 0.97:
         draw_centered_mixed(d, cx, cy, text, fe, fj, INK)
+
+
+# ---------------- Format V3: KANJI BREAKDOWN explainer, word-by-word narration, hanko end card ----------------
+NAVY = (20, 33, 61)
+CREAM = (246, 239, 226)
+HANKO = (200, 16, 46)
+OK_GREEN = (46, 158, 91)
+NG_RED = (214, 40, 40)
+
+
+async def _gen_tts_words(text, voice, rate, out_mp3):
+    comm = edge_tts.Communicate(text, voice=voice, rate=rate, boundary="WordBoundary")
+    words = []
+    with open(out_mp3, "wb") as f:
+        async for ch in comm.stream():
+            if ch["type"] == "audio":
+                f.write(ch["data"])
+            elif ch["type"] == "WordBoundary":
+                words.append((ch["offset"] / 1e7, ch["duration"] / 1e7, ch["text"]))
+    return words
+
+
+def synth_voice_words(text, voice, rate, out_wav: Path):
+    mp3 = out_wav.with_suffix(".mp3")
+    words = asyncio.run(_gen_tts_words(text, voice, rate, mp3))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", str(SR), "-ac", "1", str(out_wav)], check=True)
+    with wave.open(str(out_wav), "rb") as wf:
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
+        loud = np.nonzero(np.abs(pcm) > 0.02)[0]
+        dur = (loud[-1] + 1) / wf.getframerate() if len(loud) else wf.getnframes() / wf.getframerate()
+    return dur, words
+
+
+def _ease(x):
+    x = max(0.0, min(1.0, x))
+    return 1 - (1 - x) ** 3
+
+
+def _pop(x):
+    """0..1 -> overshoot scale for pop-in."""
+    x = max(0.0, min(1.0, x))
+    return 1 + 0.12 * math.sin(x * math.pi) if x < 1 else 1.0
+
+
+def draw_v3_bg(im, color=NAVY):
+    d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, W, H], fill=color)
+    # faint washi dot grid
+    for y in range(40, H, 56):
+        for x in range(40, W, 56):
+            d.ellipse([x - 2, y - 2, x + 2, y + 2], fill=tuple(min(255, c + 14) for c in color))
+    return d
+
+
+def draw_v3_header(d, ex):
+    """Ticket-stub header: red hanko tag 'K14' + kanji + romaji (our own design)."""
+    y0, y1 = 300, 420
+    draw_card(d, (90, y0, W - 120, y1), fill=CREAM, radius=18, border=None, shadow=0)
+    # perforation line of a ticket stub
+    for y in range(y0 + 12, y1 - 8, 16):
+        d.ellipse([268, y, 276, y + 8], fill=NAVY)
+    d.rounded_rectangle([112, y0 + 18, 250, y1 - 18], radius=12, fill=HANKO)
+    draw_centered_mixed(d, 181, (y0 + y1) // 2, ex["tag"], fnt(FONT_EN_BOLD, 44), fnt(FONT_JP_BOLD, 44), WHITE)
+    d.text((300, y0 + 16), ex["word"], font=fnt(FONT_JP_BOLD, 52), fill=NAVY)
+    d.text((302, y0 + 78), ex["romaji"].upper(), font=fnt(FONT_EN_BOLD, 26), fill=(90, 102, 120))
+    d.text((W - 330, y0 + 30), "KANJI CRACK", font=fnt(FONT_EN_BOLD, 26), fill=HANKO)
+    d.text((W - 330, y0 + 66), "カンジ・クラック", font=fnt(FONT_JP_BOLD, 22), fill=(110, 122, 140))
+
+
+def draw_v3_slide(im, d, sl, ts):
+    kind = sl["type"]
+    if kind == "split":
+        word, parts = sl["word"], sl["parts"]
+        a = _ease(ts / 0.35)
+        sp = _ease((ts - 1.0) / 0.5)  # split starts after 1s
+        size = int(250 * (0.85 + 0.15 * a))
+        if sp <= 0:
+            draw_centered_mixed(d, W // 2, 690, word, fnt(FONT_EN_BOLD, size), fnt(FONT_JP_BOLD, size), CREAM)
+        else:
+            n = len(parts)
+            for k, pt in enumerate(parts):
+                tx = W // 2 + (k - (n - 1) / 2) * 470 * sp
+                ksz = 230 if len(pt["k"]) == 1 else 170
+                draw_centered_mixed(d, int(tx), 660, pt["k"], fnt(FONT_EN_BOLD, ksz), fnt(FONT_JP_BOLD, ksz),
+                                    (255, 214, 16) if k == sl.get("hi", -1) else CREAM)
+                la = _ease((ts - 1.3 - 0.35 * k) / 0.3)
+                if la > 0:
+                    lw = 330
+                    draw_card(d, (int(tx) - lw // 2, 815, int(tx) + lw // 2, 965), fill=CREAM, radius=22, border=None, shadow=0)
+                    draw_centered_mixed(d, int(tx), 857, pt["m"], fnt(FONT_EN_BOLD, 46), fnt(FONT_JP_BOLD, 46), NAVY)
+                    draw_centered_mixed(d, int(tx), 922, pt["r"], fnt(FONT_EN_BOLD, 30), fnt(FONT_JP_BOLD, 30), (90, 102, 120))
+            if len(parts) > 1:
+                pa = _ease((ts - 2.2) / 0.3)
+                if pa > 0:
+                    draw_centered_mixed(d, W // 2, 660, "+", fnt(FONT_EN_BOLD, 110), fnt(FONT_JP_BOLD, 110), (255, 214, 16))
+            if sl.get("result"):
+                ra = _ease((ts - 2.6) / 0.3)
+                if ra > 0:
+                    draw_card(d, (150, 1010, W - 150, 1110), fill=(255, 214, 16), radius=26, border=None, shadow=0)
+                    draw_centered_mixed(d, W // 2, 1060, sl["result"], fnt(FONT_EN_BOLD, 46), fnt(FONT_JP_BOLD, 46), NAVY)
+    elif kind == "check":
+        for k, side in enumerate(["ok", "ng"]):
+            c = sl[side]
+            a = _ease((ts - 0.45 * k) / 0.3)
+            if a <= 0:
+                continue
+            x0 = 110 + k * 440
+            x1 = x0 + 410
+            y0 = int(520 + (1 - a) * 60)
+            col = OK_GREEN if side == "ok" else NG_RED
+            draw_card(d, (x0, y0, x1, y0 + 560), fill=CREAM, radius=28, border=col, bw=10, shadow=0)
+            cxk = (x0 + x1) // 2
+            d.ellipse([cxk - 62, y0 + 40, cxk + 62, y0 + 164], fill=col)
+            if side == "ok":
+                d.line([(cxk - 32, y0 + 104), (cxk - 8, y0 + 130), (cxk + 36, y0 + 78)], fill=WHITE, width=16, joint="curve")
+            else:
+                d.line([(cxk - 30, y0 + 72), (cxk + 30, y0 + 132)], fill=WHITE, width=16)
+                d.line([(cxk + 30, y0 + 72), (cxk - 30, y0 + 132)], fill=WHITE, width=16)
+            jsz = 92 if len(c["jp"]) <= 3 else 64
+            draw_centered_mixed(d, cxk, y0 + 250, c["jp"], fnt(FONT_EN_BOLD, jsz), fnt(FONT_JP_BOLD, jsz), NAVY)
+            lines = c["en"].split("\n")
+            for li, ln in enumerate(lines):
+                draw_centered_mixed(d, cxk, y0 + 370 + li * 56, ln, fnt(FONT_EN_BOLD, 40), fnt(FONT_JP_BOLD, 40), col)
+    elif kind == "family":
+        draw_centered_mixed(d, W // 2, 520, sl["title"], fnt(FONT_EN_BOLD, 44), fnt(FONT_JP_BOLD, 44), (255, 214, 16))
+        for k, (kj, rj, en) in enumerate(sl["items"]):
+            a = _ease((ts - 0.35 * k) / 0.3)
+            if a <= 0:
+                continue
+            y = 640 + k * 170
+            x0 = int(130 + (1 - a) * 80)
+            draw_card(d, (x0, y - 70, x0 + 820, y + 70), fill=CREAM, radius=24, border=None, shadow=0)
+            d.text((x0 + 36, y - 52), kj, font=fnt(FONT_JP_BOLD, 84), fill=NAVY)
+            # highlight the shared kanji in hanko red
+            hk = sl["k"]
+            idx = kj.find(hk)
+            if idx >= 0:
+                pre = d.textlength(kj[:idx], font=fnt(FONT_JP_BOLD, 84))
+                d.text((x0 + 36 + pre, y - 52), hk, font=fnt(FONT_JP_BOLD, 84), fill=HANKO)
+            d.text((x0 + 420, y - 44), en, font=fnt(FONT_EN_BOLD, 40), fill=NAVY)
+            d.text((x0 + 420, y + 6), rj, font=fnt(FONT_EN_BOLD, 30), fill=(90, 102, 120))
+
+
+def draw_v3_subtitle(d, words, t_rel, max_w=840, cy=1290):
+    """Karaoke subtitle: show the current phrase (<= max_w), spoken words white, upcoming words grey."""
+    if not words:
+        return
+    f = fnt(FONT_EN_BOLD, 52)
+    # group words into phrases that fit max_w
+    phrases, cur, cw = [], [], 0
+    for w in words:
+        ww = d.textlength(w[2] + " ", font=f)
+        if cur and cw + ww > max_w:
+            phrases.append(cur); cur, cw = [], 0
+        cur.append(w); cw += ww
+    if cur:
+        phrases.append(cur)
+    ph = phrases[0]
+    for p_ in phrases:
+        if t_rel >= p_[0][0] - 0.05:
+            ph = p_
+    total = sum(d.textlength(w[2] + " ", font=f) for w in ph) - d.textlength(" ", font=f)
+    x = W // 2 - total / 2
+    for w in ph:
+        spoken = t_rel >= w[0] - 0.02
+        col = WHITE if spoken else (150, 160, 180)
+        d.text((x, cy - 30), w[2], font=f, fill=col, stroke_width=5, stroke_fill=(8, 12, 24))
+        x += d.textlength(w[2] + " ", font=f)
+
+
+def draw_v3_end_card(im, ec, ts):
+    d = draw_v3_bg(im, CREAM)
+    a = _ease(ts / 0.3)
+    # hanko seal (ours): rounded square, thick red ring, kanji in white
+    sz = int(360 * (1.25 - 0.25 * a))
+    seal = Image.new("RGBA", (sz + 40, sz + 40), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(seal)
+    sd.rounded_rectangle([20, 20, sz + 20, sz + 20], radius=int(sz * 0.16), fill=HANKO + (255,))
+    sd.rounded_rectangle([20 + sz * 0.07, 20 + sz * 0.07, sz + 20 - sz * 0.07, sz + 20 - sz * 0.07], radius=int(sz * 0.12), outline=CREAM + (255,), width=max(4, sz // 40))
+    draw_centered_mixed(sd, (sz + 40) // 2, (sz + 40) // 2, ec["kanji"], fnt(FONT_EN_BOLD, int(sz * 0.62)), fnt(FONT_JP_BOLD, int(sz * 0.62)), CREAM + (255,))
+    seal = seal.rotate(-8, resample=Image.BICUBIC, expand=True)
+    im.paste(seal, (W // 2 - seal.width // 2, 640 - seal.height // 2), seal)
+    d = ImageDraw.Draw(im)
+    draw_centered_mixed(d, W // 2, 380, "KANJI CRACK", fnt(FONT_EN_BOLD, 64), fnt(FONT_JP_BOLD, 64), NAVY)
+    draw_centered_mixed(d, W // 2, 900, f"No. {ec['no']}  ·  {ec['meaning']}", fnt(FONT_EN_BOLD, 50), fnt(FONT_JP_BOLD, 50), NAVY)
+    draw_centered_mixed(d, W // 2, 975, "collect all 30 kanji seals", fnt(FONT_EN_BOLD, 38), fnt(FONT_JP_BOLD, 38), (90, 102, 120))
+    b = _ease((ts - 0.5) / 0.3)
+    if b > 0:
+        cta = ec["cta"]
+        f1, f2 = fnt(FONT_EN_BOLD, 54), fnt(FONT_JP_BOLD, 54)
+        cw = measure_mixed(d, cta, f1, f2)[0] + 100
+        draw_card(d, (W // 2 - cw // 2, 1090, W // 2 + cw // 2, 1200), fill=NAVY, radius=55, border=None, shadow=0)
+        draw_centered_mixed(d, W // 2, 1145, cta, f1, f2, WHITE)
 
 
 def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name: str, enc_args: list, theme: str):
@@ -803,6 +1001,15 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
                 if bubbles[k].get("v_end", 0) > bubbles[k + 1]["t0"] + 0.12:
                     print(f"    WARN bubble {k} voice runs into bubble {k + 1}: re-space the timings")
                 bubbles[k]["t1"] = nxt
+        narr = []
+        for k, nline in enumerate(v2.get("narration", [])):
+            wp = tmp / f"narr_{k}.wav"
+            dur, words = synth_voice_words(nline["text"], nline.get("voice", "en-US-AvaMultilingualNeural"), nline.get("rate", "+0%"), wp)
+            narr.append({**nline, "wav": wp, "dur": dur, "words": words})
+            voice_end = max(voice_end, nline["t0"] + dur)
+            if k + 1 < len(v2["narration"]) and nline["t0"] + dur > v2["narration"][k + 1]["t0"] - 0.1:
+                print(f"    WARN narration {k} ({dur:.2f}s) runs into narration {k + 1}: re-space the timings")
+            print(f"    narration {k}: {nline['t0']:.2f}s + {dur:.2f}s")
         speech_end = voice_end
         assert total_dur >= speech_end + 0.35, f"v2 duration {total_dur}s too short for last voice ending {speech_end:.2f}s"
 
@@ -816,6 +1023,10 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
         gate[(tt >= stop0) & (tt < rw1)] = 0.0
         ramp = (tt >= rw1) & (tt < rw1 + 0.5)
         gate[ramp] = (tt[ramp] - rw1) / 0.5
+        ex = v2.get("explainer")
+        if ex:  # music ducks under the narrated explainer
+            duck = (tt >= ex["t0"]) & (tt < ex["t1"])
+            gate[duck] *= 0.45
         audio = (bgm * gate).astype(np.float32)
 
         def place(path: Path, start_s: float, gain: float = 1.0):
@@ -832,6 +1043,8 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
         for b in bubbles:
             if b.get("wav"):
                 place(b["wav"], b["t0"] + 0.12, 0.98)
+        for nl in narr:
+            place(nl["wav"], nl["t0"], 1.0)
         for s in v2.get("sfx", []):
             place(sfx_dir / f"{s['name']}.wav", s["t"], s.get("gain", 0.7))
         place(sfx_dir / "stamp_slam.wav", v2["wrong_stamp"], 0.85)
@@ -862,6 +1075,22 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
                 im = apply_vhs_rewind_glitch(im, i)
                 im.save(comp_dir / f"c_{i:05d}.png")
                 continue
+            ec = v2.get("end_card")
+            if ec and ec["t0"] <= t < ec.get("t1", total_dur + 1):
+                draw_v3_end_card(im, ec, t - ec["t0"])
+                im.save(comp_dir / f"c_{i:05d}.png")
+                continue
+            if ex and ex["t0"] <= t < ex["t1"]:
+                d = draw_v3_bg(im)
+                draw_v3_header(d, ex)
+                for sl in ex["slides"]:
+                    if sl["t0"] <= t < sl["t1"]:
+                        draw_v3_slide(im, d, sl, t - sl["t0"])
+                for nl in narr:
+                    if nl["t0"] <= t < nl["t0"] + nl["dur"] + 0.25:
+                        draw_v3_subtitle(d, nl["words"], t - nl["t0"])
+                im.save(comp_dir / f"c_{i:05d}.png")
+                continue
             d = ImageDraw.Draw(im)
             lw = measure_mixed(d, label, fe_pill, fj_pill)[0] + 70
             draw_card(d, (W // 2 - lw // 2, V2_POV_Y - 39, W // 2 + lw // 2, V2_POV_Y + 39), fill=INK, radius=24)
@@ -871,14 +1100,17 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
                     draw_v2_callout(im, c["text"], t - c["t0"], c.get("y", V2_CALLOUT_Y))
             if v2["wrong_stamp"] <= t < rw0:
                 p = min(1.0, (t - v2["wrong_stamp"]) / 0.14)
-                paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=v2.get("wrong_stamp_y", V2_WRONG_STAMP_Y), scale=1.18 - 0.18 * p)
+                ws = v2.get("wrong_stamp_scale", 1.0)
+                paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=v2.get("wrong_stamp_y", V2_WRONG_STAMP_Y), scale=ws * (1.18 - 0.18 * p), cx=v2.get("wrong_stamp_x"))
             if v2["right_stamp"] <= t < v2.get("right_stamp_end", total_dur + 1):
                 p = min(1.0, (t - v2["right_stamp"]) / 0.14)
-                paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=-6.5, cy=v2.get("right_stamp_y", V2_RIGHT_STAMP_Y), scale=0.98 - 0.14 * p)
+                rs = v2.get("right_stamp_scale", 1.0)
+                paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=-6.5, cy=v2.get("right_stamp_y", V2_RIGHT_STAMP_Y), scale=rs * (0.98 - 0.14 * p), cx=v2.get("right_stamp_x"))
             for b in bubbles:
                 if b["t0"] <= t < b["t1"]:
                     # a bubble that opens the video is shown fully on frame 0 (it is the cover)
-                    draw_v2_bubble(im, b["jp"], b["en"], t - b["t0"] if b["t0"] > 0 else 1.0)
+                    draw_v2_bubble(im, b["jp"], b["en"], t - b["t0"] if b["t0"] > 0 else 1.0,
+                                   cx=b.get("cx"), cy=b.get("cy"), tail=b.get("tail", "up"), max_w=b.get("max_w"))
             im.save(comp_dir / f"c_{i:05d}.png")
 
         print(f"4/4 Encoding Full HD MP4 ({enc_name})...")
@@ -894,6 +1126,11 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
 
 
 def main():
+    for _s in (sys.stdout, sys.stderr):   # kanji in titles must not crash a cp1252 console / redirected log
+        try:
+            _s.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
     args = sys.argv[1:]
     theme = "japan_logic"
     if "--theme" in args:
@@ -917,6 +1154,8 @@ def main():
         ep_path = root / ep_path
     ep = json.loads(ep_path.read_text(encoding="utf-8"))
     fmt = fmt_override or ep.get("render_format", "ep3")
+    if fmt == "v3":  # V3 = V2 renderer + explainer / narration / end card keys
+        fmt = "v2"
 
     scene_html = root / ep["scene_html"]
     if not scene_html.exists():

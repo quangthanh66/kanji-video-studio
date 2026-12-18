@@ -1,0 +1,233 @@
+{
+  "id": "ep14",
+  "day": 14,
+  "status": "built",
+  "render_format": "v3",
+  "stakes": "high",
+  "title": "Local bus in Japan: take the 整理券 (numbered ticket) or pay from the first stop",
+  "output_name": "ep14_bus_seiriken_pov3d",
+  "scene_html": "pov3d_scenes/ep14_bus_seiriken.html",
+  "location": {
+    "venue": "Local bus",
+    "layout": "Stylized roomy city bus at golden hour: rear entrance door with ticket machine, fare board (運賃表) above the windshield, fare box next to the driver, big windows"
+  },
+  "kanji": [
+    {
+      "kanji": "整理券",
+      "kana": "せいりけん",
+      "romaji": "seiriken",
+      "meaning": "NUMBERED TICKET"
+    },
+    {
+      "kanji": "券",
+      "kana": "けん",
+      "romaji": "ken",
+      "meaning": "TICKET"
+    }
+  ],
+  "facts_checked": "On many local buses outside central Tokyo you board at the rear/middle door, take a 整理券 (or tap an IC card), the fare board above the windshield shows the fare for each ticket number, and you pay at the front when you get off by putting the ticket + exact fare into the fare box. Without a ticket the driver usually charges the fare from the first stop (始発からの運賃). Fares in the video are illustrative.",
+  "v2": {
+    "duration": 38.6,
+    "pov_label": "POV: your first local bus in Japan",
+    "music_stop": 0.3,
+    "wrong_stamp": 1.15,
+    "wrong_stamp_scale": 0.72,
+    "wrong_stamp_x": 720,
+    "wrong_stamp_y": 1300,
+    "rewind": [
+      2.4,
+      3.3
+    ],
+    "right_stamp": 16.6,
+    "right_stamp_end": 19.4,
+    "right_stamp_scale": 0.8,
+    "right_stamp_x": 690,
+    "callouts": [
+      {
+        "t0": 10.0,
+        "t1": 12.5,
+        "text": "Ticket 6 → pay ¥320"
+      }
+    ],
+    "bubbles": [
+      {
+        "t0": 0.0,
+        "t1": 2.35,
+        "jp": "整理券は？",
+        "en": "Where's your ticket?",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "せいりけんは？",
+        "rate": "+0%",
+        "cx": 400,
+        "cy": 480,
+        "tail": "down",
+        "max_w": 560
+      },
+      {
+        "t0": 12.9,
+        "t1": 15.0,
+        "jp": "次、止まります",
+        "en": "Next stop: stopping!",
+        "voice": "ja-JP-NanamiNeural",
+        "tts": "つぎ、とまります",
+        "rate": "+0%"
+      },
+      {
+        "t0": 16.4,
+        "t1": 19.4,
+        "jp": "ありがとうございました！",
+        "en": "Thank you very much!",
+        "voice": "ja-JP-KeitaNeural",
+        "rate": "+5%",
+        "cx": 430,
+        "cy": 480,
+        "tail": "down",
+        "max_w": 720
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0.05,
+        "name": "crowd_gasp",
+        "gain": 0.45
+      },
+      {
+        "t": 0.3,
+        "name": "record_scratch",
+        "gain": 0.6
+      },
+      {
+        "t": 3.6,
+        "name": "door_thud",
+        "gain": 0.5
+      },
+      {
+        "t": 7.4,
+        "name": "ticket_beep",
+        "gain": 0.6
+      },
+      {
+        "t": 13.0,
+        "name": "ding",
+        "gain": 0.7
+      },
+      {
+        "t": 15.9,
+        "name": "vending_clunk",
+        "gain": 0.6
+      },
+      {
+        "t": 19.6,
+        "name": "whoosh",
+        "gain": 0.4
+      },
+      {
+        "t": 22.0,
+        "name": "pop",
+        "gain": 0.5
+      },
+      {
+        "t": 35.2,
+        "name": "stamp_slam",
+        "gain": 0.7
+      }
+    ],
+    "explainer": {
+      "t0": 22.0,
+      "t1": 35.2,
+      "tag": "K14",
+      "word": "整理券",
+      "romaji": "seiri-ken · numbered ticket",
+      "slides": [
+        {
+          "t0": 22.0,
+          "t1": 26.8,
+          "type": "split",
+          "word": "整理券",
+          "hi": 1,
+          "parts": [
+            {
+              "k": "整理",
+              "r": "seiri",
+              "m": "IN ORDER"
+            },
+            {
+              "k": "券",
+              "r": "ken",
+              "m": "TICKET"
+            }
+          ],
+          "result": "= your NUMBER TICKET"
+        },
+        {
+          "t0": 26.8,
+          "t1": 30.9,
+          "type": "check",
+          "ok": {
+            "jp": "6",
+            "en": "TAKE ONE\npay ¥320"
+          },
+          "ng": {
+            "jp": "なし",
+            "en": "NO TICKET\npay ¥680"
+          }
+        },
+        {
+          "t0": 30.9,
+          "t1": 35.2,
+          "type": "family",
+          "k": "券",
+          "title": "券 = TICKET, everywhere in Japan",
+          "items": [
+            [
+              "食券",
+              "shokken",
+              "MEAL TICKET"
+            ],
+            [
+              "乗車券",
+              "jōsha-ken",
+              "TRAIN TICKET"
+            ],
+            [
+              "入場券",
+              "nyūjō-ken",
+              "ENTRY TICKET"
+            ]
+          ]
+        }
+      ]
+    },
+    "narration": [
+      {
+        "t0": 22.3,
+        "text": "Seiri ken. Seiri means in order. Ken means ticket.",
+        "rate": "+8%"
+      },
+      {
+        "t0": 26.9,
+        "text": "Take one when you board. No ticket? You pay from the first stop.",
+        "rate": "+8%"
+      },
+      {
+        "t0": 31.0,
+        "text": "Ken is everywhere: meal tickets, train tickets, entry tickets.",
+        "rate": "+8%"
+      }
+    ],
+    "end_card": {
+      "t0": 35.2,
+      "kanji": "券",
+      "no": 14,
+      "meaning": "TICKET",
+      "cta": "Comment 券 to collect it"
+    },
+    "right_stamp_y": 1150
+  },
+  "caption": {
+    "en": "No ticket on a Japanese bus? 😳🚌\nPOV: you got on without the 整理券, and the driver asked for ¥680.\n#japantravel #firsttimeinjapan #japantips #kanji #learnjapanese",
+    "caption_fb": "No ticket on a Japanese bus? 😳🚌\nPOV: you got on without the 整理券, and the driver asked for ¥680.\n#japantravel #firsttimeinjapan #japantips #kanji #learnjapanese",
+    "pinned_comment": "Comment 券 if you'd have missed the ticket machine too 👀 (券 = ticket, you'll see it on every ramen machine)",
+    "vi_explanation": "Dòng 1: Lên xe buýt ở Nhật mà không có vé số? Dòng 2: POV: bạn lên xe mà không lấy 整理券 (vé số), và tài xế đòi 680 yên. Bình luận ghim: Bình luận chữ 券 nếu bạn cũng sẽ bỏ qua máy phát vé (券 = vé, bạn sẽ thấy nó ở mọi máy bán vé ramen)."
+  }
+}

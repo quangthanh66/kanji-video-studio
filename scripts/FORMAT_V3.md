@@ -86,3 +86,20 @@ procedure: board at the back → take 整理券 → watch your number on the boa
 - ✓ / ✗ cards: "take the ticket" vs "no ticket = pay the max fare".
 - No known Japan Logic reel on this topic (their 33 titles were checked via thumbnails only,
   so check again before building).
+
+## 5. How to build a V3 episode (renderer support, added with Ep14)
+
+`render_format: "v3"` uses the V2 renderer plus these optional keys in `v2`:
+- `wrong_stamp_x/_y/_scale`, `right_stamp_x/_y/_scale`: smaller stamps placed to one side so faces stay visible.
+- bubble `cx`, `cy`, `tail` ("up" | "down" | "none"), `max_w`: put the bubble next to the speaker's head
+  (get the head position from the scene with `window.__proj(obj, dy)`).
+- `explainer` {t0, t1, tag, word, romaji, slides[]}: full-screen 2D KANJI BREAKDOWN on navy.
+  Slide types: `split` (word → parts with meaning cards + yellow result bar), `check` (✓ / ✗ cards),
+  `family` (other words that share the kanji, shared kanji in hanko red).
+- `narration` [{t0, text, rate}]: Ava (en-US-AvaMultilingualNeural) with word-by-word karaoke subtitles
+  (edge-tts WordBoundary). Write Japanese words in **romaji** in the narration text so Ava never reads kanji
+  with a Chinese reading. BGM ducks to 45% under the explainer.
+- `end_card` {t0, kanji, no, meaning, cta}: hanko seal collectible card.
+
+Scene side (`v2_kit.js`): `addOutline(root, thick)` gives the cartoon outline; `sitPose(ch)` seats a
+Style 3 character (lower root.y to about 0). Reaction close-ups 1.4–1.8m are allowed from V3 (AGENTS.md).

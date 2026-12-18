@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep 14: Local bus 整理券 — Format V3</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #f2c48f; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+import { createStage, JP_FONT, EN_FONT, smooth, lerp, lerp3, seg,
+         restPose, gaspPose, talk, bow, addOutline, sitPose } from './v2_kit.js';
+
+// FORMAT V3 timeline (real seconds, scripts/ep14_bus_seiriken.json):
+//  0-2.4 COLD OPEN at the fare box: driver "整理券は？", passenger stares, fare box shows ¥680 | 2.4-3.3 rewind
+//  3.3-6.3 board at the rear door, ticket machine 整理券 TAKE A TICKET | 6.3-9.0 hand pulls ticket "6"
+//  9.0-12.6 fare board: 6 -> ¥320 (bus moving) | 12.6-15.0 press STOP, "次、止まります"
+//  15.0-19.4 pay at the front (ticket + coins), driver thanks + bows | 19.4-22 golden-hour street beauty shot
+//  22-35.2 2D KANJI BREAKDOWN (renderer) | 35.2-38.6 hanko end card (renderer)
+const st = createStage({ bg: 0xf2c48f, fog: [22, 60], exposure: 1.05, fov: 57, hemi: [0xfff1dc, 0x8a7a6a, 1.25] });
+const { scene, camera, M, box, plane, canvas, tex } = st;
+const theme = st.theme;
+
+// golden-hour sky
+{
+  const [c, x] = canvas(16, 512);
+  const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#6f8fc4'); g.addColorStop(0.45, '#f3b07a'); g.addColorStop(0.75, '#f7cf9a'); g.addColorStop(1, '#f2c48f');
+  x.fillStyle = g; x.fillRect(0, 0, 16, 512);
+  scene.background = tex(c);
+}
+const sun = new THREE.DirectionalLight(0xffcf96, 1.15);
+sun.position.set(5, 6, -9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 7, bottom: -7, near: 0.5, far: 30 });
+scene.add(sun);
+const cabin = new THREE.PointLight(0xfff4e2, 1.1, 9, 1.4); cabin.position.set(0, 2.6, -3.5); scene.add(cabin);
+const cabin2 = new THREE.PointLight(0xfff4e2, 0.9, 9, 1.4); cabin2.position.set(0, 2.6, 1.5); scene.add(cabin2);
+
+// ---------- stylized roomy bus: x -1.9..1.9, floor y=0, roof 2.9, windshield z=-6.2, rear z=6 ----------
+const HWB = 1.9, ROOF = 2.9, FZ = -6.2, RZ = 6.0;
+const floorT = st.tileTex('#6d7f8f', '#647585', 10, 6);
+plane(HWB * 2, RZ - FZ, M({ map: floorT, roughness: 0.8 }), 0, 0.001, (FZ + RZ) / 2, -Math.PI / 2);
+plane(HWB * 2, RZ - FZ, M({ color: 0xeef0ec, roughness: 0.9 }), 0, ROOF, (FZ + RZ) / 2, Math.PI / 2);
+const panel = M({ color: 0xf1ece2, roughness: 0.75 });
+const trim = M({ color: 0x2f7a5a, roughness: 0.6 });        // green bus livery stripe
+const pillarM = M({ color: 0xd9d4c8, roughness: 0.6 });
+const glass = new THREE.MeshStandardMaterial({ color: 0xbfd8e6, transparent: true, opacity: 0.12, roughness: 0.1 });
+// side walls: lower panel, window band with pillars, upper panel; door openings left side
+const FRONT_DOOR = [-5.6, -4.5], REAR_DOOR = [0.9, 2.1];
+function wallSegment(s, z0, z1, door) {
+  const zc = (z0 + z1) / 2, L = z1 - z0;
+  if (!door) {
+    box(0.1, 1.0, L, panel, s * HWB, 0.5, zc);
+    box(0.11, 0.08, L, trim, s * HWB, 1.0, zc, false);
+    plane(L, 1.3, glass, s * (HWB - 0.02), 1.68, zc, 0, s * -Math.PI / 2);
+  }
+  box(0.1, ROOF - 2.33, L, panel, s * HWB, (ROOF + 2.33) / 2, zc);
+}
+for (const s of [-1, 1]) {
+  if (s === -1) {
+    wallSegment(s, FZ, FRONT_DOOR[0]); wallSegment(s, FRONT_DOOR[0], FRONT_DOOR[1], true);
+    wallSegment(s, FRONT_DOOR[1], REAR_DOOR[0]); wallSegment(s, REAR_DOOR[0], REAR_DOOR[1], true);
+    wallSegment(s, REAR_DOOR[1], RZ);
+  } else wallSegment(s, FZ, RZ);
+  for (let z = FZ + 0.6; z < RZ; z += 1.3) box(0.12, 1.4, 0.07, pillarM, s * (HWB - 0.01), 1.68, z, false);
+}
+// door frames (yellow edges like real bus doors)
+const doorEdge = M({ color: 0xf2b928, roughness: 0.5 });
+for (const [a, b] of [FRONT_DOOR, REAR_DOOR]) {
+  box(0.14, 2.33, 0.06, doorEdge, -HWB, 1.165, a); box(0.14, 2.33, 0.06, doorEdge, -HWB, 1.165, b);
+  // open folding door leaves pushed to the side
+  box(0.06, 2.0, 0.28, new THREE.MeshStandardMaterial({ color: 0xbfd8e6, transparent: true, opacity: 0.35 }), -HWB + 0.12, 1.1, b - 0.18, false);
+  box(1.3, 0.12, 0.6, M({ color: 0x5c6b78 }), -HWB - 0.25, -0.12, (a + b) / 2);   // step
+}
+// rear wall + windshield
+box(HWB * 2, 1.0, 0.1, panel, 0, 0.5, RZ); box(HWB * 2, ROOF - 2.33, 0.1, panel, 0, (ROOF + 2.33) / 2, RZ);
+plane(HWB * 2, 1.3, glass, 0, 1.68, RZ - 0.02, 0, Math.PI);
+box(HWB * 2, 0.95, 0.5, M({ color: 0x3d4650, roughness: 0.6 }), 0, 0.475, FZ + 0.25);      // dashboard
+plane(HWB * 2, 1.5, glass, 0, 1.75, FZ + 0.02);
+// handrails + hanging straps
+const railM = M({ color: 0xc9ced3, metalness: 0.6, roughness: 0.3 });
+for (const x of [-0.75, 0.75]) {
+  const r = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, RZ - FZ - 1.6, 10), railM);
+  r.rotation.x = Math.PI / 2; r.position.set(x, 2.45, (FZ + RZ) / 2 + 0.8); scene.add(r);
+  for (let z = -3.6; z < RZ - 0.5; z += 0.75) {
+    const strap = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.22, 0.012), M({ color: 0xe8e2d4 }));
+    strap.position.set(x, 2.33, z); scene.add(strap);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.012, 8, 20), M({ color: 0xf2b928 }));
+    ring.position.set(x, 2.17, z); scene.add(ring);
+  }
+}
+// seats: side benches at the front (facing the aisle), forward pairs further back (empty)
+const seatM = M({ color: 0x2f5f8f, roughness: 0.9 });
+function sideBench(s, z0, z1) {
+  const zc = (z0 + z1) / 2, L = z1 - z0, x = s * (HWB - 0.33);
+  box(0.5, 0.12, L, seatM, x, 0.44, zc); box(0.12, 0.55, L, seatM, s * (HWB - 0.1), 0.78, zc);
+  box(0.44, 0.38, L, M({ color: 0x5c6b78 }), x, 0.19, zc);
+}
+sideBench(1, -4.45, -2.6); sideBench(-1, -4.35, -2.2);
+for (const s of [-1, 1]) for (let z = -1.2; z < 5.2; z += 1.0) {
+  if (s === -1 && z > REAR_DOOR[0] - 0.6 && z < REAR_DOOR[1] + 0.2) continue;
+  const x = s * 1.25;
+  box(0.95, 0.12, 0.5, seatM, x, 0.46, z); box(0.95, 0.62, 0.1, seatM, x, 0.83, z + 0.25);
+  box(0.6, 0.4, 0.4, M({ color: 0x5c6b78 }), x, 0.2, z);
+  const grip = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.015, 6, 14, Math.PI), railM); grip.position.set(x - s * 0.4, 1.16, z + 0.27); scene.add(grip);
+}
+// vertical poles with STOP buttons
+function stopTex(lit) {
+  const [c, x] = canvas(256, 256);
+  x.fillStyle = lit ? '#ffd84a' : '#f4f1ea'; x.fillRect(0, 0, 256, 256);
+  x.fillStyle = lit ? '#e8483a' : '#7a3a8a'; x.beginPath(); x.arc(128, 112, 74, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 34px ${JP_FONT}`; x.fillText('とまります', 128, 112);
+  x.fillStyle = '#2a2a2a'; x.font = `bold 40px ${EN_FONT}`; x.fillText('STOP', 128, 222);
+  return tex(c);
+}
+const STOP = { off: stopTex(false), on: stopTex(true) };
+const POLE = [-0.62, -3.05];
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, ROOF, 12), M({ color: 0xf2b928, roughness: 0.4 }));
+pole.position.set(POLE[0], ROOF / 2, POLE[1]); scene.add(pole);
+const stopMat = new THREE.MeshStandardMaterial({ map: STOP.off, emissive: 0xffffff, emissiveMap: STOP.off, emissiveIntensity: 0.15, roughness: 0.6 });
+const stopBox = box(0.15, 0.15, 0.06, M({ color: 0xe9e6de }), POLE[0], 1.24, POLE[1] + 0.05);
+plane(0.13, 0.13, stopMat, POLE[0], 1.24, POLE[1] + 0.081);
+for (const [x, z] of [[0.62, -1.7], [-0.62, 0.3], [0.62, 2.6]]) {
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, ROOF, 12), M({ color: 0xf2b928, roughness: 0.4 })); p.position.set(x, ROOF / 2, z); scene.add(p);
+}
+
+// ---------- driver area: partition, wheel, fare box, fare board ----------
+const DRV = [1.05, -5.25];
+box(0.06, 1.15, 0.9, M({ color: 0x8c99a6 }), 0.5, 0.575, -5.2);                     // partition beside the driver
+box(0.9, 0.06, 0.06, M({ color: 0x8c99a6 }), 0.95, 1.12, -4.75);
+const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 10, 28), M({ color: 0x222831 }));
+wheel.position.set(DRV[0], 1.0, -5.72); wheel.rotation.x = -1.05; scene.add(wheel);
+box(0.55, 0.55, 0.5, M({ color: 0x24415f }), DRV[0], 0.42, -5.15);                // driver seat base
+// fare box (運賃箱)
+const FB = [0.18, -5.0];
+const fareBox = new THREE.Group(); fareBox.position.set(FB[0], 0, FB[1]); scene.add(fareBox);
+box(0.46, 1.0, 0.42, M({ color: 0x6f7c88, roughness: 0.5, metalness: 0.2 }), 0, 0.5, 0, true, fareBox);
+const tray = box(0.42, 0.04, 0.34, M({ color: 0x2b3138, metalness: 0.4 }), 0, 1.03, 0.02, false, fareBox); tray.rotation.x = 0.25;
+function fbLabelTex() {
+  const [c, x] = canvas(320, 220);
+  x.fillStyle = '#f4f1ea'; x.fillRect(0, 0, 320, 220);
+  x.fillStyle = '#1f3b63'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 64px ${JP_FONT}`; x.fillText('運賃箱', 160, 70);
+  x.font = `bold 34px ${EN_FONT}`; x.fillText('FARE BOX', 160, 140);
+  x.font = `bold 26px ${JP_FONT}`; x.fillStyle = '#b8312b'; x.fillText('整理券と運賃を入れてください', 160, 192);
+  return tex(c);
+}
+const fbLbl = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 0.275), new THREE.MeshStandardMaterial({ map: fbLabelTex(), roughness: 0.7 }));
+fbLbl.position.set(0, 0.68, 0.212); fareBox.add(fbLbl);
+fbLbl.rotation.y = 0;
+function ledTex(txt, col) {
+  const [c, x] = canvas(256, 96);
+  x.fillStyle = '#111'; x.fillRect(0, 0, 256, 96);
+  x.fillStyle = col; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `bold 66px ${EN_FONT}`; x.fillText(txt, 128, 52);
+  return tex(c);
+}
+const LED = { blank: ledTex('', '#f33'), max: ledTex('¥680', '#ff4a3a'), ok: ledTex('¥320', '#5dff7a') };
+const ledMat = new THREE.MeshStandardMaterial({ map: LED.blank, emissive: 0xffffff, emissiveMap: LED.blank, emissiveIntensity: 0.9 });
+const led = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.11), ledMat); led.position.set(0, 0.93, 0.213); fareBox.add(led);
+// the fare box faces the exit door (toward -x): rotate the group
+fareBox.rotation.y = -Math.PI / 2 + 0.25;
+
+// fare board 運賃表 above the windshield (right side, over the driver)
+const FARES = [680, 610, 540, 460, 390, 320, 250, 210];
+function boardTex(mode, hi) {
+  const [c, x] = canvas(1400, 520);
+  x.fillStyle = '#14181f'; x.fillRect(0, 0, 1400, 520);
+  x.fillStyle = '#2f7a5a'; x.fillRect(0, 0, 1400, 92);
+  x.fillStyle = '#fff'; x.textAlign = 'left'; x.textBaseline = 'middle';
+  x.font = `bold 64px ${JP_FONT}`; x.fillText('運賃表', 28, 48);
+  x.font = `bold 46px ${EN_FONT}`; x.fillText('FARE  (ticket No. → yen)', 270, 50);
+  for (let i = 0; i < 8; i++) {
+    const col = i % 4, row = (i / 4) | 0;
+    const cx = 20 + col * 345, cy = 108 + row * 205;
+    const isHi = (i + 1) === hi;
+    x.fillStyle = isHi ? (mode === 'red' ? '#e8483a' : '#ffd84a') : '#232a35';
+    x.fillRect(cx, cy, 330, 192);
+    x.fillStyle = isHi ? '#14181f' : '#ffffff';
+    x.textAlign = 'center'; x.font = `bold 78px ${EN_FONT}`; x.fillText(String(i + 1), cx + 70, cy + 96);
+    x.fillStyle = isHi ? '#14181f' : '#ffb13b'; x.font = `bold 72px ${EN_FONT}`; x.fillText('¥' + FARES[i], cx + 220, cy + 96);
+  }
+  return tex(c);
+}
+const BOARD = { n: boardTex('', 0), red: boardTex('red', 1), hi6: boardTex('yel', 6) };
+const boardMat = new THREE.MeshStandardMaterial({ map: BOARD.n, emissive: 0xffffff, emissiveMap: BOARD.n, emissiveIntensity: 0.7 });
+const BOARD_POS = [0.45, 2.42, FZ + 0.32];
+box(2.05, 0.8, 0.08, M({ color: 0x0c0f14 }), BOARD_POS[0], BOARD_POS[1], BOARD_POS[2] - 0.05);
+plane(1.96, 0.728, boardMat, BOARD_POS[0], BOARD_POS[1], BOARD_POS[2]);
+// 次とまります panel under the board (left)
+function nextTex(lit) {
+  const [c, x] = canvas(512, 160);
+  x.fillStyle = lit ? '#e8483a' : '#2a1c2e'; x.fillRect(0, 0, 512, 160);
+  x.fillStyle = lit ? '#fff' : '#5a4660'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 62px ${JP_FONT}`; x.fillText('次 とまります', 256, 62);
+  x.font = `bold 34px ${EN_FONT}`; x.fillText('STOPPING', 256, 130);
+  return tex(c);
+}
+const NEXT = { off: nextTex(false), on: nextTex(true) };
+const nextMat = new THREE.MeshStandardMaterial({ map: NEXT.off, emissive: 0xffffff, emissiveMap: NEXT.off, emissiveIntensity: 0.6 });
+plane(0.8, 0.25, nextMat, -0.95, 2.42, FZ + 0.33);
+
+// ---------- rear entrance: ticket machine + sign ----------
+const TM = [-1.32, 0.62];          // on the pillar just inside the rear door
+const tmach = new THREE.Group(); tmach.position.set(TM[0], 1.18, TM[1]); scene.add(tmach);
+box(0.22, 0.3, 0.2, M({ color: 0x2f7a5a, roughness: 0.5 }), 0, 0, 0, true, tmach);
+box(0.16, 0.012, 0.03, M({ color: 0x111111 }), 0, -0.06, 0.101, false, tmach);
+function signTex() {
+  const [c, x] = canvas(600, 420);
+  x.fillStyle = '#2f7a5a'; x.fillRect(0, 0, 600, 420);
+  x.fillStyle = '#fffaf0'; x.beginPath(); x.roundRect(16, 16, 568, 388, 18); x.fill();
+  x.fillStyle = '#1b2a22'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 150px ${JP_FONT}`; x.fillText('整理券', 300, 140);
+  x.font = `bold 40px ${JP_FONT}`; x.fillText('せいりけん をお取りください', 300, 262);
+  x.fillStyle = '#b8312b'; x.font = `bold 56px ${EN_FONT}`; x.fillText('TAKE A TICKET ↓', 300, 352);
+  return tex(c);
+}
+const tmSign = new THREE.Mesh(new THREE.PlaneGeometry(0.54, 0.378), new THREE.MeshStandardMaterial({ map: signTex(), emissive: 0xffffff, emissiveMap: signTex(), emissiveIntensity: 0.2, roughness: 0.7 }));
+tmSign.position.set(0, 0.42, 0.0); tmach.add(tmSign);
+tmach.rotation.y = -1.2;           // sign faces the rear door (toward -x, slightly +z)
+function ticketTex() {
+  const [c, x] = canvas(256, 360);
+  x.fillStyle = '#fbf6e8'; x.fillRect(0, 0, 256, 360);
+  x.strokeStyle = '#2f7a5a'; x.lineWidth = 10; x.strokeRect(8, 8, 240, 344);
+  x.fillStyle = '#2f7a5a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 52px ${JP_FONT}`; x.fillText('整理券', 128, 60);
+  x.fillStyle = '#14181f'; x.font = `bold 190px ${EN_FONT}`; x.fillText('6', 128, 205);
+  x.fillStyle = '#5a6470'; x.font = `bold 28px ${JP_FONT}`; x.fillText('さくらバス', 128, 320);
+  return tex(c);
+}
+const ticketMat = new THREE.MeshStandardMaterial({ map: ticketTex(), roughness: 0.8, side: THREE.DoubleSide });
+const ticketInMachine = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.1), ticketMat);
+ticketInMachine.position.set(0, -0.1, 0.105); ticketInMachine.rotation.x = -0.25; tmach.add(ticketInMachine);
+// 入口 ENTRANCE sign above the rear door (outside face)
+function doorSign(jp, en, bg) {
+  const [c, x] = canvas(420, 170);
+  x.fillStyle = bg; x.fillRect(0, 0, 420, 170);
+  x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 88px ${JP_FONT}`; x.fillText(jp, 210, 68); x.font = `bold 40px ${EN_FONT}`; x.fillText(en, 210, 140);
+  return tex(c);
+}
+plane(0.8, 0.32, new THREE.MeshStandardMaterial({ map: doorSign('入口', 'ENTRANCE', '#2f7a5a'), roughness: 0.7 }), -HWB - 0.06, 2.55, (REAR_DOOR[0] + REAR_DOOR[1]) / 2, 0, -Math.PI / 2);
+plane(0.8, 0.32, new THREE.MeshStandardMaterial({ map: doorSign('出口', 'EXIT', '#b8312b'), roughness: 0.7 }), -HWB - 0.06, 2.55, (FRONT_DOOR[0] + FRONT_DOOR[1]) / 2, 0, -Math.PI / 2);
+
+// ---------- outside: road, sidewalk, town at golden hour (scrolls while driving) ----------
+plane(80, 80, M({ color: 0x5b5c60, roughness: 0.95 }), 0, -0.32, 0, -Math.PI / 2);
+const town = new THREE.Group(); scene.add(town);
+const sidewalk = M({ color: 0xb9ad9c, roughness: 0.9 });
+const facades = [0xe9d8b8, 0xd7b08a, 0xc7d3c0, 0xe4c4a8, 0xb9c6d4, 0xf0e2c8];
+const winLit = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffc260, emissiveIntensity: 0.9 });
+for (const s of [-1, 1]) {
+  box(4, 0.18, 60, sidewalk, s * 5.0, -0.23, 0, false, town);
+  for (let i = 0; i < 16; i++) {
+    const z = -30 + i * 4.1, w = 3.2, h = 3.2 + ((i * 7 + (s > 0 ? 3 : 0)) % 5) * 0.7, x = s * 8.6;
+    box(3.0, h, w, M({ color: facades[(i + (s > 0 ? 2 : 0)) % facades.length], roughness: 0.9 }), x, h / 2 - 0.3, z, true, town);
+    box(3.3, 0.14, w + 0.2, M({ color: 0x5a4a3e }), x, h - 0.25, z, false, town);
+    for (let k = 0; k < 2; k++) box(0.05, 0.6, 0.7, winLit, x - s * 1.51, 1.4 + k * 1.2, z + (k ? 0.6 : -0.6), false, town);
+    if (i % 3 === 0) {           // utility pole + wires (very Japanese street)
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 7, 10), M({ color: 0x9a9690 })); p.position.set(s * 6.4, 3.2, z + 2); town.add(p);
+      box(1.1, 0.08, 0.08, M({ color: 0x6f6b66 }), s * 6.4, 6.2, z + 2, false, town);
+    }
+  }
+}
+// bus stop sign by the front door (outside)
+const stopSign = new THREE.Group(); stopSign.position.set(-3.6, 0, -4.2); scene.add(stopSign);
+{
+  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 2.4, 10), M({ color: 0xd9d4c8 })); p.position.y = 1.0; stopSign.add(p);
+  const [c, x] = canvas(300, 300);
+  x.fillStyle = '#2f7a5a'; x.beginPath(); x.arc(150, 150, 146, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#fff'; x.beginPath(); x.arc(150, 150, 122, 0, Math.PI * 2); x.fill();
+  x.fillStyle = '#2f7a5a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 70px ${JP_FONT}`; x.fillText('バス停', 150, 122); x.font = `bold 38px ${EN_FONT}`; x.fillText('BUS STOP', 150, 196);
+  const d = new THREE.Mesh(new THREE.CircleGeometry(0.34, 32), new THREE.MeshStandardMaterial({ map: tex(c), roughness: 0.7, side: THREE.DoubleSide }));
+  d.position.y = 2.15; d.rotation.y = Math.PI / 2; stopSign.add(d);
+}
+
+// ---------- characters ----------
+const driver = createStyle3Character({ outfitStyle: 'salaryman', outfitColor: 0x24415f, accentColor: 0xe9eef5, pantsColor: 0x1c2533, hatStyle: 'cap_clerk', hatColor: 0x1f3550, theme });
+const pass1 = createStyle3Character({ outfitStyle: 'casual', outfitColor: 0xd9707a, accentColor: 0xfbe7e0, pantsColor: 0x3a3f5c, hairStyle: 'f_long', theme });
+const pass2 = createStyle3Character({ outfitStyle: 'hoodie', outfitColor: 0x5f8f4e, accentColor: 0xe8efe0, pantsColor: 0x2b2f38, hatStyle: 'bucket', hatColor: 0xe0c28a, theme });
+for (const ch of [driver, pass1, pass2]) { scene.add(ch.root); addOutline(ch.root, 0.007); }
+addOutline(fareBox, 0.006); addOutline(tmach, 0.005);
+const P1 = [1.42, -4.4], P2 = [-1.42, -3.0];
+
+// ---------- POV right hand (camera child) ----------
+const hand = new THREE.Group(); camera.add(hand);
+{
+  const skin = M({ color: 0xe8b894, roughness: 0.8 });
+  const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.046, 0.34, 16), M({ color: 0x3f6fa0, roughness: 0.9 }));
+  sleeve.rotation.x = Math.PI / 2; sleeve.position.set(0, -0.004, 0.215); hand.add(sleeve);
+  const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.03, 16), M({ color: 0xf1ece2 }));
+  cuff.rotation.x = Math.PI / 2; cuff.position.set(0, -0.004, 0.045); hand.add(cuff);
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.03, 0.09), skin); palm.position.set(0, 0, -0.02); hand.add(palm);
+  const pr = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 10), skin); pr.scale.set(1.0, 0.42, 1.05); pr.position.set(0, 0, -0.02); hand.add(pr);
+  for (let i = 0; i < 4; i++) {
+    const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.0115, 0.055 - Math.abs(i - 1.5) * 0.006, 6, 10), skin);
+    f.rotation.x = Math.PI / 2 + 0.25; f.position.set(-0.031 + i * 0.0205, -0.006, -0.1); hand.add(f);
+  }
+  const th = new THREE.Mesh(new THREE.CapsuleGeometry(0.013, 0.045, 6, 10), skin);
+  th.rotation.set(Math.PI / 2, 0, -0.7); th.position.set(-0.055, 0.004, -0.045); hand.add(th);
+  addOutline(hand, 0.0035);
+}
+const coins = new THREE.Group(); hand.add(coins);
+for (let i = 0; i < 3; i++) {
+  const cn = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.004, 18), M({ color: i ? 0xd9b35a : 0xc9cdd2, metalness: 0.7, roughness: 0.3 }));
+  cn.position.set(-0.01 + i * 0.014, 0.02 + i * 0.003, -0.05); coins.add(cn);
+}
+const heldTicket = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.1), ticketMat); hand.add(heldTicket);
+const shownTicket = new THREE.Mesh(new THREE.PlaneGeometry(0.07, 0.1), ticketMat); camera.add(shownTicket); addOutline(shownTicket, 0.0015);
+hand.visible = false;
+function setHand(p, r) { hand.position.set(p[0], p[1], p[2]); hand.rotation.set(0.45 + r[0], 0.75 + r[1], r[2]); hand.visible = true; }
+
+// ---------- camera keys ----------
+const C0 = { p: [-1.55, 1.45, -3.9], l: [1.25, 1.08, -4.98] };          // cold open / pay: at the exit, driver + passenger
+const D0 = { p: [-3.1, 1.45, 1.7], l: [-1.2, 1.25, 0.8] };             // outside the rear door
+const D1 = { p: [-1.55, 1.5, 1.55], l: [-1.25, 1.22, 0.62] };          // inside, at the ticket machine
+const FB_ = { p: [0.25, 1.55, -1.9], l: [0.4, 1.95, -6.0] };           // aisle, looking at the fare board
+const SB = { p: [-0.35, 1.48, -2.25], l: [-0.6, 1.2, -3.05] };          // at the STOP button
+const EXT = { p: [-3.3, 1.55, -4.6], l: [-7.5, 2.3, -18.0] };           // stepped out: golden-hour street
+
+window.renderAt = function (t) {
+  const blink = (t % 3.1) > 2.96;
+  for (const ch of [driver, pass1, pass2]) restPose(ch, blink);
+  // driver seated, turned toward the exit side
+  sitPose(driver); driver.root.position.set(DRV[0], -0.04, DRV[1]);
+  sitPose(pass1); pass1.root.position.set(P1[0], 0.02, P1[1]);
+  sitPose(pass2); pass2.root.position.set(P2[0], 0.02, P2[1]);
+  hand.visible = false; heldTicket.visible = false; coins.visible = false; shownTicket.visible = false;
+  ticketInMachine.visible = true;
+  ledMat.map = LED.blank; ledMat.emissiveMap = LED.blank;
+  boardMat.map = BOARD.n; boardMat.emissiveMap = BOARD.n;
+  stopMat.map = STOP.off; stopMat.emissiveMap = STOP.off; stopMat.emissiveIntensity = 0.15;
+  nextMat.map = NEXT.off; nextMat.emissiveMap = NEXT.off;
+  let cam = C0.p.slice(), look = C0.l.slice();
+  // town scroll: parked at the stops, moving 9-15s
+  const drive = Math.max(0, Math.min(t, 15.2) - 8.6) * 6.0;
+  town.position.z = (drive % 16.4);
+  stopSign.visible = t < 3.3 || t >= 15.0;
+
+  const face = (ch, k = 1) => {
+    const dx = camera.position.x - ch.root.position.x, dz = camera.position.z - ch.root.position.z;
+    ch.root.rotation.y = Math.atan2(dx, dz) * k;
+  };
+  const coldOpen = (tt) => {
+    cam = C0.p.slice(); look = C0.l.slice();
+    camera.position.set(...cam);
+    face(driver); face(pass1);
+    gaspPose(pass1, tt); pass1.armL.shoulder.rotation.set(-0.3, 0, -0.5); pass1.armR.shoulder.rotation.set(-1.0, 0, 0.4); pass1.armR.elbow.rotation.set(0, 0, 1.6);
+    driver.setMood('surprised', false); talk(driver, tt, tt > 0.12 && tt < 1.3);
+    driver.armR.shoulder.rotation.set(-0.7, 0, 0.35); driver.armR.elbow.rotation.set(0, 0, 0.9); driver.armR.hand.rotation.y = 0;   // open palm: "ticket?"
+    ledMat.map = LED.max; ledMat.emissiveMap = LED.max;
+    const fl = Math.sin(tt * 9) > 0;
+    boardMat.map = fl ? BOARD.red : BOARD.n; boardMat.emissiveMap = boardMat.map;
+    setHand([-0.02, -0.19, -0.5], [-0.2, 0.0, 0.0]); coins.visible = true;
+    if (tt > 0.25) cam[0] += Math.sin(tt * 38) * 0.003;
+  };
+
+  if (t < 2.4) {
+    coldOpen(t);
+  } else if (t < 3.3) {
+    const r = smooth((t - 2.4) / 0.9);
+    coldOpen(t);
+    cam = lerp3(C0.p, D0.p, r); look = lerp3(C0.l, D0.l, r); hand.visible = r < 0.3;
+  } else if (t < 6.3) {
+    const m = seg(t, 3.5, 6.0);
+    cam = lerp3(D0.p, D1.p, m); look = lerp3(D0.l, D1.l, m);
+    cam[1] += (m > 0 && m < 1) ? Math.abs(Math.sin(t * 6)) * 0.02 : 0;
+    face(pass2, 0.6);
+  } else if (t < 9.0) {
+    cam = D1.p.slice(); look = D1.l.slice();
+    // hand reaches the slot (6.4-7.3), pulls the ticket (7.3-7.8), lifts it to the face (7.9-8.7)
+    const reach = seg(t, 6.4, 7.3), pull = seg(t, 7.3, 7.8), lift = seg(t, 7.9, 8.6);
+    const pSlot = [0.05, -0.12, -0.5], pRest = [0.2, -0.32, -0.42], pShow = [0.0, -0.06, -0.3];
+    let hp = lerp3(pRest, pSlot, reach);
+    hp = lerp3(hp, [0.07, -0.16, -0.42], pull);
+    hp = lerp3(hp, pShow, lift);
+    if (lift > 0) hp = lerp3(hp, [0.06, -0.12, -0.36], lift);
+    setHand(hp, [lerp(-0.2, -0.1, lift), 0.1, lerp(0.15, -0.1, lift)]);
+    if (t > 7.4) {
+      ticketInMachine.visible = false;
+      if (lift < 0.02) { heldTicket.visible = true; heldTicket.position.set(-0.02, 0.02, -0.11); heldTicket.rotation.set(-1.4, 0, 0); }
+      else {        // the ticket floats up in front of the face, the hand holds its lower edge
+        shownTicket.visible = true;
+        shownTicket.position.set(lerp(0.06, 0.0, lift), lerp(-0.16, -0.02, lift), lerp(-0.42, -0.3, lift));
+        shownTicket.rotation.set(lerp(-0.9, 0, lift), 0, lerp(0.3, -0.06, lift));
+      }
+    }
+    look = lerp3(D1.l, [D1.p[0] + 0.1, 1.42, D1.p[2] - 0.8], lift * 0.6);
+  } else if (t < 12.6) {
+    const m = seg(t, 9.0, 9.9);
+    cam = lerp3(D1.p, FB_.p, m); look = lerp3(D1.l, FB_.l, m);
+    cam[1] += (m > 0 && m < 1) ? Math.abs(Math.sin(t * 6)) * 0.015 : 0;
+    boardMat.map = t > 9.8 ? BOARD.hi6 : BOARD.n; boardMat.emissiveMap = boardMat.map;
+    setHand([0.17, -0.25, -0.44], [0.0, 0.05, -0.1]);
+    shownTicket.visible = true; shownTicket.position.set(0.075, -0.13, -0.36); shownTicket.rotation.set(-0.15, -0.15, -0.12);
+    face(pass1, 0.85); pass1.setMood('smile', blink);
+    face(driver, 0); driver.root.rotation.y = Math.PI;   // overwritten below to keep 3/4
+    driver.root.rotation.y = Math.atan2(camera.position.x - DRV[0], camera.position.z - DRV[1]) * 0.35 + Math.PI * 0.0;
+  } else if (t < 15.0) {
+    const m = seg(t, 12.6, 13.3);
+    cam = lerp3(FB_.p, SB.p, m); look = lerp3(FB_.l, SB.l, m);
+    const press = seg(t, 13.0, 13.25) * (1 - seg(t, 13.5, 13.8));
+    setHand(lerp3([0.16, -0.26, -0.45], [0.04, -0.17, -0.6], seg(t, 12.7, 13.0) * 0.7 + press * 0.3), [0.15, 0.0, -1.4]);
+    heldTicket.visible = false;
+    if (t > 13.0) {
+      stopMat.map = STOP.on; stopMat.emissiveMap = STOP.on; stopMat.emissiveIntensity = 0.55;
+      nextMat.map = NEXT.on; nextMat.emissiveMap = NEXT.on;
+    }
+    face(pass2, 0.7); pass2.setMood('smile', blink);
+  } else if (t < 19.4) {
+    const m = seg(t, 15.0, 15.7);
+    cam = lerp3(SB.p, C0.p, m); look = lerp3(SB.l, C0.l, m);
+    camera.position.set(...cam);
+    face(driver); face(pass1); pass1.setMood('smile', blink);
+    nextMat.map = NEXT.on; nextMat.emissiveMap = NEXT.on;
+    ledMat.map = t > 15.4 ? LED.ok : LED.blank; ledMat.emissiveMap = ledMat.map;
+    // ticket + coins go into the tray at ~15.9
+    const drop = seg(t, 15.5, 15.95);
+    setHand(lerp3([0.2, -0.3, -0.44], [0.14, -0.2, -0.5], drop), [-0.3, 0.25, 0.05]);
+    if (t < 15.95) { heldTicket.visible = true; coins.visible = true; heldTicket.position.set(-0.035, 0.03, -0.115); heldTicket.rotation.set(-1.2, 0, 0); }
+    if (t > 16.2) hand.visible = seg(t, 16.2, 16.6) < 0.99 && false;
+    talk(driver, t, t > 16.5 && t < 17.9);
+    const b = seg(t, 17.9, 18.3) * (1 - seg(t, 18.9, 19.3));
+    bow(driver, 0.55 * b);
+  } else {
+    const m = seg(t, 19.4, 20.4);
+    cam = lerp3(C0.p, EXT.p, m); look = lerp3(C0.l, EXT.l, m);
+    const pan = seg(t, 20.4, 22.0);
+    look = lerp3(look, [-6.0, 2.6, -24.0], pan * m);
+    driver.root.visible = true;
+  }
+  camera.position.set(cam[0], cam[1], cam[2]);
+  camera.lookAt(look[0], look[1], look[2]);
+  st.renderer.render(scene, camera);
+};
+// screen projection helper for QA / bubble placement
+window.__proj = (obj, dy = 1.25) => {
+  const v = new THREE.Vector3(); obj.getWorldPosition(v); v.y += dy; v.project(camera);
+  return [Math.round((v.x + 1) / 2 * 1080), Math.round((1 - v.y) / 2 * 1920)];
+};
+window.__dbg = { camera, host: driver.root, guest: pass1.root, driver, pass1, pass2 };
+window.renderAt(0.0);
+window.__READY = true;
+</script>
+</body>
+</html>

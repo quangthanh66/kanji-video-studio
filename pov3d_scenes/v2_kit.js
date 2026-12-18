@@ -197,3 +197,36 @@ export function bow(ch, amt) {
 }
 export function talk(ch, t, on) { if (on) ch.setMood(Math.sin(t * 15) > 0 ? 'talk' : 'smile', false); }
 export function place(ch, spot) { ch.root.position.set(spot[0], spot[1], spot[2]); ch.root.rotation.y = spot[3]; }
+
+// ---------- Format V3: cartoon outline (inverted hull) ----------
+// Adds a black back-face shell pushed out along the normals to every mesh under root,
+// so Style 3 characters and key props read like a cel-shaded cartoon.
+export function addOutline(root, thick = 0.008, color = 0x1a1a22) {
+  const mat = new THREE.MeshBasicMaterial({ color, side: THREE.BackSide });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.uThick = { value: thick };
+    sh.vertexShader = 'uniform float uThick;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n transformed += normalize(normal) * uThick;');
+  };
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh && !o.userData.isOutline && o.geometry && o.geometry.attributes.normal) meshes.push(o); });
+  for (const m of meshes) {
+    const sx = Math.abs(m.getWorldScale(new THREE.Vector3()).x) || 1;
+    const om = mat.clone();
+    const k = (thick / sx).toFixed(5);
+    om.onBeforeCompile = (sh) => {
+      sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${k};`);
+    };
+    om.customProgramCacheKey = () => 'outline_' + k;
+    const o = new THREE.Mesh(m.geometry, om);
+    o.userData.isOutline = true; o.castShadow = false; o.receiveShadow = false;
+    o.renderOrder = -1;
+    m.add(o);
+  }
+  return root;
+}
+
+// ---------- seated pose (thighs forward, shins down); lower root.y by ~0.2 ----------
+export function sitPose(ch) {
+  for (const L of [ch.legL, ch.legR]) { L.hip.rotation.x = -Math.PI / 2; L.knee.rotation.x = Math.PI / 2; }
+}

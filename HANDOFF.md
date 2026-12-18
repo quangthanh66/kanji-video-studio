@@ -73,3 +73,9 @@ git pull
 .\.venv\Scripts\python.exe render_pov3d.py scripts\epXX_<slug>.json
 ```
 Output goes to `output\epXX_<slug>_pov3d.mp4` + `output\epXX_<slug>_pov3d_cover.png`.
+
+- **Ep14 (V3 pilot, 2026-12-18):** local bus 整理券. First episode in Format V3 (scripts/FORMAT_V3.md):
+  cold open with POV hand + driver/passenger reacting, step-by-step walkthrough (rear door → ticket 6 → fare board → STOP →
+  pay), golden-hour beauty shot, 2D KANJI BREAKDOWN with Ava + karaoke subtitles, hanko end card "Comment 券".
+  38.6s. The bus is a stylized roomy bus (3.8m wide, 2.9m roof, big windows): a real bus cannot meet the 7.5m room rule.
+  Old ep14_reserved_seat (same topic as a Japan Logic reel) moved to scripts/backlog/.

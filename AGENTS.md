@@ -37,7 +37,7 @@ The full 30-day episode roadmap lives in `scripts/SERIES_30_PLAN.md` and `script
 2. **Spacious, Airy 3D Environments (Anti-Cramped Rule):**
    - Camera vertical **FOV = `56°–58°`** (natural wide 9:16 POV).
    - Room dimensions must be **spacious**: minimum width `7.5m–12m`, ceiling `≥ 3.6m` (or open sky).
-   - **Never zoom close into a character's face**: keep camera-to-character distance **`≥ 2.4m`** (ideal medium shot: `2.8m–3.4m`) so head, shoulders, outfit, arms, and surroundings are comfortably framed.
+   - **Camera distance:** establishing/medium shots `2.4m–3.4m`. **Format V3 (Ep14 onward, owner approved 2026-12-18):** reaction close-ups may go to **`1.4m–1.8m`** so faces read on a phone (head + shoulders fully in frame, never cropped at the chin or forehead).
    - Counters/tables scaled logically to Style 3 characters (`0.68m–0.74m` height) so characters aren't buried up to their necks.
 3. **Variety Across All 30 Episodes:**
    - Even if a venue category repeats (e.g., Konbini, Ramen, Train Station, Café, Supermarket), **change the layout, camera angle, lighting/time of day, color palette, and character cast/outfits** so every episode feels fresh.
@@ -54,7 +54,7 @@ Because the owner always renders on a **local PC with a dedicated GPU** (fast, c
 2. Show the user the episode summary (story, Kanji pair, location/layout, on-screen text, caption) if they haven't already approved starting it.
 3. Build `pov3d_scenes/epXX_*.html` reusing `pov3d_scenes/style3_char.js` and obeying all spaciousness, anatomy, and lighting rules.
 4. **Mandatory Visual QA before handing off**: capture a quick 4-frame contact sheet at key timestamps (`approach`, `mistake`, `breakdown`, `resolution`) and visually inspect it yourself to verify:
-   - Zero close-up face cropping (`≥ 2.4m` distance)
+   - Zero face cropping (`≥ 2.4m`, or `≥ 1.4m` for V3 reaction close-ups with the whole head in frame)
    - Zero limb/cap/prop clipping or floating parts
    - Crisp readable Japanese signage (zero `□` tofu boxes)
    - Balanced, harmonious colors & spacious composition
