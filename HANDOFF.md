@@ -79,3 +79,31 @@ Output goes to `output\epXX_<slug>_pov3d.mp4` + `output\epXX_<slug>_pov3d_cover.
   pay), golden-hour beauty shot, 2D KANJI BREAKDOWN with Ava + karaoke subtitles, hanko end card "Comment 券".
   38.6s. The bus is a stylized roomy bus (3.8m wide, 2.9m roof, big windows): a real bus cannot meet the 7.5m room rule.
   Old ep14_reserved_seat (same topic as a Japan Logic reel) moved to scripts/backlog/.
+
+## Insights check 2026-12-19 (Meta Business Suite, read only)
+
+Combined views (IG + FB) as shown in the content table, 28-day window:
+
+| Ep | Topic | Posted | Views | FB viewers | Likes | Shares | Avg watch |
+|---|---|---|---|---|---|---|---|
+| 07 | restroom 空き/使用中 | 12/12 09:52 | 1,611 | 243 | 31 | 0 | 7s |
+| 08 | ryokan 土足厳禁 | 12/12 14:53 | 1,512 | 211 | 29 | 3 | 6s |
+| 09 | buffet お残し | 13/12 10:24 | 2,139 | 457 | 33 | 3 | 6s |
+| 10 | sushi 時価 | 14/12 07:32 | **4,306** | 300 | 59 | 13 | 6s |
+| 11 | women-only car | 15/12 07:21 | 1,685 | 224 | 29 | 4 | 4s |
+| 12 | toilet 流す/呼出 (42s) | 16/12 08:10 | IG 1,360 + FB native 266 | 239 | 46 | 1 | IG 17s / FB 7s |
+| 13 | onsen 男/女 night remake | 17/12 07:52 | 1,862 | 236 | 8 | 0 | 7s |
+| 14 | bus 整理券 (V3 pilot, 39s) | 18/12 08:10 | 519 (IG 238 + FB 281) | 260 | 20 | 4 | 8s |
+| carousel | 5 Japanese signs | 13/12 19:34 | 77 | 14 | 1 | 1 | – |
+
+Ep14 detail at ~1 day:
+- **Instagram:** views tile and graph say **238** (flat after the first hour: 0→125 at ~1h, 214 at 4h, 238 at 16h),
+  but **reach 1,201**, and Instagram says it reached more people than recent reels. Avg watch **16s of 39s**,
+  9 saves, 2 shares, 19 likes, 0 comments, 3 new follows. Audience 52% male / 48% female, mostly 18–34.
+  The 238 vs 1,201 mismatch looks like a reporting glitch (views tiles were stale before); re-check before judging.
+- **Facebook (cross-post):** 281 views, 260 viewers, avg watch 8s, 2 shares, 0 saves. Retention stays near 100%
+  to 0:15, 50% at 0:29, 30% at 0:36 (based on 3s+ viewers). 83.7% of watch time from recommendations.
+- **Read:** the V3 walkthrough holds people who stay (best Instagram avg watch so far, 16s; FB retention 50% at 0:29),
+  but the first impression did not earn a second wave. Ep13 (onsen remake) also stayed at the 1.5–2K baseline.
+- **Next:** re-read Ep14 on 2026-12-21 (FB pushed Ep03 late). If IG views stay near 240 while reach is 1.2K,
+  ask Meta AI / check the app's per-reel insights to settle which number is real before changing the format again.
