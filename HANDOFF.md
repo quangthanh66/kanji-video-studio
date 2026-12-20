@@ -107,3 +107,19 @@ Ep14 detail at ~1 day:
   but the first impression did not earn a second wave. Ep13 (onsen remake) also stayed at the 1.5–2K baseline.
 - **Next:** re-read Ep14 on 2026-12-21 (FB pushed Ep03 late). If IG views stay near 240 while reach is 1.2K,
   ask Meta AI / check the app's per-reel insights to settle which number is real before changing the format again.
+
+## Insights check 2026-12-21 (read only)
+
+- **Ep14 bus 整理券 (V3, 39s), day 3:** combined 567. IG views 243 / reach 1,203 / avg watch 16s / 9 saves / 0 comments.
+  FB 286 viewers, avg 8s. IG views went 0 → 125 in the first hour, then almost flat.
+  Watch time agrees with ~240 IG plays (58 min / 16s), so **238–243 is the real IG view count**.
+  The 1,203 reach means people saw the reel (cover / feed) but only ~1 in 5 started it: **the first frame lost them**.
+- **Ep15 ramen 食券 (posted 19/12 09:21, 28s, built outside this session):** combined 1,612. IG views 1.2K (1,245) /
+  reach 1,126 / avg watch 10s / 2 saves. IG went 0 → 1,116 in the first ~75 min, then flat.
+  FB 365 views, 308 viewers, avg 8s, 96.8% from recommendations, retention ~100% to 0:16 then 50% at 0:25.
+  This version has **no Japanese voice** (gpu_tts.py maps Nanami/Keita to English Piper voices) and English-only bubbles.
+- **Read:** both reels stop growing after the first 1–2 hours. The first push on IG decides everything.
+  Ep15's opening (cash to a ramen chef, food) was started by ~110% of reach; Ep14's opening (driver + fare box) by ~20%.
+  The long V3 explainer is not the problem: people who start Ep14 stay longer than any other episode.
+- **Next:** keep V3's walkthrough, but the first frame must be food / money / a clear choice readable in 0.5s.
+  Do not keep gpu_tts.py as is: it removes the Japanese voices (AGENTS.md bilingual standard).
