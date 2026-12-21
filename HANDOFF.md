@@ -145,3 +145,11 @@ Ep14 detail at ~1 day:
 - **Every caption needs the credit line** printed after the render, e.g. `Voice: VOICEVOX:冥鳴ひまり / VOICEVOX:玄野武宏`
   (VOICEVOX terms). It is not a URL, so it fits the caption rules.
 - Ep16 re-rendered with Japanese staff/friend voices (お通し代です！ / いらっしゃいませ！ / お通しです。どうぞ！ / かんぱーい！).
+
+## Voice engine, final (owner decision 2026-12-21, evening)
+- The owner preferred the original Microsoft voices after listening to 15 samples (output/voice_samples, not in git).
+- **Main voices = edge-tts:** ja-JP-NanamiNeural / ja-JP-KeitaNeural for NPCs, en-US-AvaMultilingualNeural for narration
+  (default when a narration line has no "voice"). Free, no account; unofficial endpoint, so it could be blocked one day.
+- **Fallback only:** gpu_tts.py (VOICEVOX ja / Piper en) runs if edge-tts throws. No VOICEVOX credit needed while edge-tts works.
+- Write Japanese NPC "tts" in kana when a reading is ambiguous (e.g. おとおしだいです).
+- Ep16 re-rendered with Nanami / Keita / Ava; caption back to the 3-line version without the credit line.

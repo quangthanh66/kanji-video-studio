@@ -50,8 +50,8 @@
         "jp": "お通し代です！",
         "en": "That's the otoshi charge!",
         "voice": "ja-JP-NanamiNeural",
-        "tts": "お通し代です！五百円です！",
-        "rate": "+18%",
+        "tts": "おとおしだいです！",
+        "rate": "+5%",
         "cx": 640,
         "cy": 480,
         "tail": "down",
@@ -76,8 +76,8 @@
         "jp": "お通しです。どうぞ！",
         "en": "Here's your otoshi, enjoy!",
         "voice": "ja-JP-NanamiNeural",
-        "tts": "お通しです。どうぞ！",
-        "rate": "+5%",
+        "tts": "おとおしです。どうぞ！",
+        "rate": "+0%",
         "cx": 640,
         "cy": 480,
         "tail": "down",
@@ -209,15 +209,13 @@
     },
     "narration": [
       {
-        "t0": 19.4,
-        "voice": "ryan",
+        "t0": 19.3,
         "rate": "+10%",
-        "text": "Otoshi dai. Otoshi: a small starter. Dai: charge."
+        "text": "Otoshi dai. Otoshi: small starter. Dai: charge."
       },
       {
         "t0": 23.8,
-        "voice": "ryan",
-        "rate": "+10%",
+        "rate": "+8%",
         "text": "Dai is on every bill: seats, electricity, meals."
       }
     ],
@@ -230,10 +228,10 @@
     }
   },
   "caption": {
-    "en": "Free snack at a Japanese izakaya? Check the bill 😳🍺\nPOV: you never ordered it, and the bill says お通し ¥500 × 2.\nVoice: VOICEVOX:冥鳴ひまり / VOICEVOX:玄野武宏\n#japantravel #firsttimeinjapan #izakaya #kanji #learnjapanese",
-    "caption_fb": "Free snack at a Japanese izakaya? Check the bill 😳🍺\nPOV: you never ordered it, and the bill says お通し ¥500 × 2.\nVoice: VOICEVOX:冥鳴ひまり / VOICEVOX:玄野武宏\n#japantravel #firsttimeinjapan #izakaya #kanji #learnjapanese",
+    "en": "Free snack at a Japanese izakaya? Check the bill 😳🍺\nPOV: you never ordered it, and the bill says お通し ¥500 × 2.\n#japantravel #firsttimeinjapan #izakaya #kanji #learnjapanese",
+    "caption_fb": "Free snack at a Japanese izakaya? Check the bill 😳🍺\nPOV: you never ordered it, and the bill says お通し ¥500 × 2.\n#japantravel #firsttimeinjapan #izakaya #kanji #learnjapanese",
     "pinned_comment": "お通し (otoshi) = the small starter that comes with your seat, usually ¥300–600 per person. Not a scam, it's the table charge. Would you pay it? 👇",
-    "vi_explanation": "Dòng 1: Món ăn vặt miễn phí ở quán nhậu Nhật? Xem hoá đơn đi. Dòng 2: POV: bạn đâu có gọi món đó, mà hoá đơn ghi お通し 500 yên × 2. Bình luận ghim: お通し là món khai vị nhỏ đi kèm chỗ ngồi, thường 300–600 yên mỗi người. Không phải lừa đảo, đó là phí bàn. Bạn có chịu trả không? Dòng 'Voice: VOICEVOX:...' là ghi công giọng đọc (bắt buộc theo điều khoản VOICEVOX).",
+    "vi_explanation": "Dòng 1: Món ăn vặt miễn phí ở quán nhậu Nhật? Xem hoá đơn đi. Dòng 2: POV: bạn đâu có gọi món đó, mà hoá đơn ghi お通し 500 yên × 2. Bình luận ghim: お通し là món khai vị nhỏ đi kèm chỗ ngồi, thường 300–600 yên mỗi người. Không phải lừa đảo, đó là phí bàn. Bạn có chịu trả không?",
     "hashtags_count": 5,
     "ai_label": false
   }

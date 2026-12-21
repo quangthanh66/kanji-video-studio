@@ -17,6 +17,7 @@ Features:
 - Mandatory QA PASSED assertion (FinalVideo >= SpeechEnd + 0.35s)
 """
 import asyncio
+import edge_tts
 import http.server
 import json
 import math
@@ -491,7 +492,42 @@ def synth_narration(line: str, ep: dict, narrator: str, rate: str, out_wav: Path
     return len(full) / SR
 
 
+# Voice policy (owner decision 2026-12-21): Microsoft voices (Nanami / Keita / Ava) through edge-tts are the
+# main voices: free, natural. If edge-tts fails (offline, blocked) we fall back to the local GPU engines in
+# gpu_tts.py (VOICEVOX for ja-JP, Piper for English). Any non-Microsoft voice name goes straight to gpu_tts.
+def _is_ms_voice(voice):
+    return isinstance(voice, str) and voice.endswith("Neural")
+
+
+async def _edge_words(text, voice, rate, out_mp3):
+    comm = edge_tts.Communicate(text, voice=voice, rate=rate, boundary="WordBoundary")
+    words = []
+    with open(out_mp3, "wb") as f:
+        async for ch in comm.stream():
+            if ch["type"] == "audio":
+                f.write(ch["data"])
+            elif ch["type"] == "WordBoundary":
+                words.append((ch["offset"] / 1e7, ch["duration"] / 1e7, ch["text"]))
+    return words
+
+
+def _edge_to_wav(text, voice, rate, out_wav: Path):
+    mp3 = out_wav.with_suffix(".mp3")
+    words = asyncio.run(_edge_words(text, voice, rate, mp3))
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", str(SR), "-ac", "1", str(out_wav)], check=True)
+    with wave.open(str(out_wav), "rb") as wf:
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
+        loud = np.nonzero(np.abs(pcm) > 0.02)[0]
+        dur = (loud[-1] + 1) / wf.getframerate() if len(loud) else wf.getnframes() / wf.getframerate()
+    return dur, words
+
+
 def synth_voice(text, voice, rate, out_wav: Path):
+    if _is_ms_voice(voice):
+        try:
+            return _edge_to_wav(text, voice, rate, out_wav)[0]
+        except Exception as e:
+            print(f"    WARN edge-tts failed ({e}); falling back to local GPU voice")
     return synth_gpu_voice(text, voice, rate, out_wav)
 
 
@@ -772,6 +808,11 @@ NG_RED = (214, 40, 40)
 
 
 def synth_voice_words(text, voice, rate, out_wav: Path):
+    if _is_ms_voice(voice):
+        try:
+            return _edge_to_wav(text, voice, rate, out_wav)
+        except Exception as e:
+            print(f"    WARN edge-tts failed ({e}); falling back to local GPU voice")
     return synth_gpu_voice_words(text, voice, rate, out_wav)
 
 

@@ -43,7 +43,7 @@ The full 30-day episode roadmap lives in `scripts/SERIES_30_PLAN.md` and `script
    - Even if a venue category repeats (e.g., Konbini, Ramen, Train Station, Café, Supermarket), **change the layout, camera angle, lighting/time of day, color palette, and character cast/outfits** so every episode feels fresh.
 4. **Bilingual Voice Standard:**
    - Narrator: `en-US-AvaMultilingualNeural` with native Japanese kana/kanji inline (fluent English + native Japanese pitch accent).
-   - Japanese NPCs: `ja-JP-NanamiNeural` or `ja-JP-KeitaNeural`. Since 2026-12-21 these names render locally on the GPU through VOICEVOX (`gpu_tts.py`): 冥鳴ひまり / 玄野武宏. **Add the VOICEVOX credit line that `render_pov3d.py` prints to every caption.**
+   - Japanese NPCs: `ja-JP-NanamiNeural` or `ja-JP-KeitaNeural`. These Microsoft voices (and Ava) come from edge-tts (free, online) and are the **main voices** (owner decision 2026-12-21). Only if edge-tts fails does `render_pov3d.py` fall back to the local GPU engines in `gpu_tts.py` (VOICEVOX for Japanese, Piper for English); if that happens it prints a VOICEVOX credit line that must then go in the caption.
    - **Format V2 (Ep08 onward, `render_format: "v2"`): no narrator at all.** Only BGM, SFX and Japanese NPC voices in speech bubbles with an English line. See `scripts/FORMAT_V2.md`.
 
 ---
