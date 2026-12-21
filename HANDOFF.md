@@ -162,3 +162,12 @@ Ep14 detail at ~1 day:
 - Pattern again (Ep14/15/16): IG gives a ~1.1-1.3K test pool in the first 90 min, then stops unless shares/saves are high.
   Ep16 shares+saves = 8 / 1,103 reach = 0.7%. The "Comment 代" CTA got 0 comments.
 - Next: the lever is sending/sharing (a reason to tag a friend), and a FB-specific first frame.
+
+## Ep17 self-service udon セルフ (built 2026-12-21, Japan Logic structure 1:1)
+- Owner: "make Ep17 exactly like Japan Logic, change nothing on your own"; rewind must be ONE smooth pass.
+- Structure (46s): 0-3 cold open in the mistake (hand up waiting for a waiter, staff セルフです！, 2 customers with trays staring)
+  -> 3-5 ONE rewind (`"rewind_mode": "reverse"`: cold open plays backwards, one continuous rewind sound, rolling tracking band)
+  -> 5-28.5 silent walkthrough (shop front + SELF-SERVICE steps sign, tray, order, tempura, pay ¥550, free toppings, eat, 返却口)
+  -> 28.5-30.5 beauty shot -> 30.5-42.5 narrated WHY explainer (steps + source line, ✓/✗) -> 42.5-46 collectible card "Follow for more".
+- No WRONG/RIGHT stamps (Japan Logic has none; stamps are now optional keys), no kanji breakdown, question CTA in the caption.
+- Own art, scene and script (we copy their structure, not a specific video).

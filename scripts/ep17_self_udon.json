@@ -1,0 +1,242 @@
+{
+  "id": "ep17",
+  "day": 17,
+  "status": "built",
+  "render_format": "v3",
+  "stakes": "high",
+  "title": "Japan self-service udon (セルフ): nobody comes to your table",
+  "title_vi": "Quán udon tự phục vụ ở Nhật: ngồi chờ mãi không ai tới",
+  "output_name": "ep17_self_udon_pov3d",
+  "scene_html": "pov3d_scenes/ep17_self_udon.html",
+  "location": {
+    "venue": "Sanuki self-service udon shop at lunchtime (street + one 10.4m x 10.4m room, ceiling 3.8m)",
+    "layout": "Shop front with board 讃岐うどん セルフ, noren うどん and a standing SELF-SERVICE steps sign; serving line along the back wall (① tray stack, ② noodle station with chef, ③ tempura shelf, ④ register), free toppings island, tray return 返却口 on the right wall, tables on the left."
+  },
+  "kanji": {
+    "word": "セルフ",
+    "focus": "返却口",
+    "meaning": "self-service / tray return"
+  },
+  "format_note": "Japan Logic structure copied 1:1 (owner 2026-12-21): cold open in the mistake, ONE smooth 2s rewind, ~23s silent walkthrough, beauty shot, narrated WHY explainer, collectible end card, question CTA. No WRONG/RIGHT stamps, no kanji breakdown. Own art, scene and script.",
+  "facts_checked": "Self-service (セルフ) udon shops, common in Kagawa (which promotes itself as 'Udon Prefecture', うどん県) and in chains across Japan: take a tray, order the noodles at the counter, pick tempura yourself, pay at the register, add free toppings (green onion, tenkasu, ginger), and return the tray at 返却口 after eating. Kake udon commonly costs about ¥300-450. Prices in the video are illustrative.",
+  "v2": {
+    "duration": 46.0,
+    "pov_label": "POV: your first udon shop in Japan",
+    "music_stop": 0.3,
+    "rewind": [
+      3.0,
+      5.0
+    ],
+    "rewind_mode": "reverse",
+    "callouts": [],
+    "bubbles": [
+      {
+        "t0": 0.0,
+        "t1": 2.8,
+        "jp": "セルフです！",
+        "en": "It's self-service!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "セルフです！",
+        "rate": "+0%",
+        "cx": 560,
+        "cy": 470,
+        "tail": "down",
+        "max_w": 560
+      },
+      {
+        "t0": 9.2,
+        "t1": 10.7,
+        "jp": "いらっしゃいませ！",
+        "en": "Welcome!",
+        "voice": "ja-JP-NanamiNeural",
+        "tts": "いらっしゃいませ！",
+        "rate": "+5%",
+        "cx": 540,
+        "cy": 620,
+        "tail": "none",
+        "max_w": 600
+      },
+      {
+        "t0": 11.5,
+        "t1": 13.4,
+        "jp": "はい、かけうどん！",
+        "en": "Kake udon, coming up!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "はい、かけうどん！",
+        "rate": "+0%",
+        "cx": 330,
+        "cy": 560,
+        "tail": "down",
+        "max_w": 560
+      },
+      {
+        "t0": 17.8,
+        "t1": 19.5,
+        "jp": "550円です！",
+        "en": "That's ¥550!",
+        "voice": "ja-JP-NanamiNeural",
+        "tts": "ごひゃくごじゅうえんです！",
+        "rate": "+5%",
+        "cx": 330,
+        "cy": 520,
+        "tail": "down",
+        "max_w": 500
+      },
+      {
+        "t0": 26.9,
+        "t1": 28.4,
+        "jp": "ありがとうございました！",
+        "en": "Thank you!",
+        "voice": "ja-JP-KeitaNeural",
+        "tts": "ありがとうございました！",
+        "rate": "+5%",
+        "cx": 600,
+        "cy": 620,
+        "tail": "down",
+        "max_w": 680
+      }
+    ],
+    "sfx": [
+      {
+        "name": "crowd_gasp",
+        "t": 0.1,
+        "gain": 0.5
+      },
+      {
+        "name": "record_scratch",
+        "t": 0.3,
+        "gain": 0.7
+      },
+      {
+        "name": "shop_bell",
+        "t": 8.6,
+        "gain": 0.6
+      },
+      {
+        "name": "wood_step",
+        "t": 8.9,
+        "gain": 0.6
+      },
+      {
+        "name": "wood_step",
+        "t": 9.3,
+        "gain": 0.6
+      },
+      {
+        "name": "pop",
+        "t": 10.0,
+        "gain": 0.5
+      },
+      {
+        "name": "pop",
+        "t": 12.9,
+        "gain": 0.6
+      },
+      {
+        "name": "pop",
+        "t": 15.5,
+        "gain": 0.55
+      },
+      {
+        "name": "ding",
+        "t": 19.0,
+        "gain": 0.6
+      },
+      {
+        "name": "pop",
+        "t": 21.5,
+        "gain": 0.5
+      },
+      {
+        "name": "pop",
+        "t": 27.6,
+        "gain": 0.5
+      },
+      {
+        "name": "whoosh",
+        "t": 28.5,
+        "gain": 0.55
+      },
+      {
+        "name": "pop",
+        "t": 30.5,
+        "gain": 0.6
+      },
+      {
+        "name": "stamp_slam",
+        "t": 42.5,
+        "gain": 0.8
+      }
+    ],
+    "explainer": {
+      "t0": 30.5,
+      "t1": 42.5,
+      "tag": "17",
+      "word": "セルフ",
+      "romaji": "self-service udon",
+      "slides": [
+        {
+          "t0": 30.5,
+          "t1": 36.6,
+          "type": "steps",
+          "title": "WHY SELF-SERVICE?",
+          "items": [
+            {
+              "head": "Fast",
+              "sub": "order, pay, eat in minutes"
+            },
+            {
+              "head": "Cheap",
+              "sub": "kake udon from about ¥390"
+            },
+            {
+              "head": "Free toppings",
+              "sub": "green onion, tenkasu, ginger"
+            }
+          ],
+          "source": "KAGAWA, JAPAN'S UDON PREFECTURE"
+        },
+        {
+          "t0": 36.6,
+          "t1": 42.5,
+          "type": "check",
+          "ok": {
+            "jp": "返却口",
+            "en": "Carry it,\nreturn it"
+          },
+          "ng": {
+            "jp": "待つ",
+            "en": "Wait for\na waiter"
+          }
+        }
+      ]
+    },
+    "narration": [
+      {
+        "t0": 30.8,
+        "text": "Why self-service? It keeps udon fast and cheap, often under five hundred yen.",
+        "rate": "+8%"
+      },
+      {
+        "t0": 36.9,
+        "text": "Grab a tray, add the free toppings, and always return your tray.",
+        "rate": "+5%"
+      }
+    ],
+    "end_card": {
+      "t0": 42.5,
+      "kanji": "麺",
+      "no": 17,
+      "meaning": "NOODLES",
+      "cta": "Follow for more"
+    }
+  },
+  "caption": {
+    "en": "POV: your first udon shop in Japan, and you waited for a waiter that never came 😳\nIt's self-service: tray, order, toppings, pay, return the tray.\nWhat would you add to your bowl? 👇\n#japantravel #japantrip #firsttimeinjapan #japantips #udon",
+    "caption_fb": "POV: your first udon shop in Japan, and you waited for a waiter that never came 😳\nIt's self-service: tray, order, toppings, pay, return the tray.\nWhat would you add to your bowl? 👇\n#japantravel #japantrip #firsttimeinjapan #japantips #udon",
+    "pinned_comment": "セルフ (serufu) = self-service. Tray → order → tempura → pay → free toppings → return the tray at 返却口. What would you add to your bowl? 👇",
+    "vi_explanation": "POV: Lần đầu vào quán udon ở Nhật, bạn ngồi chờ một người phục vụ không bao giờ tới. Ở đây tự phục vụ: lấy khay, gọi món, lấy topping, trả tiền, trả khay. Bạn sẽ thêm gì vào tô của mình?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

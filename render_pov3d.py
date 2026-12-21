@@ -210,6 +210,46 @@ def apply_vhs_rewind_glitch(im: Image.Image, frame_idx: int) -> Image.Image:
     return res
 
 
+def apply_vhs_rewind_smooth(im: Image.Image, p: float) -> Image.Image:
+    """One continuous rewind pass (p = 0..1): steady scanlines and colour shift, one tracking band that
+    rolls smoothly down the frame, no per-frame random jumps (the owner found those choppy)."""
+    arr = np.array(im).astype(np.float32)
+    out = arr.copy()
+    env = math.sin(math.pi * max(0.0, min(1.0, p)))           # 0 -> 1 -> 0 across the pass
+    out[::3] *= 0.80                                             # scanlines
+    sh = int(4 + 6 * env)
+    out[:, sh:, 0] = arr[:, :-sh, 0]                             # red channel shift
+    out[:, :-sh, 2] = arr[:, sh:, 2]                             # blue channel shift the other way
+    band_h = 150
+    by = int((p * 1.6 % 1.0) * (H + band_h)) - band_h            # band rolls down ~1.6 times per pass
+    y0, y1 = max(0, by), min(H, by + band_h)
+    if y1 > y0:
+        shift = int(26 * env + 10)
+        out[y0:y1] = np.roll(out[y0:y1], shift, axis=1)
+        out[y0:y1] = out[y0:y1] * 0.75 + 255 * 0.25
+    out = out * (0.92 - 0.08 * env)
+    res = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(res)
+    draw_card(d, (W // 2 - 150, V2_POV_Y - 34, W // 2 + 150, V2_POV_Y + 34), fill=(24, 32, 48), radius=18)
+    draw_centered_mixed(d, W // 2, V2_POV_Y, "<< REWIND", fnt(FONT_EN_BOLD, 36), fnt(FONT_JP_BOLD, 36), WHITE)
+    return res
+
+
+def synth_rewind_sweep(dur: float) -> np.ndarray:
+    """One continuous tape-rewind sound of exactly `dur` seconds (a single pass, no repeats)."""
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    pr = t / max(dur, 1e-3)
+    freq = 180 + 900 * pr ** 1.4 + 40 * np.sin(2 * math.pi * 11 * t)        # pitch climbs as the tape speeds up
+    phase = 2 * math.pi * np.cumsum(freq) / SR
+    tone = 0.55 * np.sign(np.sin(phase)) * 0.5 + 0.35 * np.sin(phase * 2)
+    rng = np.random.default_rng(7)
+    hiss = rng.normal(0, 1, n) * 0.22
+    sig = (tone + hiss) * (0.7 + 0.3 * np.sin(2 * math.pi * 23 * t) ** 2)
+    fade = np.minimum(1.0, np.minimum(t / 0.08, (dur - t) / 0.12))
+    return (sig * np.clip(fade, 0, 1) * 0.42).astype(np.float32)
+
+
 def render_explanation_frame(ep: dict, active_sub: str | None) -> Image.Image:
     """
     Act 4: Dedicated Japan-Logic style Dark-Grid Explanation Screen!
@@ -1032,6 +1072,8 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
     total_dur = float(v2["duration"])
     total_frames = int(math.ceil(total_dur * FPS))
     rw0, rw1 = v2["rewind"]
+    # "reverse": the rewind really plays the cold open backwards (scene time rw0 -> 0) in one smooth pass
+    reverse_rw = v2.get("rewind_mode") == "reverse"
     ensure_v2_sfx(sfx_dir)
 
     with tempfile.TemporaryDirectory(prefix=f"kc_{ep['id']}_") as tmp_str:
@@ -1111,18 +1153,29 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
             place(nl["wav"], nl["t0"], 1.0)
         for s in v2.get("sfx", []):
             place(sfx_dir / f"{s['name']}.wav", s["t"], s.get("gain", 0.7))
-        place(sfx_dir / "stamp_slam.wav", v2["wrong_stamp"], 0.85)
-        place(sfx_dir / "vhs_rewind.wav", rw0, 0.75)
-        place(sfx_dir / "vhs_rewind.wav", rw0 + 0.7, 0.6)
-        place(sfx_dir / "stamp_slam.wav", v2["right_stamp"], 0.75)
-        place(sfx_dir / "happy_ding.wav", v2["right_stamp"] + 0.06, 0.55)
+        if "wrong_stamp" in v2:
+            place(sfx_dir / "stamp_slam.wav", v2["wrong_stamp"], 0.85)
+        if reverse_rw:   # ONE continuous rewind sound for the whole pass
+            sw = synth_rewind_sweep(rw1 - rw0)
+            i0 = int(rw0 * SR); i1 = min(len(audio), i0 + len(sw))
+            audio[i0:i1] += sw[: i1 - i0]
+        else:
+            place(sfx_dir / "vhs_rewind.wav", rw0, 0.75)
+            place(sfx_dir / "vhs_rewind.wav", rw0 + 0.7, 0.6)
+        if "right_stamp" in v2:
+            place(sfx_dir / "stamp_slam.wav", v2["right_stamp"], 0.75)
+            place(sfx_dir / "happy_ding.wav", v2["right_stamp"] + 0.06, 0.55)
         mix_wav = tmp / "mix.wav"
         save_wav(mix_wav, audio)
 
         print(f"3/4 Rendering {total_frames} Style 3 3D frames on GPU ({total_dur:.1f}s)...")
         raw_dir, comp_dir = tmp / "raw", tmp / "comp"
         comp_dir.mkdir(parents=True, exist_ok=True)
-        render_three_frames(scene_html, total_frames, raw_dir, {}, theme=theme, time_mapper=lambda t: t)
+        def _tmap(t):
+            if reverse_rw and rw0 <= t < rw1:
+                return rw0 * (1.0 - (t - rw0) / (rw1 - rw0))
+            return t
+        render_three_frames(scene_html, total_frames, raw_dir, {}, theme=theme, time_mapper=_tmap)
 
         label = v2["pov_label"]
         pill_size = 38
@@ -1136,7 +1189,7 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
             t = i / FPS
             im = Image.open(raw_dir / f"f_{i:05d}.png").convert("RGB")
             if rw0 <= t < rw1:
-                im = apply_vhs_rewind_glitch(im, i)
+                im = apply_vhs_rewind_smooth(im, (t - rw0) / (rw1 - rw0)) if reverse_rw else apply_vhs_rewind_glitch(im, i)
                 im.save(comp_dir / f"c_{i:05d}.png")
                 continue
             ec = v2.get("end_card")
@@ -1162,11 +1215,11 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
             for c in v2.get("callouts", []):
                 if c["t0"] <= t < c["t1"]:
                     draw_v2_callout(im, c["text"], t - c["t0"], c.get("y", V2_CALLOUT_Y))
-            if v2["wrong_stamp"] <= t < rw0:
+            if "wrong_stamp" in v2 and v2["wrong_stamp"] <= t < rw0:
                 p = min(1.0, (t - v2["wrong_stamp"]) / 0.14)
                 ws = v2.get("wrong_stamp_scale", 1.0)
                 paste_tilted_stamp(im, "WRONG WAY", RED, angle=7.5, cy=v2.get("wrong_stamp_y", V2_WRONG_STAMP_Y), scale=ws * (1.18 - 0.18 * p), cx=v2.get("wrong_stamp_x"))
-            if v2["right_stamp"] <= t < v2.get("right_stamp_end", total_dur + 1):
+            if "right_stamp" in v2 and v2["right_stamp"] <= t < v2.get("right_stamp_end", total_dur + 1):
                 p = min(1.0, (t - v2["right_stamp"]) / 0.14)
                 rs = v2.get("right_stamp_scale", 1.0)
                 paste_tilted_stamp(im, "RIGHT WAY", GREEN, angle=-6.5, cy=v2.get("right_stamp_y", V2_RIGHT_STAMP_Y), scale=rs * (0.98 - 0.14 * p), cx=v2.get("right_stamp_x"))

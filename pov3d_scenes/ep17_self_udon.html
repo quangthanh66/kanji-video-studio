@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>KanjiCrack 3D POV — Ep17: Self-service udon セルフ (Japan Logic structure)</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #cfe3f0; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+import { makePovHand, restPose, gaspPose, talk, sitPose, offerBoth, bow, waveR, addOutline,
+         smooth, lerp, lerp3, seg, JP_FONT, EN_FONT } from './v2_kit.js';
+
+// ============================================================
+// Ep17 — Self-service udon (セルフ). Japan Logic structure:
+// 0-3 cold open (you wait at an empty table, staff: セルフです！)
+// 3-5 rewind (renderer plays 3 -> 0 backwards in one pass)
+// 5-28.5 silent walkthrough: shop front -> tray -> order -> tempura -> pay -> free toppings -> eat -> return tray
+// 28.5-30.5 beauty shot. Explainer + end card are 2D overlays.
+// Room 10.4m x 10.4m x 3.8m, street outside. FOV 57.
+// ============================================================
+const W = window.innerWidth || 1080, H = window.innerHeight || 1920;
+const theme = new URLSearchParams(window.location.search).get('theme') || 'japan_logic';
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+const scene = new THREE.Scene();
+{ // lunchtime sky
+  const c = document.createElement('canvas'); c.width = 8; c.height = 256;
+  const x = c.getContext('2d'); const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#7fb6e6'); g.addColorStop(0.7, '#cfe6f4'); g.addColorStop(1, '#f4efe0');
+  x.fillStyle = g; x.fillRect(0, 0, 8, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; scene.background = t;
+}
+const camera = new THREE.PerspectiveCamera(57, W / H, 0.05, 90);
+scene.add(camera);
+
+scene.add(new THREE.HemisphereLight(0xfffaf0, 0x9c8a70, 1.35));
+const sun = new THREE.DirectionalLight(0xfff2dc, 1.0);
+sun.position.set(4, 9, 8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.5, far: 30 });
+scene.add(sun);
+for (const [x, z] of [[-3, -2.6], [0, -2.6], [3, -2.6], [-2, 1.4], [2, 1.4]]) {
+  const l = new THREE.PointLight(0xfff0d0, 0.75, 8); l.position.set(x, 3.4, z); scene.add(l);
+}
+
+const M = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.82 }, o));
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+function tex(c, rx, ry) {
+  const t = new THREE.CanvasTexture(c); t.anisotropy = maxAniso; t.colorSpace = THREE.SRGBColorSpace;
+  if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
+  return t;
+}
+function box(w, h, d, mat, x, y, z, shadow = true, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
+}
+function plane(w, h, mat, x, y, z, rx = 0, ry = 0, parent = scene) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.receiveShadow = true; parent.add(m); return m;
+}
+const glowMat = (t, k = 0.3) => new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: k, roughness: 0.8 });
+function signTex(w, h, draw) { const [c, x] = canvas(w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; draw(x, w, h); return tex(c); }
+
+const pine = M({ color: 0xd4ae7a, roughness: 0.7 }), darkWood = M({ color: 0x4a3020 }), steel = M({ color: 0xc9ccd0, roughness: 0.35, metalness: 0.55 });
+const wall = M({ color: 0xf3ead8, roughness: 0.95 }), indigo = M({ color: 0x2b3f6b });
+
+// ---------------- 1. ROOM ----------------
+function floorTex() {
+  const [c, x] = canvas(512, 512);
+  x.fillStyle = '#c9b48f'; x.fillRect(0, 0, 512, 512);
+  x.strokeStyle = '#a8916c'; x.lineWidth = 4;
+  for (let i = 0; i <= 512; i += 128) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 512); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(512, i); x.stroke(); }
+  return tex(c, 5, 5);
+}
+plane(10.4, 10.4, M({ map: floorTex() }), 0, 0, 0, -Math.PI / 2);
+plane(10.4, 10.4, M({ color: 0xefe6d2 }), 0, 3.8, 0, Math.PI / 2);
+for (let z = -4.4; z <= 4.6; z += 1.5) box(10.2, 0.12, 0.14, pine, 0, 3.72, z, false);
+box(10.4, 3.8, 0.2, wall, 0, 1.9, -5.2, false);
+box(0.2, 3.8, 10.4, wall, -5.2, 1.9, 0, false);
+box(0.2, 3.8, 10.4, wall, 5.2, 1.9, 0, false);
+box(10.2, 0.9, 0.22, pine, 0, 0.45, -5.1, false);
+box(0.22, 0.9, 10.2, pine, -5.1, 0.45, 0, false);
+box(0.22, 0.9, 10.2, pine, 5.1, 0.45, 0, false);
+
+// front wall with door gap (x -0.8..0.8)
+const FZ = 5.2;
+const facade = M({ color: 0x5a3a24 });
+box(4.4, 3.8, 0.24, facade, -3.0, 1.9, FZ, false);
+box(4.4, 3.8, 0.24, facade, 3.0, 1.9, FZ, false);
+box(1.6, 1.4, 0.24, facade, 0, 3.1, FZ, false);
+box(10.6, 0.16, 1.1, darkWood, 0, 3.15, FZ + 0.6, true);
+for (let x = -5.0; x <= 5.0; x += 0.3) if (Math.abs(x) > 1.0) box(0.04, 1.5, 0.04, pine, x, 1.6, FZ + 0.14, false);
+const winT = signTex(256, 256, (x) => { x.fillStyle = '#fff3d4'; x.fillRect(0, 0, 256, 256); x.strokeStyle = '#6a4a2c'; x.lineWidth = 9; for (let i = 0; i <= 256; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); } });
+for (const wx of [-3.1, 3.1]) plane(2.3, 1.3, glowMat(winT, 0.35), wx, 1.6, FZ + 0.125);
+// big shop sign board above the door
+const boardT = signTex(1024, 220, (x, w, h) => {
+  x.fillStyle = '#f6efdc'; x.fillRect(0, 0, w, h); x.strokeStyle = '#2b3f6b'; x.lineWidth = 16; x.strokeRect(8, 8, w - 16, h - 16);
+  x.fillStyle = '#1d2a48'; x.font = `bold 120px ${JP_FONT}`; x.fillText('讃岐うどん', w / 2 - 110, h / 2 + 6);
+  x.fillStyle = '#c8102e'; x.beginPath(); x.roundRect(w - 300, 46, 250, 128, 18); x.fill();
+  x.fillStyle = '#fff'; x.font = `bold 78px ${JP_FONT}`; x.fillText('セルフ', w - 175, h / 2 + 4);
+});
+box(4.4, 0.95, 0.08, M({ map: boardT }), 0, 3.7, FZ + 0.62, false);
+// noren: う ど ん
+const norenT = (ch) => signTex(200, 300, (x) => { x.fillStyle = '#2b3f6b'; x.fillRect(0, 0, 200, 300); x.fillStyle = '#f4efe2'; x.font = `bold 128px ${JP_FONT}`; x.fillText(ch, 100, 165); });
+const noren = [];
+['う', 'ど', 'ん'].forEach((ch, i) => noren.push(box(0.5, 0.64, 0.02, M({ map: norenT(ch) }), -0.53 + i * 0.53, 2.06, FZ + 0.2, false)));
+box(1.7, 0.05, 0.05, darkWood, 0, 2.4, FZ + 0.2, false);
+// standing sign at the door: SELF-SERVICE with the steps
+const standT = signTex(512, 800, (x, w, h) => {
+  x.fillStyle = '#1d2a48'; x.fillRect(0, 0, w, h);
+  x.fillStyle = '#f6efdc'; x.beginPath(); x.roundRect(20, 20, w - 40, h - 40, 16); x.fill();
+  x.fillStyle = '#c8102e'; x.font = `bold 118px ${JP_FONT}`; x.fillText('セルフ', w / 2, 112);
+  x.fillStyle = '#1d2a48'; x.font = `bold 44px ${EN_FONT}`; x.fillText('SELF-SERVICE', w / 2, 200);
+  x.strokeStyle = '#1d2a48'; x.lineWidth = 3; x.beginPath(); x.moveTo(60, 246); x.lineTo(w - 60, 246); x.stroke();
+  const steps = [['① トレー', 'TRAY'], ['② 注文', 'ORDER'], ['③ 天ぷら', 'TEMPURA'], ['④ お会計', 'PAY'], ['⑤ 返却口', 'RETURN TRAY']];
+  steps.forEach(([jp, en], i) => {
+    x.textAlign = 'left'; x.fillStyle = '#1d2a48'; x.font = `bold 50px ${JP_FONT}`; x.fillText(jp, 56, 310 + i * 100);
+    x.textAlign = 'right'; x.fillStyle = '#6a7488'; x.font = `bold 32px ${EN_FONT}`; x.fillText(en, w - 50, 312 + i * 100); x.textAlign = 'center';
+  });
+});
+const stand = new THREE.Group(); stand.position.set(1.55, 0, FZ + 1.15); stand.rotation.y = -0.3; scene.add(stand);
+box(0.7, 1.15, 0.05, darkWood, 0, 0.8, 0, true, stand);
+plane(0.62, 0.98, glowMat(standT, 0.25), 0, 0.82, 0.03, 0, 0, stand);
+for (const sx of [-0.32, 0.32]) { const leg = box(0.05, 1.3, 0.05, darkWood, sx, 0.62, -0.18, true, stand); leg.rotation.x = 0.28; }
+addOutline(stand, 0.006);
+
+// ---------------- 2. STREET (daytime) ----------------
+plane(34, 16, M({ color: 0x8d8a86, roughness: 0.95 }), 0, -0.01, FZ + 8, -Math.PI / 2);
+plane(34, 1.4, M({ color: 0xc9c3b8 }), 0, 0.005, FZ + 0.7, -Math.PI / 2);
+function bldTex(seed) {
+  const [c, x] = canvas(256, 512);
+  x.fillStyle = ['#e7dccb', '#d9c7b0', '#c8d2d8'][seed % 3]; x.fillRect(0, 0, 256, 512);
+  for (let r = 0; r < 7; r++) for (let k = 0; k < 3; k++) { x.fillStyle = '#8fa6b8'; x.fillRect(24 + k * 76, 30 + r * 68, 56, 40); }
+  return tex(c);
+}
+for (const [x, z, w, h, s] of [[-7.8, 7.6, 3.6, 7.5, 0], [-8.0, 12.2, 3.6, 9.5, 1], [7.8, 8.0, 3.6, 6.8, 2], [7.6, 12.6, 3.4, 9.2, 0], [0, 17, 10, 7, 1]]) box(w, h, 3, M({ map: bldTex(s) }), x, h / 2, z, false);
+for (const [x, z] of [[-4.4, 8.6], [4.8, 11.6]]) { box(0.2, 7.5, 0.2, M({ color: 0x8b8378 }), x, 3.75, z, false); box(1.6, 0.1, 0.1, M({ color: 0x5a5550 }), x, 6.8, z, false); }
+// steam from the kitchen vent (used in the beauty shot)
+const steamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.35, depthWrite: false });
+const steam = [];
+for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 10), steamMat.clone()); scene.add(s); steam.push(s); }
+
+// ---------------- 3. SERVING LINE (counter along the back) ----------------
+const CZ = -3.5;                     // counter centre z; customers stand at z > -3.1
+box(7.2, 0.74, 0.7, pine, -0.8, 0.37, CZ);
+box(7.3, 0.05, 0.8, M({ color: 0xe9dcc0, roughness: 0.6 }), -0.8, 0.765, CZ);
+box(7.0, 0.04, 0.16, steel, -0.8, 0.70, CZ + 0.46, true);           // tray rail
+for (let x = -4.2; x <= 2.6; x += 0.9) box(0.04, 0.06, 0.12, steel, x, 0.66, CZ + 0.42, false);
+// sneeze guard over the noodle + tempura zone
+const glass = new THREE.MeshStandardMaterial({ color: 0xdff0ff, transparent: true, opacity: 0.18, roughness: 0.05 });
+box(3.6, 0.02, 0.4, glass, -1.2, 1.32, CZ + 0.1, false);
+// back kitchen: boiling pots + shelves
+box(7.2, 0.9, 0.6, steel, -0.8, 0.45, -4.75, false);
+for (const x of [-2.9, -2.2]) { const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.32, 24), steel); pot.position.set(x, 1.06, -4.75); scene.add(pot); }
+box(7.2, 0.04, 0.35, pine, -0.8, 1.9, -5.0, false);
+for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.07, 0.1, 16), M({ color: 0xf2ece0, roughness: 0.4 })); b.position.set(-4.0 + i * 0.7, 1.97, -5.0); scene.add(b); }
+
+// step signs hanging over the line (each step readable, small English under it)
+const STEP_SIGNS = [['① トレー', 'TAKE A TRAY', -3.75], ['② 注文', 'ORDER', -2.25], ['③ 天ぷら', 'TEMPURA', -0.55], ['④ お会計', 'PAY HERE', 1.75]];
+for (const [jp, en, x] of STEP_SIGNS) {
+  const t = signTex(400, 200, (c, w, h) => { c.fillStyle = '#1d2a48'; c.fillRect(0, 0, w, h); c.fillStyle = '#f6efdc'; c.font = `bold 74px ${JP_FONT}`; c.fillText(jp, w / 2, 78); c.fillStyle = '#ffd84a'; c.font = `bold 40px ${EN_FONT}`; c.fillText(en, w / 2, 156); });
+  box(1.0, 0.5, 0.04, glowMat(t, 0.2), x, 2.75, CZ - 0.05, false);
+  box(0.02, 0.6, 0.02, darkWood, x - 0.4, 3.3, CZ - 0.05, false); box(0.02, 0.6, 0.02, darkWood, x + 0.4, 3.3, CZ - 0.05, false);
+}
+// menu board on the back wall above the noodle station
+const menuT = signTex(900, 360, (x, w, h) => {
+  x.fillStyle = '#f6efdc'; x.fillRect(0, 0, w, h); x.strokeStyle = '#4a3020'; x.lineWidth = 12; x.strokeRect(6, 6, w - 12, h - 12);
+  const items = [['かけ', 'KAKE', '¥390'], ['ぶっかけ', 'BUKKAKE', '¥420'], ['きつね', 'KITSUNE', '¥490']];
+  items.forEach(([jp, en, pr], i) => {
+    const y = 80 + i * 100;
+    x.textAlign = 'left'; x.fillStyle = '#1d1a18'; x.font = `bold 62px ${JP_FONT}`; x.fillText(jp, 50, y);
+    x.fillStyle = '#7a7060'; x.font = `bold 32px ${EN_FONT}`; x.fillText(en, 330, y + 4);
+    x.textAlign = 'right'; x.fillStyle = '#c8102e'; x.font = `bold 60px ${EN_FONT}`; x.fillText(pr, w - 50, y);
+  });
+  x.textAlign = 'center';
+});
+box(2.3, 0.92, 0.04, M({ map: menuT }), -2.4, 2.55, -5.08, false);
+
+// tray stack (step 1)
+const trayMat = M({ color: 0x6b3a24, roughness: 0.5 });
+function makeTray() {
+  const g = new THREE.Group();
+  box(0.42, 0.018, 0.30, trayMat, 0, 0.009, 0, true, g);
+  for (const [w, d, x, z] of [[0.42, 0.012, 0, 0.144], [0.42, 0.012, 0, -0.144], [0.012, 0.3, 0.204, 0], [0.012, 0.3, -0.204, 0]]) box(w, 0.03, d, trayMat, x, 0.02, z, false, g);
+  return g;
+}
+for (let i = 0; i < 8; i++) { const t = makeTray(); t.position.set(-3.75, 0.79 + i * 0.024, CZ + 0.1); scene.add(t); }
+
+// udon bowl
+function makeUdon() {
+  const g = new THREE.Group();
+  const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.065, 0.085, 28), M({ color: 0x1f2c4a, roughness: 0.35 }));
+  bowl.position.y = 0.043; g.add(bowl);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.108, 0.006, 6, 28), M({ color: 0xc8102e, roughness: 0.4 })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.085; g.add(rim);
+  const broth = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.004, 28), M({ color: 0xc89a5a, roughness: 0.3 })); broth.position.y = 0.074; g.add(broth);
+  const noodleMat = M({ color: 0xfaf6ea, roughness: 0.55 });
+  for (let i = 0; i < 9; i++) {
+    const n = new THREE.Mesh(new THREE.TorusGeometry(0.035 + (i % 3) * 0.018, 0.0065, 6, 18, Math.PI * 1.3), noodleMat);
+    n.rotation.set(Math.PI / 2, 0, i * 0.7); n.position.set(Math.cos(i) * 0.012, 0.079 + (i % 2) * 0.003, Math.sin(i) * 0.012); g.add(n);
+  }
+  const kama = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.008, 16), M({ color: 0xf7eef0 })); kama.position.set(0.045, 0.084, -0.02); g.add(kama);
+  const kamaR = new THREE.Mesh(new THREE.TorusGeometry(0.02, 0.003, 6, 16), M({ color: 0xe07a9a })); kamaR.rotation.x = Math.PI / 2; kamaR.position.set(0.045, 0.089, -0.02); g.add(kamaR);
+  const toppings = new THREE.Group(); g.add(toppings);           // negi + tenkasu, shown after step 5
+  for (let i = 0; i < 14; i++) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.004, 8), M({ color: 0x5fae3a })); p.position.set(Math.cos(i * 2.4) * 0.05 - 0.02, 0.086, Math.sin(i * 2.4) * 0.05); toppings.add(p); }
+  for (let i = 0; i < 12; i++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.007, 6, 5), M({ color: 0xe9c27a })); p.position.set(Math.cos(i * 1.9) * 0.04 + 0.01, 0.086, Math.sin(i * 1.9) * 0.04 + 0.03); toppings.add(p); }
+  toppings.visible = false;
+  addOutline(g, 0.0025);
+  return { g, toppings };
+}
+// shrimp tempura on a small plate
+function makeTempuraPlate() {
+  const g = new THREE.Group();
+  const plate = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.055, 0.014, 24), M({ color: 0xf6f2ea, roughness: 0.35 })); plate.position.y = 0.007; g.add(plate);
+  const ebi = new THREE.Mesh(new THREE.CapsuleGeometry(0.02, 0.09, 6, 10), M({ color: 0xe2b25a, roughness: 0.9 })); ebi.rotation.set(Math.PI / 2, 0, 0.5); ebi.position.y = 0.03; g.add(ebi);
+  const tail = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.035, 8), M({ color: 0xe2553a })); tail.rotation.set(-Math.PI / 2, 0, 0.5); tail.position.set(0.03, 0.03, -0.05); g.add(tail);
+  addOutline(g, 0.0025);
+  return g;
+}
+// tempura shelf (step 3)
+box(1.3, 0.04, 0.4, steel, -0.55, 1.0, CZ, true);
+box(1.3, 0.04, 0.4, steel, -0.55, 0.82, CZ + 0.05, true);
+for (const sx of [-1.18, 0.08]) box(0.03, 0.28, 0.4, steel, sx, 0.9, CZ, false);
+const shelfItems = [];
+for (let i = 0; i < 4; i++) { const e = makeTempuraPlate(); e.children[0].visible = false; e.position.set(-1.0 + i * 0.3, 0.84, CZ + 0.05); scene.add(e); shelfItems.push(e); }
+for (let i = 0; i < 4; i++) { const k = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), M({ color: 0xd9a04c, roughness: 0.95 })); k.scale.set(1, 0.6, 1); k.position.set(-1.0 + i * 0.3, 1.05, CZ); scene.add(k); }
+const priceT = signTex(512, 128, (x, w, h) => { x.fillStyle = '#fffdf6'; x.fillRect(0, 0, w, h); x.fillStyle = '#1d1a18'; x.font = `bold 58px ${JP_FONT}`; x.textAlign = 'left'; x.fillText('えび天', 24, 66); x.fillStyle = '#c8102e'; x.font = `bold 60px ${EN_FONT}`; x.textAlign = 'right'; x.fillText('¥160', w - 24, 66); });
+box(0.7, 0.17, 0.01, M({ map: priceT }), -0.55, 0.735, CZ + 0.31, false);
+// register (step 4)
+box(0.42, 0.24, 0.34, M({ color: 0x2f3338, roughness: 0.4 }), 1.75, 0.9, CZ - 0.05, true);
+const screenT = signTex(256, 128, (x, w, h) => { x.fillStyle = '#0f1a14'; x.fillRect(0, 0, w, h); x.fillStyle = '#5ff28a'; x.font = `bold 74px ${EN_FONT}`; x.fillText('¥550', w / 2, h / 2 + 4); });
+const scr = plane(0.3, 0.15, glowMat(screenT, 0.9), 1.75, 1.1, CZ + 0.13, -0.35, 0); scr.rotation.order = 'YXZ';
+// toppings island (step 5)
+const TOP = [3.4, -1.3];
+box(1.2, 0.74, 0.62, pine, TOP[0], 0.37, TOP[1]);
+box(1.25, 0.04, 0.68, M({ color: 0xe9dcc0 }), TOP[0], 0.76, TOP[1]);
+const topCols = [0x5fae3a, 0xe9c27a, 0xf2b6a0];
+for (let i = 0; i < 3; i++) {
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.1, 0.1, 22), M({ color: 0xf6f2ea, roughness: 0.4 })); b.position.set(TOP[0] - 0.38 + i * 0.38, 0.83, TOP[1]); scene.add(b);
+  const f = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.01, 22), M({ color: topCols[i], roughness: 0.9 })); f.position.set(TOP[0] - 0.38 + i * 0.38, 0.875, TOP[1]); scene.add(f);
+}
+const freeT = signTex(600, 300, (x, w, h) => {
+  x.fillStyle = '#c8102e'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = `bold 120px ${JP_FONT}`; x.fillText('無料', w / 2, 96);
+  x.font = `bold 50px ${EN_FONT}`; x.fillText('FREE TOPPINGS', w / 2, 192);
+  x.font = `bold 40px ${JP_FONT}`; x.fillStyle = '#ffe9b0'; x.fillText('ねぎ ・ 天かす ・ しょうが', w / 2, 254);
+});
+const freeSign = new THREE.Group(); freeSign.position.set(TOP[0], 1.25, TOP[1] - 0.25); scene.add(freeSign);
+box(0.86, 0.43, 0.03, glowMat(freeT, 0.25), 0, 0, 0, false, freeSign);
+box(0.03, 0.5, 0.03, steel, -0.3, -0.4, 0, false, freeSign); box(0.03, 0.5, 0.03, steel, 0.3, -0.4, 0, false, freeSign);
+addOutline(freeSign, 0.004);
+const spoon = new THREE.Group();
+{ const s = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 8), steel); s.scale.set(1, 0.35, 1.3); spoon.add(s); const h = box(0.012, 0.012, 0.2, steel, 0, 0.01, 0.12, false, spoon); const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.006, 10), M({ color: 0x5fae3a })); sc.position.y = 0.006; spoon.add(sc); }
+scene.add(spoon); spoon.visible = false;
+// tray return (step 6) on the right wall
+box(0.6, 0.9, 1.0, pine, 4.8, 0.45, 1.4);
+box(0.04, 0.75, 1.0, M({ color: 0x8a6a48 }), 5.05, 1.4, 1.4, false);
+const retT = signTex(700, 260, (x, w, h) => { x.fillStyle = '#1d2a48'; x.fillRect(0, 0, w, h); x.fillStyle = '#f6efdc'; x.font = `bold 120px ${JP_FONT}`; x.fillText('返却口', w / 2, 100); x.fillStyle = '#ffd84a'; x.font = `bold 50px ${EN_FONT}`; x.fillText('TRAY RETURN', w / 2, 208); });
+plane(1.3, 0.48, glowMat(retT, 0.25), 5.05, 2.45, 1.4, 0, -Math.PI / 2);
+for (let i = 0; i < 3; i++) { const t = makeTray(); t.position.set(4.82, 0.92 + i * 0.026, 1.0 + i * 0.04); t.rotation.y = Math.PI / 2; scene.add(t); }
+
+// ---------------- 4. TABLES ----------------
+function table(x, z, w = 1.0, d = 0.8) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  box(w, 0.05, d, pine, 0, 0.72, 0, true, g);
+  for (const [lx, lz] of [[-w / 2 + 0.06, -d / 2 + 0.06], [w / 2 - 0.06, -d / 2 + 0.06], [-w / 2 + 0.06, d / 2 - 0.06], [w / 2 - 0.06, d / 2 - 0.06]]) box(0.05, 0.7, 0.05, darkWood, lx, 0.35, lz, true, g);
+  const shaker = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.09, 10), M({ color: 0xc8102e })); shaker.position.set(w / 2 - 0.12, 0.79, -d / 2 + 0.1); g.add(shaker);
+  scene.add(g); return g;
+}
+const T1 = [-1.5, 1.4];                // our table (cold open + eating)
+table(T1[0], T1[1]); table(-3.8, 1.4); table(-3.8, -0.6); table(0.6, 3.2);
+function stool(x, z) { const g = new THREE.Group(); g.position.set(x, 0, z); box(0.36, 0.05, 0.36, indigo, 0, 0.45, 0, true, g); for (const [lx, lz] of [[-0.14, -0.14], [0.14, -0.14], [-0.14, 0.14], [0.14, 0.14]]) box(0.04, 0.45, 0.04, darkWood, lx, 0.225, lz, true, g); scene.add(g); return g; }
+stool(-3.8, 0.15); stool(-3.8, 2.15); stool(-1.5, 0.65);
+
+// ---------------- 5. CHARACTERS ----------------
+const floor = createStyle3Character({ gender: 'male', outfitStyle: 'clerk', outfitColor: 0x2b3f6b, accentColor: 0xf3ead6, pantsColor: 0x1f2533, hatStyle: 'cap_clerk', hatColor: 0x2b3f6b, theme });
+const chef = createStyle3Character({ gender: 'male', outfitStyle: 'chef', outfitColor: 0xf5f3ee, hatStyle: 'chef_hat', theme });
+const cashier = createStyle3Character({ gender: 'female', outfitStyle: 'clerk', outfitColor: 0xc8102e, accentColor: 0xfbe9dc, pantsColor: 0x2a2a33, hairStyle: 'f_bun', theme });
+const custA = createStyle3Character({ gender: 'male', outfitStyle: 'salaryman', outfitColor: 0x3a4a5e, hatStyle: 'beanie', hatColor: 0x7a3b2e, theme });
+const custB = createStyle3Character({ gender: 'female', outfitStyle: 'casual', outfitColor: 0x6f9a7a, hairStyle: 'f_long', theme });
+const diner = createStyle3Character({ gender: 'male', outfitStyle: 'hoodie', outfitColor: 0xe0a33a, hatStyle: 'bucket', hatColor: 0x3a5a4a, theme });
+const ALL = [floor, chef, cashier, custA, custB, diner];
+for (const ch of ALL) { scene.add(ch.root); addOutline(ch.root, 0.007); }
+chef.root.position.set(-2.25, 0, -4.15); chef.root.rotation.y = 0;
+cashier.root.position.set(1.95, 0, -4.15); cashier.root.rotation.y = -0.1;
+diner.root.position.set(-3.8, 0, 0.15); diner.root.rotation.y = 0.55;   // eats at the side table, 3/4 to the room
+// cold-open positions (staring at you)
+const FLOOR0 = [-1.58, 0, 0.1, 0.05];
+const CUSTA0 = [-2.12, 0, -1.35, 0.32], CUSTB0 = [-0.62, 0, -1.6, -0.3];
+// trays the customers carry
+const trayA = makeTray(), trayB = makeTray();
+for (const tr of [trayA, trayB]) { const u = makeUdon(); u.g.position.set(-0.06, 0.018, 0); tr.add(u.g); scene.add(tr); addOutline(tr, 0.003); }
+
+// ---------------- 6. POV HAND + held tray + tongs ----------------
+const hand = makePovHand({ THREE, M, camera }, 0x3d6a8a);
+hand.group.scale.setScalar(0.8); addOutline(hand.group, 0.0035);
+const hand2 = makePovHand({ THREE, M, camera }, 0x3d6a8a);   // left hand (mirrored)
+hand2.group.scale.set(-0.8, 0.8, 0.8); addOutline(hand2.group, 0.0035);
+function setHand(h, p, r) { h.group.position.set(p[0], p[1], p[2]); h.group.rotation.set(0.45 + r[0], (h === hand2 ? -0.75 : 0.75) + r[1], r[2]); }
+const myTray = makeTray(); camera.add(myTray); addOutline(myTray, 0.003);
+const myUdon = makeUdon(); myUdon.g.position.set(-0.07, 0.018, 0.0); myTray.add(myUdon.g);
+const myTemp = makeTempuraPlate(); myTemp.position.set(0.12, 0.018, 0.02); myTray.add(myTemp);
+const tongs = new THREE.Group();
+box(0.012, 0.008, 0.26, steel, -0.012, 0, 0, false, tongs); box(0.012, 0.008, 0.26, steel, 0.012, 0, 0, false, tongs);
+camera.add(tongs); tongs.visible = false;
+const coin = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.002, 0.075), M({ color: 0xc9b8a0 }));   // 1000-yen note
+camera.add(coin); coin.visible = false;
+const chop = new THREE.Group();
+box(0.006, 0.006, 0.24, M({ color: 0xd4ae7a }), -0.01, 0, 0, false, chop); box(0.006, 0.006, 0.24, M({ color: 0xd4ae7a }), 0.01, 0, 0, false, chop);
+const lift = new THREE.Group(); chop.add(lift);
+for (let i = 0; i < 4; i++) { const n = box(0.006, 0.13, 0.006, M({ color: 0xfaf6ea }), -0.012 + i * 0.008, -0.07, -0.11, false, lift); }
+scene.add(chop); chop.visible = false;
+const bowlT = makeUdon(); bowlT.toppings.visible = true; scene.add(bowlT.g); bowlT.g.visible = false;
+const tempT = makeTempuraPlate(); scene.add(tempT); tempT.visible = false;
+
+// ---------------- 7. CAMERA KEYS ----------------
+const SEAT = { p: [-1.42, 1.22, 2.05], l: [-1.4, 1.3, -0.6] };
+const OUT0 = { p: [-0.6, 1.6, FZ + 7.0], l: [0.3, 1.9, FZ] };
+const OUT1 = { p: [0.9, 1.45, FZ + 3.0], l: [1.55, 1.0, FZ + 1.15] };
+const DOOR = { p: [0.0, 1.55, FZ + 1.3], l: [0.0, 1.45, FZ - 2.0] };
+const TRAYS = { p: [-3.75, 1.5, CZ + 1.35], l: [-3.75, 0.95, CZ] };
+const ORDER = { p: [-2.25, 1.45, CZ + 1.75], l: [-2.25, 1.2, CZ - 0.6] };
+const TEMPU = { p: [-0.55, 1.5, CZ + 1.35], l: [-0.55, 0.92, CZ] };
+const PAY = { p: [1.75, 1.5, CZ + 1.7], l: [1.82, 1.12, CZ - 0.6] };
+const TOPS = { p: [TOP[0], 1.55, TOP[1] + 1.25], l: [TOP[0], 0.9, TOP[1]] };
+const EAT = { p: [-1.5, 1.12, T1[1] + 0.5], l: [-1.5, 0.8, T1[1] - 0.05] };
+const RET = { p: [2.2, 1.6, 1.3], l: [5.0, 1.45, 1.75] };
+const BEAUTY0 = { p: [0.4, 1.7, FZ + 2.4], l: [0, 2.2, FZ] }, BEAUTY1 = { p: [-0.8, 2.4, FZ + 8.5], l: [0, 2.6, FZ] };
+function cam(a, b, p) { camera.position.set(...lerp3(a.p, b.p, p)); camera.lookAt(...lerp3(a.l, b.l, p)); }
+function place(ch, s) { ch.root.position.set(s[0], s[1], s[2]); ch.root.rotation.y = s[3]; }
+function carry(ch, tr, dz = 0.34) {   // tray held in front with both forearms
+  offerBoth(ch, 0.75);
+  const v = new THREE.Vector3(); ch.root.getWorldPosition(v);
+  const a = ch.root.rotation.y;
+  tr.position.set(v.x + Math.sin(a) * dz, 0.98, v.z + Math.cos(a) * dz); tr.rotation.y = a;
+}
+function holdTray(lift = 0) {        // tray in both of my hands at the bottom of the frame
+  myTray.visible = true;
+  myTray.scale.setScalar(0.62);
+  myTray.position.set(0, -0.215 + lift, -0.5); myTray.rotation.set(0.95, 0, 0);
+  hand.group.visible = hand2.group.visible = true;
+  setHand(hand, [0.14, -0.255 + lift, -0.43], [0.25, 0.2, 0.25]);
+  setHand(hand2, [-0.14, -0.255 + lift, -0.43], [0.25, -0.2, -0.25]);
+}
+
+window.renderAt = function (t) {
+  const blink = Math.sin(t * 2.3) > 0.965;
+  for (const ch of ALL) restPose(ch, blink);
+  sitPose(diner); diner.root.position.y = 0;
+  place(floor, [3.0, 0, 0.2, -0.6]);             // floor staff idles near the toppings when not in the cold open
+  place(custA, [-3.8, 0, -1.35, 0.4]); sitPose(custA);
+  place(custB, [0.6, 0, 2.45, 0.2]); sitPose(custB);
+  trayA.position.set(-3.75, 0.745, -0.6); trayA.rotation.y = 0;
+  trayB.position.set(0.6, 0.745, 3.05); trayB.rotation.y = 0;
+  hand.group.visible = hand2.group.visible = false; myTray.visible = false; tongs.visible = false; coin.visible = false; chop.visible = false;
+  myUdon.g.visible = false; myUdon.toppings.visible = false; myTemp.visible = false; spoon.visible = false;
+  bowlT.g.visible = false; tempT.visible = false; shelfItems[1].visible = true;
+  for (const s of steam) s.visible = false;
+  for (const n of noren) n.rotation.x = 0;
+  talk(chef, t, Math.sin(t * 0.8) > 0.6); talk(diner, t + 2, Math.sin(t * 1.2) > 0.4);
+
+  if (t < 3.0) {
+    // ---- COLD OPEN: you wait at an empty table, hand up. They all stare. ----
+    const k = seg(t, 0, 3.0);
+    camera.position.set(...lerp3(SEAT.p, [-1.42, 1.22, 1.9], k)); camera.lookAt(...SEAT.l);
+    hand.group.visible = true;
+    const up = 0.75 + 0.25 * seg(t, 0.0, 0.6);
+    setHand(hand, [0.085, lerp(-0.24, -0.11, up), -0.42], [1.05 * up, -0.35, 0.15 + Math.sin(t * 9) * 0.08]);
+    // floor staff stands right in front of you
+    place(floor, [FLOOR0[0] + 0.15 * (1 - seg(t, 0, 0.8)), 0, FLOOR0[2], FLOOR0[3]]);
+    talk(floor, t, t > 0.15 && t < 2.6);
+    if (t > 0.0) { floor.armR.shoulder.rotation.set(-0.95, 0, 0.55); floor.armR.elbow.rotation.set(-0.4, 0, 0); floor.armR.hand.rotation.y = 0; }   // points to the counter
+    // customers with trays stop and stare
+    place(custA, CUSTA0); custA.root.position.y = 0; carry(custA, trayA); custA.setMood(t > 0.6 ? 'surprised' : 'smile', blink);
+    place(custB, CUSTB0); custB.root.position.y = 0; carry(custB, trayB); custB.setMood(t > 0.8 ? 'surprised' : 'smile', blink);
+    for (const ch of [custA, custB]) for (const L of [ch.legL, ch.legR]) { L.hip.rotation.x = 0; L.knee.rotation.x = 0; }
+    custA.headRig.rotation.y = -0.25 * seg(t, 0.3, 0.8); custB.headRig.rotation.y = 0.25 * seg(t, 0.4, 0.9);
+  } else if (t < 8.0) {
+    // ---- SHOP FRONT: push in to the SELF-SERVICE sign ----
+    cam(OUT0, OUT1, seg(t, 5.2, 7.6));
+    for (const [i, n] of noren.entries()) n.rotation.x = Math.sin(t * 1.6 + i) * 0.05;
+  } else if (t < 10.5) {
+    // ---- WALK IN, take a tray (step 1) ----
+    if (t < 8.9) cam(OUT1, DOOR, seg(t, 8.0, 8.9));
+    else cam(DOOR, TRAYS, seg(t, 8.9, 9.6));
+    for (const [i, n] of noren.entries()) n.rotation.x = -seg(t, 8.5, 8.9) * 0.9 * (1 - seg(t, 9.1, 9.7));
+    if (t > 9.6) {
+      const g = seg(t, 9.7, 10.3);
+      holdTray(-0.12 * (1 - g));
+    }
+    if (t > 9.0) { cashier.headRig.rotation.y = 0.5; talk(cashier, t, t > 9.0 && t < 10.4); }
+  } else if (t < 14.0) {
+    // ---- ORDER: chef puts kake udon on your tray (step 2) ----
+    cam(TRAYS, ORDER, seg(t, 10.5, 11.2));
+    holdTray();
+    const give = seg(t, 11.6, 12.4), drop = seg(t, 12.4, 12.9);
+    offerBoth(chef, Math.max(0.15, give));
+    talk(chef, t, t > 11.4 && t < 13.2);
+    if (t > 11.5 && t < 12.9) {
+      bowlT.g.visible = true; bowlT.toppings.visible = false;
+      const cp = new THREE.Vector3(); chef.armR.hand.getWorldPosition(cp);
+      const tw = new THREE.Vector3(0, -0.3, -0.55); camera.localToWorld(tw);
+      bowlT.g.position.set(...lerp3([-2.25, 0.98 + 0.05 * give, CZ - 0.25], [tw.x, tw.y + 0.05, tw.z], drop));
+    }
+    if (t >= 12.9) myUdon.g.visible = true;
+  } else if (t < 17.0) {
+    // ---- TEMPURA: tongs, one shrimp tempura (step 3) ----
+    cam(ORDER, TEMPU, seg(t, 14.0, 14.7));
+    holdTray(); myUdon.g.visible = true;
+    hand.group.visible = true; hand2.group.visible = true;
+    const reach = seg(t, 14.8, 15.4), back = seg(t, 15.7, 16.3);
+    tongs.visible = t < 16.4;
+    const tp = lerp3([0.16, -0.22, -0.5], [0.02, -0.12, -0.62], reach * (1 - back));
+    tongs.position.set(...tp); tongs.rotation.set(-0.9, 0.1, 0);
+    setHand(hand, [tp[0] + 0.05, tp[1] - 0.05, tp[2] + 0.12], [-0.2, 0, 0.3]);
+    if (t > 15.4) shelfItems[1].visible = false;
+    if (t > 15.4 && t < 16.3) { tempT.visible = true; tempT.children[0].visible = false; const w = new THREE.Vector3(tp[0], tp[1] - 0.03, tp[2] - 0.12); camera.localToWorld(w); tempT.position.copy(w); }
+    if (t >= 16.3) myTemp.visible = true;
+  } else if (t < 20.0) {
+    // ---- PAY ¥550 (step 4) ----
+    cam(TEMPU, PAY, seg(t, 17.0, 17.7));
+    holdTray(); myUdon.g.visible = true; myTemp.visible = true;
+    talk(cashier, t, t > 17.7 && t < 19.2);
+    if (t > 18.4) {
+      const g = seg(t, 18.4, 19.0);
+      coin.visible = t < 19.3; coin.position.set(lerp(0.15, 0.05, g), lerp(-0.16, -0.05, g), lerp(-0.45, -0.75, g)); coin.rotation.set(0.6, 0.2, 0);
+      setHand(hand, [coin.position.x + 0.05, coin.position.y - 0.04, coin.position.z + 0.12], [-0.25, 0, 0.3]);
+      offerBoth(cashier, g * 0.8);
+    }
+  } else if (t < 23.0) {
+    // ---- FREE TOPPINGS: negi + tenkasu (step 5) ----
+    cam(PAY, TOPS, seg(t, 20.0, 20.8));
+    holdTray(); myUdon.g.visible = true; myTemp.visible = true;
+    const s = seg(t, 21.0, 21.5), b = seg(t, 22.0, 22.5);
+    spoon.visible = t > 20.9 && t < 22.6;
+    const sw = new THREE.Vector3(lerp(0.0, -0.06, s), lerp(-0.12, -0.2, s) + Math.sin(t * 18) * 0.004 * s, -0.55); camera.localToWorld(sw);
+    spoon.position.copy(sw); spoon.quaternion.copy(camera.quaternion); spoon.rotateX(0.6);
+    if (t > 21.5) myUdon.toppings.visible = true;
+    floor.root.rotation.y = -0.4; restPose(floor, blink); floor.setMood('smile', blink);
+  } else if (t < 26.0) {
+    // ---- EAT: chopsticks lift the noodles ----
+    cam({ p: [-1.5, 1.32, T1[1] + 0.85], l: EAT.l }, EAT, seg(t, 23.0, 23.8));   // cut to the table, then settle in
+    bowlT.g.visible = true; bowlT.toppings.visible = true; bowlT.g.position.set(-1.5, 0.745, T1[1] + 0.18);
+    tempT.visible = true; tempT.children[0].visible = true; tempT.position.set(-1.3, 0.745, T1[1] + 0.26);
+    chop.visible = true;
+    const l = seg(t, 23.9, 24.6) * (1 - seg(t, 25.4, 25.9));
+    chop.position.set(-1.5, 0.84 + l * 0.2, T1[1] + 0.2 + l * 0.1); chop.rotation.set(-0.5 + l * 0.2, 0.2, 0.1);
+    lift.visible = l > 0.05;
+    for (const s of steam) s.visible = false;
+  } else if (t < 28.5) {
+    // ---- RETURN THE TRAY (step 6) ----
+    cam(EAT, RET, seg(t, 26.0, 26.8));
+    const put = seg(t, 27.0, 27.6);
+    holdTray(-0.05 * put); myTray.position.z = -0.55 - 0.25 * put; myUdon.g.visible = true; myTemp.visible = true; myTemp.children[1].visible = false; myTemp.children[2].visible = false;
+    if (t > 27.7) { myTray.visible = false; hand.group.visible = hand2.group.visible = false; }
+    place(floor, [4.6, 0, 2.2, -1.9]);   // 3/4 toward camera, beside the return shelf
+    if (t > 26.8) { bow(floor, seg(t, 27.6, 28.0)); talk(floor, t, t > 26.9 && t < 28.3); }
+  } else {
+    // ---- BEAUTY SHOT: back out to the shop front, steam rising ----
+    cam(BEAUTY0, BEAUTY1, seg(t, 28.5, 31.0));
+    for (const [i, n] of noren.entries()) n.rotation.x = Math.sin(t * 1.6 + i) * 0.06;
+    steam.forEach((s, i) => { s.visible = true; const ph = (t * 0.35 + i / steam.length) % 1; s.position.set(2.6 + Math.sin(i) * 0.2, 3.9 + ph * 1.8, FZ + 0.3); s.scale.setScalar(0.6 + ph * 1.6); s.material.opacity = 0.32 * (1 - ph); });
+  }
+  renderer.render(scene, camera);
+};
+
+const head = (ch, dy = 1.6) => { const v = new THREE.Vector3(); ch.root.getWorldPosition(v); v.y += dy; v.project(camera); return [Math.round((v.x + 1) / 2 * 1080), Math.round((1 - v.y) / 2 * 1920)]; };
+window.__heads = () => ({ floor: head(floor), chef: head(chef), cashier: head(cashier), custA: head(custA), custB: head(custB) });
+window.renderAt(0);
+window.__READY = true;
+</script>
+</body>
+</html>
