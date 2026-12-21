@@ -153,3 +153,12 @@ Ep14 detail at ~1 day:
 - **Fallback only:** gpu_tts.py (VOICEVOX ja / Piper en) runs if edge-tts throws. No VOICEVOX credit needed while edge-tts works.
 - Write Japanese NPC "tts" in kana when a reading is ambiguous (e.g. おとおしだいです).
 - Ep16 re-rendered with Nanami / Keita / Ava; caption back to the 3-line version without the credit line.
+
+## Insights check 2026-12-21 (Ep16 izakaya お通し, posted 09:47)
+- IG: 1,269 views / 1,103 reach, avg watch 13s (of 31s), 15 likes, 6 saves, 2 shares, **0 comments**, 3 follows.
+  Curve: 68 (15m) -> 365 (1h) -> 1,189 (1h30) -> 1,256 (1h45) -> 1,260 (2h), then flat.
+  Meta's "usual range" band at 2h: P25 ~200, P75 ~1,255, so Ep16 sits at the TOP of the channel's normal range, not below it.
+- FB: 200 views / 191 viewers, avg watch **4s**, 13 min total. FB viewers swipe away almost at once.
+- Pattern again (Ep14/15/16): IG gives a ~1.1-1.3K test pool in the first 90 min, then stops unless shares/saves are high.
+  Ep16 shares+saves = 8 / 1,103 reach = 0.7%. The "Comment 代" CTA got 0 comments.
+- Next: the lever is sending/sharing (a reason to tag a friend), and a FB-specific first frame.
