@@ -828,7 +828,7 @@ def draw_v3_slide(im, d, sl, ts):
             n = len(parts)
             for k, pt in enumerate(parts):
                 tx = W // 2 + (k - (n - 1) / 2) * 470 * sp
-                ksz = 230 if len(pt["k"]) == 1 else 170
+                ksz = {1: 230, 2: 170}.get(len(pt["k"]), 128)  # 3+ kana/kanji must not touch the "+"
                 draw_centered_mixed(d, int(tx), 660, pt["k"], fnt(FONT_EN_BOLD, ksz), fnt(FONT_JP_BOLD, ksz),
                                     (255, 214, 16) if k == sl.get("hi", -1) else CREAM)
                 la = _ease((ts - 1.3 - 0.35 * k) / 0.3)

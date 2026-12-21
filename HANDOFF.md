@@ -131,3 +131,8 @@ Ep14 detail at ~1 day:
 - `setup.ps1` downloads the two Piper models into `assets/tts/` (ignored by git); requirements gained
   onnxruntime-directml, phonemizer, espeakng-loader.
 - Ep15 has two builds: `ep15_ramen_ticket` (posted 19/12) and `ep15_express_local` (built, not posted, backlog).
+
+- **Ep16 izakaya お通し代 (2026-12-21, V3, 31.4s, GPU voice):** cold open = bill in hand showing お通し×2 ¥1,000 with the
+  edamame dish, staff + friend reacting (food + money in frame 1, per the Ep15 lesson). Street at dusk, A-board sign
+  お通し代 お一人様 ¥500, walk in through the 居酒屋 noren, otoshi served, kanpai, KANJI BREAKDOWN (お通し + 代, family
+  席代 / 電気代 / 食事代), hanko end card 代 No.16. Not posted yet.

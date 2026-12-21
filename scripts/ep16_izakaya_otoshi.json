@@ -1,0 +1,240 @@
+{
+  "id": "ep16",
+  "day": 16,
+  "status": "built",
+  "render_format": "v3",
+  "stakes": "high",
+  "title": "Japan Izakaya Rule: the お通し (otoshi) table charge",
+  "title_vi": "Quy tắc quán nhậu Nhật: お通し, món khai vị tính tiền theo đầu người",
+  "output_name": "ep16_izakaya_otoshi_pov3d",
+  "scene_html": "pov3d_scenes/ep16_izakaya_otoshi.html",
+  "location": {
+    "venue": "Izakaya at dusk (street + one 10m x 10.2m room, ceiling 3.6m)",
+    "layout": "Street with red lanterns and an A-board sign at the door, noren 居酒屋, wooden room with menu plaques, POV seated at a table with a friend; staff (f_bun, indigo clerk outfit) serves the otoshi."
+  },
+  "kanji": {
+    "word": "お通し代",
+    "focus": "代",
+    "meaning": "charge / fee"
+  },
+  "facts_checked": "Most izakaya in Japan serve お通し (otoshi, called 突き出し in Kansai): a small starter brought to every guest when seated, charged per person (often ¥300-600) as a table/seat charge. It is customary and usually cannot be refused; some shops list it on the menu or at the door as お通し代. Prices in the video are illustrative.",
+  "v2": {
+    "duration": 31.4,
+    "pov_label": "POV: your first izakaya in Japan",
+    "music_stop": 0.3,
+    "wrong_stamp": 1.15,
+    "wrong_stamp_scale": 0.7,
+    "wrong_stamp_x": 330,
+    "wrong_stamp_y": 1360,
+    "rewind": [
+      2.6,
+      3.5
+    ],
+    "right_stamp": 15.6,
+    "right_stamp_end": 17.6,
+    "right_stamp_scale": 0.78,
+    "right_stamp_x": 330,
+    "right_stamp_y": 1330,
+    "callouts": [
+      {
+        "t0": 5.8,
+        "t1": 8.3,
+        "text": "お通し代 = TABLE CHARGE · ¥500 / person",
+        "y": 560
+      }
+    ],
+    "bubbles": [
+      {
+        "t0": 0.0,
+        "t1": 2.5,
+        "jp": "お通し代です！",
+        "en": "That's the otoshi charge!",
+        "voice": "amy",
+        "tts": "That's the otoshi charge!",
+        "rate": "+10%",
+        "cx": 640,
+        "cy": 480,
+        "tail": "down",
+        "max_w": 600
+      },
+      {
+        "t0": 9.4,
+        "t1": 10.9,
+        "jp": "いらっしゃいませ！",
+        "en": "Welcome in!",
+        "voice": "amy",
+        "tts": "Welcome in!",
+        "rate": "+8%",
+        "cx": 640,
+        "cy": 480,
+        "tail": "down",
+        "max_w": 600
+      },
+      {
+        "t0": 12.1,
+        "t1": 14.3,
+        "jp": "お通しです",
+        "en": "Your otoshi, with your seat!",
+        "voice": "amy",
+        "tts": "Your otoshi, with your seat!",
+        "rate": "+8%",
+        "cx": 640,
+        "cy": 480,
+        "tail": "down",
+        "max_w": 680
+      },
+      {
+        "t0": 15.4,
+        "t1": 17.2,
+        "jp": "乾杯！",
+        "en": "Cheers!",
+        "voice": "ryan",
+        "tts": "Kanpai! Cheers!",
+        "rate": "+4%",
+        "cx": 330,
+        "cy": 600,
+        "tail": "down",
+        "max_w": 440
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0.05,
+        "name": "crowd_gasp",
+        "gain": 0.4
+      },
+      {
+        "t": 0.3,
+        "name": "record_scratch",
+        "gain": 0.5
+      },
+      {
+        "t": 6.0,
+        "name": "ding",
+        "gain": 0.5
+      },
+      {
+        "t": 9.3,
+        "name": "shop_bell",
+        "gain": 0.55
+      },
+      {
+        "t": 9.7,
+        "name": "wood_step",
+        "gain": 0.5
+      },
+      {
+        "t": 10.3,
+        "name": "wood_step",
+        "gain": 0.5
+      },
+      {
+        "t": 12.8,
+        "name": "pop",
+        "gain": 0.5
+      },
+      {
+        "t": 15.35,
+        "name": "happy_ding",
+        "gain": 0.6
+      },
+      {
+        "t": 17.6,
+        "name": "whoosh",
+        "gain": 0.4
+      },
+      {
+        "t": 19.2,
+        "name": "pop",
+        "gain": 0.5
+      },
+      {
+        "t": 28.0,
+        "name": "stamp_slam",
+        "gain": 0.75
+      }
+    ],
+    "explainer": {
+      "t0": 19.2,
+      "t1": 28.0,
+      "tag": "K16",
+      "word": "お通し代",
+      "romaji": "otōshi-dai · table charge",
+      "slides": [
+        {
+          "t0": 19.2,
+          "t1": 23.6,
+          "type": "split",
+          "word": "お通し代",
+          "hi": 1,
+          "parts": [
+            {
+              "k": "お通し",
+              "r": "otōshi",
+              "m": "STARTER DISH"
+            },
+            {
+              "k": "代",
+              "r": "dai",
+              "m": "CHARGE"
+            }
+          ],
+          "result": "= TABLE CHARGE, per person"
+        },
+        {
+          "t0": 23.6,
+          "t1": 28.0,
+          "type": "family",
+          "k": "代",
+          "title": "代 = CHARGE, on every bill",
+          "items": [
+            [
+              "席代",
+              "seki-dai",
+              "SEAT CHARGE"
+            ],
+            [
+              "電気代",
+              "denki-dai",
+              "ELECTRIC BILL"
+            ],
+            [
+              "食事代",
+              "shokuji-dai",
+              "MEAL COST"
+            ]
+          ]
+        }
+      ]
+    },
+    "narration": [
+      {
+        "t0": 19.4,
+        "voice": "ryan",
+        "rate": "+10%",
+        "text": "Otoshi dai. Otoshi: a small starter. Dai: charge."
+      },
+      {
+        "t0": 23.8,
+        "voice": "ryan",
+        "rate": "+10%",
+        "text": "Dai is on every bill: seats, electricity, meals."
+      }
+    ],
+    "end_card": {
+      "t0": 28.0,
+      "kanji": "代",
+      "no": 16,
+      "meaning": "CHARGE",
+      "cta": "Comment 代 to collect it"
+    }
+  },
+  "caption": {
+    "en": "Free snack at a Japanese izakaya? Check the bill 😳🍺\nPOV: you never ordered it, and the bill says お通し ¥500 × 2.\n#japantravel #firsttimeinjapan #izakaya #kanji #learnjapanese",
+    "caption_fb": "Free snack at a Japanese izakaya? Check the bill 😳🍺\nPOV: you never ordered it, and the bill says お通し ¥500 × 2.\n#japantravel #firsttimeinjapan #izakaya #kanji #learnjapanese",
+    "pinned_comment": "お通し (otoshi) = the small starter that comes with your seat, usually ¥300–600 per person. Not a scam, it's the table charge. Would you pay it? 👇",
+    "vi_explanation": "Dòng 1: Món ăn vặt miễn phí ở quán nhậu Nhật? Xem hoá đơn đi. Dòng 2: POV: bạn đâu có gọi món đó, mà hoá đơn ghi お通し 500 yên × 2. Bình luận ghim: お通し là món khai vị nhỏ đi kèm chỗ ngồi, thường 300–600 yên mỗi người. Không phải lừa đảo, đó là phí bàn. Bạn có chịu trả không?",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}
