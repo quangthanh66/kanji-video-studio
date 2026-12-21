@@ -30,11 +30,11 @@ import threading
 import wave
 from pathlib import Path
 
-import edge_tts
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
+from gpu_tts import synth_gpu_voice, synth_gpu_voice_words
 from sfx_gen import ensure_all_sfx
 
 W, H = 1080, 1920
@@ -492,14 +492,7 @@ def synth_narration(line: str, ep: dict, narrator: str, rate: str, out_wav: Path
 
 
 def synth_voice(text, voice, rate, out_wav: Path):
-    mp3 = out_wav.with_suffix(".mp3")
-    asyncio.run(_gen_tts(text, voice, rate, mp3))
-    subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", str(SR), "-ac", "1", str(out_wav)],
-        check=True,
-    )
-    with wave.open(str(out_wav), "rb") as wf:
-        return wf.getnframes() / wf.getframerate()
+    return synth_gpu_voice(text, voice, rate, out_wav)
 
 
 def map_ep3_scene_time(t: float, tl: dict, total_dur: float) -> float:
@@ -778,27 +771,8 @@ OK_GREEN = (46, 158, 91)
 NG_RED = (214, 40, 40)
 
 
-async def _gen_tts_words(text, voice, rate, out_mp3):
-    comm = edge_tts.Communicate(text, voice=voice, rate=rate, boundary="WordBoundary")
-    words = []
-    with open(out_mp3, "wb") as f:
-        async for ch in comm.stream():
-            if ch["type"] == "audio":
-                f.write(ch["data"])
-            elif ch["type"] == "WordBoundary":
-                words.append((ch["offset"] / 1e7, ch["duration"] / 1e7, ch["text"]))
-    return words
-
-
 def synth_voice_words(text, voice, rate, out_wav: Path):
-    mp3 = out_wav.with_suffix(".mp3")
-    words = asyncio.run(_gen_tts_words(text, voice, rate, mp3))
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(mp3), "-ar", str(SR), "-ac", "1", str(out_wav)], check=True)
-    with wave.open(str(out_wav), "rb") as wf:
-        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
-        loud = np.nonzero(np.abs(pcm) > 0.02)[0]
-        dur = (loud[-1] + 1) / wf.getframerate() if len(loud) else wf.getnframes() / wf.getframerate()
-    return dur, words
+    return synth_gpu_voice_words(text, voice, rate, out_wav)
 
 
 def _ease(x):
@@ -823,18 +797,22 @@ def draw_v3_bg(im, color=NAVY):
 
 
 def draw_v3_header(d, ex):
-    """Ticket-stub header: red hanko tag 'K14' + kanji + romaji (our own design)."""
+    """Ticket-stub header: red tag + topic title + subtitle + brand."""
     y0, y1 = 300, 420
     draw_card(d, (90, y0, W - 120, y1), fill=CREAM, radius=18, border=None, shadow=0)
-    # perforation line of a ticket stub
     for y in range(y0 + 12, y1 - 8, 16):
         d.ellipse([268, y, 276, y + 8], fill=NAVY)
     d.rounded_rectangle([112, y0 + 18, 250, y1 - 18], radius=12, fill=HANKO)
     draw_centered_mixed(d, 181, (y0 + y1) // 2, ex["tag"], fnt(FONT_EN_BOLD, 44), fnt(FONT_JP_BOLD, 44), WHITE)
-    d.text((300, y0 + 16), ex["word"], font=fnt(FONT_JP_BOLD, 52), fill=NAVY)
-    d.text((302, y0 + 78), ex["romaji"].upper(), font=fnt(FONT_EN_BOLD, 26), fill=(90, 102, 120))
-    d.text((W - 330, y0 + 30), "KANJI CRACK", font=fnt(FONT_EN_BOLD, 26), fill=HANKO)
-    d.text((W - 330, y0 + 66), "カンジ・クラック", font=fnt(FONT_JP_BOLD, 22), fill=(110, 122, 140))
+    title_txt = ex["word"]
+    fe_t = fnt(FONT_EN_BOLD, 44 if len(title_txt) > 8 else 52)
+    fj_t = fnt(FONT_JP_BOLD, 44 if len(title_txt) > 8 else 52)
+    d.text((300, y0 + 18), title_txt, font=fj_t if any(is_jp(c) for c in title_txt) else fe_t, fill=NAVY)
+    d.text((302, y0 + 78), ex["romaji"].upper(), font=fnt(FONT_EN_BOLD, 24), fill=(90, 102, 120))
+    brand = ex.get("brand", "KANJI CRACK")
+    brand_sub = ex.get("brand_sub", "カンジ・クラック")
+    d.text((W - 340, y0 + 30), brand, font=fnt(FONT_EN_BOLD, 25), fill=HANKO)
+    d.text((W - 340, y0 + 66), brand_sub, font=fnt(FONT_JP_BOLD, 22), fill=(110, 122, 140))
 
 
 def draw_v3_slide(im, d, sl, ts):
@@ -909,6 +887,48 @@ def draw_v3_slide(im, d, sl, ts):
                 d.text((x0 + 36 + pre, y - 52), hk, font=fnt(FONT_JP_BOLD, 84), fill=HANKO)
             d.text((x0 + 420, y - 44), en, font=fnt(FONT_EN_BOLD, 40), fill=NAVY)
             d.text((x0 + 420, y + 6), rj, font=fnt(FONT_EN_BOLD, 30), fill=(90, 102, 120))
+    elif kind == "compare":
+        if sl.get("title"):
+            draw_centered_mixed(d, W // 2, 485, sl["title"], fnt(FONT_EN_BOLD, 42), fnt(FONT_JP_BOLD, 42), (255, 214, 16))
+        for k, side in enumerate(["left", "right"]):
+            c = sl[side]
+            a = _ease((ts - 0.35 * k) / 0.3)
+            if a <= 0:
+                continue
+            x0 = 96 + k * 452
+            x1 = x0 + 424
+            y0 = int(535 + (1 - a) * 55)
+            col = OK_GREEN if c.get("tone", "ok") == "ok" else NG_RED
+            draw_card(d, (x0, y0, x1, y0 + 505), fill=CREAM, radius=26, border=col, bw=10, shadow=0)
+            cxk = (x0 + x1) // 2
+            d.rounded_rectangle([x0 + 28, y0 + 26, x1 - 28, y0 + 106], radius=16, fill=col)
+            draw_centered_mixed(d, cxk, y0 + 66, c["badge"], fnt(FONT_EN_BOLD, 36), fnt(FONT_JP_BOLD, 36), WHITE)
+            draw_centered_mixed(d, cxk, y0 + 185, c["big"], fnt(FONT_EN_BOLD, 66), fnt(FONT_JP_BOLD, 74), NAVY)
+            for li, ln in enumerate(c.get("bullets", [])):
+                draw_centered_mixed(d, cxk, y0 + 285 + li * 62, ln, fnt(FONT_EN_BOLD, 32), fnt(FONT_JP_BOLD, 32), (55, 68, 86))
+        if sl.get("result"):
+            ra = _ease((ts - 1.2) / 0.3)
+            if ra > 0:
+                draw_card(d, (96, 1075, W - 108, 1165), fill=(255, 214, 16), radius=24, border=None, shadow=0)
+                draw_centered_mixed(d, W // 2 - 6, 1120, sl["result"], fnt(FONT_EN_BOLD, 38), fnt(FONT_JP_BOLD, 38), NAVY)
+    elif kind == "steps":
+        if sl.get("title"):
+            draw_centered_mixed(d, W // 2, 485, sl["title"], fnt(FONT_EN_BOLD, 42), fnt(FONT_JP_BOLD, 42), (255, 214, 16))
+        for k, item in enumerate(sl["items"]):
+            a = _ease((ts - 0.4 * k) / 0.3)
+            if a <= 0:
+                continue
+            y0 = 540 + k * 175
+            x0 = int(96 + (1 - a) * 70)
+            draw_card(d, (x0, y0, x0 + 868, y0 + 145), fill=CREAM, radius=24, border=None, shadow=0)
+            col = OK_GREEN if k == len(sl["items"]) - 1 else HANKO
+            d.rounded_rectangle([x0 + 24, y0 + 28, x0 + 122, y0 + 118], radius=16, fill=col)
+            draw_centered_mixed(d, x0 + 73, y0 + 73, f"0{k + 1}", fnt(FONT_EN_BOLD, 44), fnt(FONT_JP_BOLD, 44), WHITE)
+            d.text((x0 + 150, y0 + 24), item["head"], font=fnt(FONT_EN_BOLD, 38), fill=NAVY)
+            d.text((x0 + 150, y0 + 78), item["sub"], font=fnt(FONT_EN_BOLD, 28), fill=(80, 94, 114))
+        if sl.get("source"):
+            draw_card(d, (96, 1085, W - 116, 1155), fill=(26, 42, 74), radius=18, border=(72, 92, 130), bw=2, shadow=0)
+            draw_centered_mixed(d, W // 2 - 10, 1120, f"SOURCE  ·  {sl['source']}", fnt(FONT_EN_BOLD, 26), fnt(FONT_JP_BOLD, 26), (195, 210, 232))
 
 
 def draw_v3_subtitle(d, words, t_rel, max_w=840, cy=1290):
@@ -941,23 +961,26 @@ def draw_v3_subtitle(d, words, t_rel, max_w=840, cy=1290):
 def draw_v3_end_card(im, ec, ts):
     d = draw_v3_bg(im, CREAM)
     a = _ease(ts / 0.3)
-    # hanko seal (ours): rounded square, thick red ring, kanji in white
-    sz = int(360 * (1.25 - 0.25 * a))
+    sz = int(340 * (1.22 - 0.22 * a))
     seal = Image.new("RGBA", (sz + 40, sz + 40), (0, 0, 0, 0))
     sd = ImageDraw.Draw(seal)
     sd.rounded_rectangle([20, 20, sz + 20, sz + 20], radius=int(sz * 0.16), fill=HANKO + (255,))
     sd.rounded_rectangle([20 + sz * 0.07, 20 + sz * 0.07, sz + 20 - sz * 0.07, sz + 20 - sz * 0.07], radius=int(sz * 0.12), outline=CREAM + (255,), width=max(4, sz // 40))
-    draw_centered_mixed(sd, (sz + 40) // 2, (sz + 40) // 2, ec["kanji"], fnt(FONT_EN_BOLD, int(sz * 0.62)), fnt(FONT_JP_BOLD, int(sz * 0.62)), CREAM + (255,))
+    badge_txt = ec.get("badge", ec.get("kanji", "15"))
+    bsz = int(sz * (0.62 if len(badge_txt) <= 1 else (0.44 if len(badge_txt) == 2 else 0.30)))
+    draw_centered_mixed(sd, (sz + 40) // 2, (sz + 40) // 2, badge_txt, fnt(FONT_EN_BOLD, bsz), fnt(FONT_JP_BOLD, bsz), CREAM + (255,))
     seal = seal.rotate(-8, resample=Image.BICUBIC, expand=True)
     im.paste(seal, (W // 2 - seal.width // 2, 640 - seal.height // 2), seal)
     d = ImageDraw.Draw(im)
-    draw_centered_mixed(d, W // 2, 380, "KANJI CRACK", fnt(FONT_EN_BOLD, 64), fnt(FONT_JP_BOLD, 64), NAVY)
-    draw_centered_mixed(d, W // 2, 900, f"No. {ec['no']}  ·  {ec['meaning']}", fnt(FONT_EN_BOLD, 50), fnt(FONT_JP_BOLD, 50), NAVY)
-    draw_centered_mixed(d, W // 2, 975, "collect all 30 kanji seals", fnt(FONT_EN_BOLD, 38), fnt(FONT_JP_BOLD, 38), (90, 102, 120))
+    brand = ec.get("brand", "KANJI CRACK")
+    sub = ec.get("sub", "collect all 30 kanji seals")
+    draw_centered_mixed(d, W // 2, 380, brand, fnt(FONT_EN_BOLD, 62), fnt(FONT_JP_BOLD, 62), NAVY)
+    draw_centered_mixed(d, W // 2, 900, f"No. {ec['no']}  ·  {ec['meaning']}", fnt(FONT_EN_BOLD, 46), fnt(FONT_JP_BOLD, 46), NAVY)
+    draw_centered_mixed(d, W // 2, 975, sub, fnt(FONT_EN_BOLD, 36), fnt(FONT_JP_BOLD, 36), (90, 102, 120))
     b = _ease((ts - 0.5) / 0.3)
     if b > 0:
         cta = ec["cta"]
-        f1, f2 = fnt(FONT_EN_BOLD, 54), fnt(FONT_JP_BOLD, 54)
+        f1, f2 = fnt(FONT_EN_BOLD, 52), fnt(FONT_JP_BOLD, 52)
         cw = measure_mixed(d, cta, f1, f2)[0] + 100
         draw_card(d, (W // 2 - cw // 2, 1090, W // 2 + cw // 2, 1200), fill=NAVY, radius=55, border=None, shadow=0)
         draw_centered_mixed(d, W // 2, 1145, cta, f1, f2, WHITE)

@@ -123,3 +123,11 @@ Ep14 detail at ~1 day:
   The long V3 explainer is not the problem: people who start Ep14 stay longer than any other episode.
 - **Next:** keep V3's walkthrough, but the first frame must be food / money / a clear choice readable in 0.5s.
   Do not keep gpu_tts.py as is: it removes the Japanese voices (AGENTS.md bilingual standard).
+
+## Voice engine (owner decision 2026-12-21)
+- **Keep the local GPU voice** (`gpu_tts.py`, Piper ONNX on DirectML/CUDA). `render_pov3d.py` no longer calls edge-tts.
+- Only English voices exist (amy = female, ryan = male); `ja-JP-*` names map to them. NPC lines are therefore voiced in
+  English; Japanese stays on screen (bubble top line, signs, kanji explainer).
+- `setup.ps1` downloads the two Piper models into `assets/tts/` (ignored by git); requirements gained
+  onnxruntime-directml, phonemizer, espeakng-loader.
+- Ep15 has two builds: `ep15_ramen_ticket` (posted 19/12) and `ep15_express_local` (built, not posted, backlog).

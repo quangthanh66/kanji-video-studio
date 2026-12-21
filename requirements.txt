@@ -2,3 +2,6 @@ pillow
 numpy
 edge-tts
 playwright
+onnxruntime-directml; sys_platform == 'win32'
+phonemizer
+espeakng-loader

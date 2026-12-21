@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Japan Rules 3D POV — Ep 15: Ramen Ticket Machine (Style 3 Ep03 Aesthetic)</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #efebd8; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+import { makePovHand, restPose, gaspPose, talk, sitPose, smooth, lerp, lerp3, seg, JP_FONT, EN_FONT } from './v2_kit.js';
+
+// ============================================================
+// Exact Ep03 Warm Matte Style 3 Aesthetic (NO harsh outlines,
+// ONE single cohesive wooden Tokyo Ramen Shop, continuous 1-shot!)
+// ============================================================
+const W = window.innerWidth || 1080;
+const H = window.innerHeight || 1920;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H, false);
+renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+document.body.appendChild(renderer.domElement);
+
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+// Exact Ep03 japan_logic warm matte palette
+const PAL = {
+  bg: 0xefebd8,
+  plaster: 0xefebd8,
+  cedar: 0x8a6543,
+  darkWood: 0x5c3e26,
+  lightWood: 0xbe9763,
+  woodA: '#c49d68', woodB: '#b8905c', woodGroove: '#8f6b44',
+  shojiBg: '#f3eedc', shojiLine: '#7d5c3e',
+  redNoren: '#b54036', norenWhite: '#f4efe2',
+  lantern: 0xf4ecd2, lanternRed: 0xc94638, lanternEmissive: 0xd9a738,
+  rough: 0.86,
+};
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(PAL.bg);
+scene.fog = new THREE.Fog(PAL.bg, 16, 36);
+
+// Locked spacious 56-deg vertical FOV (same as Ep03)
+const camera = new THREE.PerspectiveCamera(56, W / H, 0.08, 60);
+scene.add(camera);
+
+// Warm Ep03 lighting rig
+scene.add(new THREE.HemisphereLight(0xfdfbf2, 0xc4b59d, 1.45));
+const warmSun = new THREE.DirectionalLight(0xfff4e0, 0.95);
+warmSun.position.set(3.5, 8.5, 5.5);
+warmSun.castShadow = true;
+warmSun.shadow.mapSize.set(2048, 2048);
+Object.assign(warmSun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 0.5, far: 25 });
+scene.add(warmSun);
+
+const lanternL = new THREE.PointLight(PAL.lanternEmissive, 0.95, 14);
+lanternL.position.set(-2.5, 2.95, 1.2); scene.add(lanternL);
+const lanternR = new THREE.PointLight(PAL.lanternEmissive, 0.95, 14);
+lanternR.position.set(2.5, 2.95, 1.2); scene.add(lanternR);
+const counterGlow = new THREE.PointLight(0xf6e6c2, 0.9, 12);
+counterGlow.position.set(0, 2.7, -1.8); scene.add(counterGlow);
+
+// Helpers
+const M = (o) => new THREE.MeshStandardMaterial(Object.assign({ roughness: PAL.rough }, o));
+function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
+function tex(c, rx, ry) {
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = maxAniso;
+  t.colorSpace = THREE.SRGBColorSpace;
+  if (rx) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rx, ry || rx); }
+  return t;
+}
+function box(w, h, d, mat, x, y, z, shadow = true, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true; parent.add(m); return m;
+}
+function plane(w, h, mat, x, y, z, rx = 0, ry = 0, parent = scene) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+  m.position.set(x, y, z); m.rotation.set(rx, ry, 0); m.receiveShadow = true; parent.add(m); return m;
+}
+
+// ============================================================
+// 1. SPACIOUS WOODEN RAMEN SHOP (9.2m wide x 10.5m deep x 3.8m high)
+// ============================================================
+function makeWoodFloorTex() {
+  const [c, x] = canvas(512, 512);
+  x.fillStyle = PAL.woodA; x.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 8; i++) {
+    x.fillStyle = i % 2 === 0 ? PAL.woodA : PAL.woodB;
+    x.fillRect(i * 64, 0, 62, 512);
+    x.fillStyle = PAL.woodGroove;
+    x.fillRect(i * 64 + 62, 0, 2, 512);
+  }
+  return tex(c, 8, 10);
+}
+function makeShojiTex() {
+  const [c, x] = canvas(512, 512);
+  x.fillStyle = PAL.shojiBg; x.fillRect(0, 0, 512, 512);
+  x.strokeStyle = PAL.shojiLine; x.lineWidth = 10;
+  for (let i = 0; i <= 512; i += 128) {
+    x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 512); x.stroke();
+    x.beginPath(); x.moveTo(0, i); x.lineTo(512, i); x.stroke();
+  }
+  return tex(c, 5, 2);
+}
+
+const cedarMat = M({ color: PAL.cedar });
+const darkWoodMat = M({ color: PAL.darkWood });
+const lightWoodMat = M({ color: PAL.lightWood, roughness: 0.72 });
+const plasterMat = M({ color: PAL.plaster, roughness: 0.92 });
+
+// Floor & ceiling
+plane(9.4, 11.0, M({ map: makeWoodFloorTex(), roughness: 0.8 }), 0, 0, 0.5, -Math.PI / 2);
+plane(9.4, 11.0, M({ color: 0xe6dcc4, roughness: 0.95 }), 0, 3.85, 0.5, Math.PI / 2);
+// Ceiling cedar beams
+for (let z = -3.8; z <= 4.5; z += 1.65) {
+  box(9.2, 0.16, 0.18, cedarMat, 0, 3.75, z, false);
+}
+
+// Back wall (z = -4.3), Left wall (x = -4.6), Right wall (x = 4.6), Entrance wall behind (z = 5.6)
+box(9.4, 3.9, 0.2, plasterMat, 0, 1.95, -4.3, false);
+box(0.2, 3.9, 11.0, plasterMat, -4.6, 1.95, 0.5, false);
+box(0.2, 3.9, 11.0, plasterMat, 4.6, 1.95, 0.5, false);
+box(9.4, 3.9, 0.2, plasterMat, 0, 1.95, 5.6, false);
+
+// Wainscoting wood trim + shoji accents on side walls (classic Ep03 detail)
+box(9.2, 1.05, 0.24, cedarMat, 0, 0.525, -4.26, false);
+box(0.24, 1.05, 10.6, cedarMat, -4.55, 0.525, 0.5, false);
+box(0.24, 1.05, 10.6, cedarMat, 4.55, 0.525, 0.5, false);
+plane(5.2, 2.0, M({ map: makeShojiTex(), roughness: 0.9 }), 4.46, 2.25, -0.5, 0, -Math.PI / 2);
+// Vertical cedar posts
+for (const px of [-4.45, -2.2, 2.2, 4.45]) box(0.18, 3.85, 0.18, cedarMat, px, 1.92, -4.18, false);
+for (const pz of [-2.4, 0.2, 2.8]) {
+  box(0.18, 3.85, 0.18, cedarMat, -4.45, 1.92, pz, false);
+  box(0.18, 3.85, 0.18, cedarMat, 4.45, 1.92, pz, false);
+}
+
+// Hanging glowing Japanese paper lanterns (Ep03 signature!)
+function makeLantern(x, y, z, colHex, kanji) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const [c, ctx] = canvas(256, 256);
+  ctx.fillStyle = colHex; ctx.fillRect(0, 0, 256, 256);
+  ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 4;
+  for (let i = 32; i < 256; i += 32) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(256, i); ctx.stroke(); }
+  ctx.fillStyle = '#2b1d12'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = `bold 110px ${JP_FONT}`; ctx.fillText(kanji, 128, 134);
+  const t = tex(c);
+  const body = new THREE.Mesh(
+    new THREE.SphereGeometry(0.26, 20, 16),
+    new THREE.MeshStandardMaterial({ map: t, emissive: 0xf4c56a, emissiveMap: t, emissiveIntensity: 0.45, roughness: 0.75 })
+  );
+  body.scale.set(1, 1.32, 1); g.add(body);
+  box(0.22, 0.05, 0.22, darkWoodMat, 0, 0.34, 0, false, g);
+  box(0.22, 0.05, 0.22, darkWoodMat, 0, -0.34, 0, false, g);
+  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.9, 6), darkWoodMat);
+  cord.position.y = 0.75; g.add(cord);
+  scene.add(g);
+}
+makeLantern(-2.6, 2.95, 0.3, '#f6ebd0', '麺');
+makeLantern(0.0, 3.05, -0.4, '#e36352', '拉');
+makeLantern(2.6, 2.95, 0.3, '#f6ebd0', '麺');
+
+// ============================================================
+// 2. RAMEN COUNTER, KITCHEN, NOREN & WOODEN MENU TAGS (center z = -1.7)
+// ============================================================
+// Main counter (flat 0.72m top -> Style 3 chef torso & arms fully visible!)
+box(5.6, 0.70, 0.74, cedarMat, 0, 0.35, -1.75);
+box(5.72, 0.06, 0.86, lightWoodMat, 0, 0.72, -1.75);
+
+// Red Noren curtain hanging above the kitchen pass (z = -2.05, y = 2.65)
+function makeNorenPanelTex(ch) {
+  const [c, x] = canvas(256, 320);
+  x.fillStyle = PAL.redNoren; x.fillRect(0, 0, 256, 320);
+  x.strokeStyle = 'rgba(244,239,226,0.35)'; x.lineWidth = 10; x.strokeRect(14, 14, 228, 292);
+  x.fillStyle = PAL.norenWhite; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 148px ${JP_FONT}`; x.fillText(ch, 128, 168);
+  return tex(c);
+}
+const norenChars = ['ら', 'ー', 'め', 'ん', '屋'];
+box(5.6, 0.06, 0.06, darkWoodMat, 0, 3.12, -2.05, false);
+for (let i = 0; i < norenChars.length; i++) {
+  const nx = -2.1 + i * 1.05;
+  box(0.92, 0.78, 0.03, M({ map: makeNorenPanelTex(norenChars[i]), roughness: 0.9 }), nx, 2.72, -2.05, false);
+}
+
+// Hanging wooden menu plaques on back kitchen wall (z = -4.12)
+function makeMenuPlaqueTex(jp, en, price) {
+  const [c, x] = canvas(220, 460);
+  x.fillStyle = '#e7d3ad'; x.fillRect(0, 0, 220, 460);
+  x.strokeStyle = '#6b4728'; x.lineWidth = 14; x.strokeRect(7, 7, 206, 446);
+  x.fillStyle = '#2a1d13'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 66px ${JP_FONT}`;
+  for (let i = 0; i < jp.length; i++) x.fillText(jp[i], 110, 82 + i * 74);
+  x.fillStyle = '#9c2c24'; x.font = `bold 34px ${EN_FONT}`; x.fillText(en, 110, 345);
+  x.fillStyle = '#2a1d13'; x.font = `bold 36px ${EN_FONT}`; x.fillText(price, 110, 405);
+  return tex(c);
+}
+const menuItems = [
+  ['豚骨', 'TONKOTSU', '¥950'],
+  ['醤油', 'SHOYU', '¥900'],
+  ['味噌', 'MISO', '¥950'],
+  ['味玉', 'EGG', '¥150'],
+  ['餃子', 'GYOZA', '¥400'],
+];
+for (let i = 0; i < menuItems.length; i++) {
+  const mx = -2.0 + i * 1.0;
+  box(0.62, 1.25, 0.04, M({ map: makeMenuPlaqueTex(...menuItems[i]) }), mx, 2.48, -4.12, false);
+}
+
+// Kitchen counter props behind chef (big stainless soup pot + stacked bowls)
+const metalMat = M({ color: 0xcbd2d9, metalness: 0.45, roughness: 0.35 });
+const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.26, 0.44, 24), metalMat);
+pot.position.set(1.35, 0.96, -3.55); scene.add(pot);
+box(4.8, 0.74, 0.72, cedarMat, 0, 0.37, -3.65);
+
+// Wooden stools in front of counter
+function makeStool(x, z) {
+  const g = new THREE.Group(); g.position.set(x, 0, z);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.21, 0.06, 20), lightWoodMat);
+  top.position.y = 0.46; top.castShadow = true; g.add(top);
+  for (const [lx, lz] of [[-0.12, -0.12], [0.12, -0.12], [-0.12, 0.12], [0.12, 0.12]]) {
+    box(0.05, 0.46, 0.05, cedarMat, lx, 0.23, lz, true, g);
+  }
+  scene.add(g);
+}
+for (const sx of [-1.75, 0.0, 1.75]) makeStool(sx, -0.95);
+
+// Detailed 3D Ramen Bowl helper
+function makeRamenBowl() {
+  const g = new THREE.Group();
+  const bowlOuter = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.165, 0.095, 0.11, 28),
+    M({ color: 0x262930, roughness: 0.35 })
+  );
+  bowlOuter.position.y = 0.055; bowlOuter.castShadow = true; g.add(bowlOuter);
+  // Red rim accent
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.164, 0.008, 8, 28), M({ color: 0xc93b32, roughness: 0.4 }));
+  rim.rotation.x = Math.PI / 2; rim.position.y = 0.11; g.add(rim);
+  // Rich creamy Tonkotsu broth
+  const broth = new THREE.Mesh(new THREE.CylinderGeometry(0.152, 0.152, 0.01, 24), M({ color: 0xe6c385, roughness: 0.25 }));
+  broth.position.y = 0.095; g.add(broth);
+  // Chashu pork slices
+  for (let i = 0; i < 2; i++) {
+    const pork = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.014, 16), M({ color: 0xa6633c, roughness: 0.6 }));
+    pork.position.set(-0.045 + i * 0.05, 0.104, -0.02 + i * 0.03); g.add(pork);
+  }
+  // Soft-boiled egg half (white + orange yolk)
+  const eggW = new THREE.Mesh(new THREE.SphereGeometry(0.032, 12, 10), M({ color: 0xfbf8f0, roughness: 0.4 }));
+  eggW.scale.set(1.15, 0.45, 0.9); eggW.position.set(0.06, 0.104, 0.035); g.add(eggW);
+  const yolk = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 8), M({ color: 0xe87a24, roughness: 0.35 }));
+  yolk.scale.set(1.1, 0.45, 0.9); yolk.position.set(0.06, 0.112, 0.035); g.add(yolk);
+  // Nori seaweed sheet standing at rim
+  const nori = box(0.09, 0.085, 0.006, M({ color: 0x1e2c22, roughness: 0.85 }), -0.03, 0.135, -0.105, false, g);
+  nori.rotation.x = -0.25;
+  // Chopsticks resting beside bowl
+  box(0.008, 0.008, 0.28, M({ color: 0xd9b382 }), 0.21, 0.01, 0.0, false, g);
+  box(0.008, 0.008, 0.28, M({ color: 0xd9b382 }), 0.23, 0.01, 0.0, false, g);
+  return g;
+}
+
+// Bowls for the 2 diners + hero bowl served to POV
+const dinerBowlL = makeRamenBowl(); dinerBowlL.position.set(-1.75, 0.75, -1.62); scene.add(dinerBowlL);
+const dinerBowlR = makeRamenBowl(); dinerBowlR.position.set(1.75, 0.75, -1.62); scene.add(dinerBowlR);
+const heroBowl = makeRamenBowl(); heroBowl.position.set(0.0, 0.75, -2.15); heroBowl.visible = false; scene.add(heroBowl);
+
+// Steam puffs rising from hero bowl
+const steamPuffs = [];
+for (let i = 0; i < 4; i++) {
+  const sp = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045 + i * 0.01, 10, 8),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.32, roughness: 1.0 })
+  );
+  sp.visible = false;
+  scene.add(sp);
+  steamPuffs.push(sp);
+}
+
+// ============================================================
+// 3. SHOKKEN TICKET MACHINE (inside the SAME shop on left wall, x = -2.85, z = 1.45)
+// ============================================================
+const machine = new THREE.Group();
+machine.position.set(-2.95, 0, 1.35);
+machine.rotation.y = Math.PI * 0.32; // angled nicely toward center & entrance
+scene.add(machine);
+
+// Machine cabinet (white & classic Japanese red top)
+box(1.18, 1.88, 0.62, M({ color: 0xf4f0e6, roughness: 0.55 }), 0, 0.94, 0, true, machine);
+box(1.22, 0.34, 0.66, M({ color: 0xb54036, roughness: 0.5 }), 0, 1.82, 0, true, machine);
+// Top sign header on machine
+function machineHeaderTex() {
+  const [c, x] = canvas(512, 140);
+  x.fillStyle = '#b54036'; x.fillRect(0, 0, 512, 140);
+  x.strokeStyle = '#f4efe2'; x.lineWidth = 8; x.strokeRect(8, 8, 496, 124);
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 52px ${JP_FONT}`; x.fillText('食券機', 256, 50);
+  x.font = `bold 32px ${EN_FONT}`; x.fillText('TICKET MACHINE', 256, 104);
+  return tex(c);
+}
+plane(1.12, 0.30, new THREE.MeshStandardMaterial({ map: machineHeaderTex(), emissive: 0xffffff, emissiveMap: machineHeaderTex(), emissiveIntensity: 0.28 }), 0, 1.82, 0.335, 0, 0, machine);
+
+// Interactive button panel texture (lit vs unlit Tonkotsu #1 button)
+function makeButtonsTex(litCash, pressedBtn) {
+  const [c, x] = canvas(640, 560);
+  x.fillStyle = '#2b303a'; x.fillRect(0, 0, 640, 560);
+  const btns = [
+    { jp: '豚骨', en: 'TONKOTSU', pr: '¥950', col: '#d93829', top: true },
+    { jp: '醤油', en: 'SHOYU', pr: '¥900', col: '#c97a28' },
+    { jp: '味噌', en: 'MISO', pr: '¥950', col: '#b85c2b' },
+    { jp: '餃子', en: 'GYOZA', pr: '¥400', col: '#3a7d5c' },
+    { jp: '味玉', en: 'EGG', pr: '¥150', col: '#4a6fa5' },
+    { jp: 'ビール', en: 'BEER', pr: '¥550', col: '#6c5b7b' },
+  ];
+  for (let i = 0; i < 6; i++) {
+    const col = i % 2, row = Math.floor(i / 2);
+    const bx = 26 + col * 304, by = 24 + row * 172;
+    const b = btns[i];
+    const isHero = (i === 0);
+    x.fillStyle = (isHero && pressedBtn) ? '#ffd610' : b.col;
+    x.beginPath(); x.roundRect(bx, by, 284, 152, 16); x.fill();
+    if (litCash) {
+      x.strokeStyle = isHero ? '#ffd610' : '#ffffff';
+      x.lineWidth = isHero ? 10 : 5;
+      x.stroke();
+    }
+    x.fillStyle = (isHero && pressedBtn) ? '#1c2430' : '#ffffff';
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.font = `bold 44px ${JP_FONT}`; x.fillText(b.jp, bx + 142, by + 46);
+    x.font = `bold 28px ${EN_FONT}`; x.fillText(b.en, bx + 142, by + 94);
+    x.font = `bold 30px ${EN_FONT}`; x.fillText(b.pr, bx + 142, by + 130);
+  }
+  return tex(c);
+}
+const btnOffT = makeButtonsTex(false, false);
+const btnLitT = makeButtonsTex(true, false);
+const btnPressT = makeButtonsTex(true, true);
+const btnMat = new THREE.MeshStandardMaterial({ map: btnOffT, emissive: 0xffffff, emissiveMap: btnOffT, emissiveIntensity: 0.25, roughness: 0.4 });
+plane(0.98, 0.86, btnMat, 0, 1.18, 0.315, 0, 0, machine);
+
+// Cash bill slot + ticket dispenser tray
+box(0.28, 0.08, 0.04, M({ color: 0x1f2937 }), 0.34, 0.62, 0.32, false, machine);
+box(0.20, 0.02, 0.05, M({ color: 0x22c55e, emissive: 0x22c55e, emissiveIntensity: 0.6 }), 0.34, 0.62, 0.335, false, machine);
+box(0.46, 0.16, 0.08, M({ color: 0x374151 }), -0.18, 0.56, 0.31, false, machine);
+
+// Paper ticket prop (sits in dispenser tray then on counter)
+function makeTicketTex() {
+  const [c, x] = canvas(256, 128);
+  x.fillStyle = '#fffbeb'; x.fillRect(0, 0, 256, 128);
+  x.strokeStyle = '#d97706'; x.lineWidth = 8; x.strokeRect(4, 4, 248, 120);
+  x.fillStyle = '#1e293b'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 44px ${JP_FONT}`; x.fillText('豚骨 ¥950', 128, 48);
+  x.font = `bold 24px ${EN_FONT}`; x.fillText('RAMEN TICKET', 128, 96);
+  return tex(c);
+}
+const ticketT = makeTicketTex();
+const counterTicket = box(0.16, 0.008, 0.09, M({ map: ticketT }), 0.0, 0.755, -1.65, false);
+counterTicket.visible = false;
+
+// ============================================================
+// 4. STYLE 3 CHARACTERS (Chef + 2 Diners — 100% Ep03 standard, NO back-turned!)
+// ============================================================
+const chef = createStyle3Character({
+  gender: 'male', outfitStyle: 'chef', hatStyle: 'chef_hat',
+  outfitColor: 0xf8fafc, hairColor: 0x1f242b
+});
+chef.root.position.set(0.0, 0.0, -2.65);
+chef.root.rotation.y = 0; // faces straight toward camera!
+scene.add(chef.root);
+
+const dinerL = createStyle3Character({
+  gender: 'male', outfitStyle: 'salaryman', hatStyle: 'beanie',
+  outfitColor: 0x2f455c, hairColor: 0x1c1e22
+});
+sitPose(dinerL);
+dinerL.root.position.set(-1.75, 0.0, -0.95);
+dinerL.root.rotation.y = Math.PI * 0.28; // faces 3/4 toward camera & center!
+scene.add(dinerL.root);
+
+const dinerR = createStyle3Character({
+  gender: 'female', outfitStyle: 'hoodie', hairStyle: 'f_long',
+  outfitColor: 0x3b7a6c, hairColor: 0x2b1d16
+});
+sitPose(dinerR);
+dinerR.root.position.set(1.75, 0.0, -0.95);
+dinerR.root.rotation.y = -Math.PI * 0.28; // faces 3/4 toward camera & center!
+scene.add(dinerR.root);
+
+// ============================================================
+// 5. POV HAND + PROPS (¥1,000 Bill & Paper Ticket)
+// ============================================================
+const povHand = makePovHand({ THREE, M, camera }, 0x3b4d61);
+povHand.group.scale.set(0.75, 0.75, 0.75);
+
+function makeBillTex() {
+  const [c, x] = canvas(320, 160);
+  x.fillStyle = '#c7dff0'; x.fillRect(0, 0, 320, 160);
+  x.strokeStyle = '#2c5282'; x.lineWidth = 10; x.strokeRect(6, 6, 308, 148);
+  x.fillStyle = '#1a365d'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 56px ${EN_FONT}`; x.fillText('¥1,000', 160, 68);
+  x.font = `bold 24px ${EN_FONT}`; x.fillText('CASH BILL', 160, 122);
+  return tex(c);
+}
+const billMesh = box(0.16, 0.005, 0.085, M({ map: makeBillTex(), roughness: 0.6 }), 0, 0.02, -0.09, false, povHand.held);
+const handTicketMesh = box(0.12, 0.005, 0.07, M({ map: ticketT, roughness: 0.6 }), 0, 0.02, -0.08, false, povHand.held);
+
+// ============================================================
+// 6. CONTINUOUS 1-SHOT TIMELINE (real seconds, Ep15 Ramen Ticket)
+// ============================================================
+window.renderAt = function (t) {
+  const blink = (Math.sin(t * 2.2) > 0.96);
+
+  // Reset dynamic states
+  povHand.group.visible = false;
+  billMesh.visible = false;
+  handTicketMesh.visible = false;
+  counterTicket.visible = false;
+  heroBowl.visible = false;
+  for (const sp of steamPuffs) sp.visible = false;
+  btnMat.map = btnOffT; btnMat.emissiveMap = btnOffT; btnMat.emissiveIntensity = 0.22;
+
+  restPose(chef, blink);
+  restPose(dinerL, blink);
+  restPose(dinerR, blink);
+
+  if (t < 3.5) {
+    // ---- 0.0 - 2.6s: COLD OPEN AT COUNTER (handing ¥1,000 cash directly to chef!) ----
+    const p = seg(t, 0.0, 2.2);
+    camera.position.set(lerp(0.0, 0.08, p), 1.44, lerp(0.55, 0.35, p));
+    camera.lookAt(0.0, 1.32, -2.55);
+
+    // POV hand holding ¥1,000 cash clearly centered-right toward chef
+    povHand.group.visible = true;
+    billMesh.visible = true;
+    povHand.group.position.set(0.02, -0.22, lerp(-0.46, -0.52, p));
+    povHand.group.rotation.set(0.16, -0.05, Math.sin(t * 10) * 0.03);
+
+    // Chef waves hands "NO!" & points left toward the ticket machine!
+    talk(chef, t);
+    chef.setMood('surprised', false);
+    chef.headRig.rotation.y = Math.sin(t * 11) * 0.22;
+    chef.armR.shoulder.rotation.set(-0.9, 0, 0.85 + Math.sin(t * 12) * 0.15);
+    chef.armR.elbow.rotation.set(-0.2, 0, 0);
+    chef.armR.hand.rotation.y = 0;
+    chef.armL.shoulder.rotation.set(-0.6, 0, -1.25); // pointing left toward machine!
+    chef.armL.elbow.rotation.set(0, 0, -0.2);
+
+    // Both diners look surprised
+    gaspPose(dinerL, t);
+    gaspPose(dinerR, t);
+
+  } else if (t < 6.4) {
+    // ---- 3.5 - 6.4s: ENTER SHOP -> SMOOTH 1-SHOT WALK TO TICKET MACHINE ON LEFT ----
+    const p = seg(t, 3.5, 6.2);
+    const pos = lerp3([0.2, 1.52, 3.65], [-1.35, 1.38, 2.38], p);
+    const tgt = lerp3([-0.9, 1.45, -1.2], [-2.95, 1.25, 1.35], p);
+    camera.position.set(...pos);
+    camera.lookAt(...tgt);
+
+  } else if (t < 10.2) {
+    // ---- 6.4 - 10.2s: INSERT ¥1,000 -> BUTTONS LIGHT UP -> PRESS TONKOTSU -> GET TICKET ----
+    const pInsert = seg(t, 6.4, 7.6);
+    const pPress = seg(t, 7.8, 9.0);
+    const pTake = seg(t, 9.0, 10.1);
+
+    camera.position.set(-1.42, lerp(1.36, 1.30, pPress), 2.32);
+    camera.lookAt(-2.95, lerp(1.22, 1.15, pPress), 1.35);
+
+    if (t >= 7.2) {
+      btnMat.map = btnLitT; btnMat.emissiveMap = btnLitT; btnMat.emissiveIntensity = 0.45;
+    }
+    if (t >= 8.3) {
+      btnMat.map = btnPressT; btnMat.emissiveMap = btnPressT; btnMat.emissiveIntensity = 0.72;
+    }
+
+    povHand.group.visible = true;
+    if (t < 7.6) {
+      // Hand inserting ¥1,000 bill into slot
+      billMesh.visible = true;
+      povHand.group.position.set(lerp(0.28, 0.14, pInsert), lerp(-0.38, -0.28, pInsert), lerp(-0.42, -0.68, pInsert));
+      povHand.group.rotation.set(0.08, -0.1, 0);
+    } else if (t < 9.1) {
+      // Hand reaching up cleanly from lower-right to press top-left TONKOTSU button
+      povHand.group.position.set(lerp(0.18, -0.08, pPress), lerp(-0.34, -0.02, pPress), lerp(-0.48, -0.68, pPress));
+      povHand.group.rotation.set(0.28, 0.16, 0.12);
+    } else {
+      // Hand pulling paper ticket up clearly
+      handTicketMesh.visible = true;
+      povHand.group.position.set(lerp(-0.12, 0.08, pTake), lerp(-0.38, -0.18, pTake), -0.45);
+      povHand.group.rotation.set(0.18, -0.12, 0);
+    }
+
+  } else if (t < 14.5) {
+    // ---- 10.2 - 14.5s: SMOOTH 1-SHOT TURN FROM MACHINE BACK TO COUNTER & HAND TICKET ----
+    const pWalk = seg(t, 10.2, 12.6);
+    const pGive = seg(t, 12.6, 14.2);
+
+    const pos = lerp3([-1.42, 1.36, 2.32], [0.0, 1.44, 0.48], pWalk);
+    const tgt = lerp3([-2.95, 1.25, 1.35], [0.0, 1.26, -2.35], pWalk);
+    camera.position.set(...pos);
+    camera.lookAt(...tgt);
+
+    if (t < 13.7) {
+      povHand.group.visible = true;
+      handTicketMesh.visible = true;
+      povHand.group.position.set(lerp(0.14, 0.02, pGive), lerp(-0.22, -0.32, pGive), lerp(-0.44, -0.66, pGive));
+      povHand.group.rotation.set(0.15, -0.05, 0);
+    } else {
+      counterTicket.visible = true;
+    }
+
+    chef.setMood('happy', blink);
+    chef.torsoRig.rotation.x = 0.12 * pGive; // polite nod
+
+  } else if (t < 18.2) {
+    // ---- 14.5 - 18.2s: CHEF SERVES HOT TONKOTSU RAMEN + HAPPY WAVE! ----
+    const pServe = seg(t, 14.5, 15.8);
+    camera.position.set(0.0, 1.42, lerp(0.48, 0.25, pServe));
+    camera.lookAt(0.0, lerp(1.26, 1.18, pServe), -2.25);
+
+    counterTicket.visible = (t < 15.0);
+    heroBowl.visible = true;
+    heroBowl.position.set(0.0, 0.75, lerp(-2.15, -1.52, pServe));
+
+    // Gentle rising steam puffs
+    for (let i = 0; i < steamPuffs.length; i++) {
+      const sp = steamPuffs[i];
+      sp.visible = true;
+      const cyc = ((t * 0.7 + i * 0.25) % 1.0);
+      sp.position.set(Math.sin(t * 2 + i) * 0.04, 0.96 + cyc * 0.38, heroBowl.position.z);
+      sp.material.opacity = (1 - cyc) * 0.34;
+    }
+
+    // Chef smiles & waves warmly (palm open toward camera)
+    talk(chef, t);
+    chef.setMood('happy', blink);
+    chef.armR.shoulder.rotation.set(-0.35, 0, 2.2 + Math.sin(t * 9) * 0.18);
+    chef.armR.elbow.rotation.set(0, 0, 0.45);
+    chef.armR.hand.rotation.y = 0;
+    dinerL.setMood('happy', blink);
+    dinerR.setMood('happy', blink);
+
+  } else {
+    // ---- 18.2 - 19.4s+: WARM BEAUTY SHOT OF RAMEN SHOP ----
+    const p = seg(t, 18.2, 19.4);
+    camera.position.set(lerp(0.0, 0.85, p), lerp(1.42, 1.65, p), lerp(0.25, 1.85, p));
+    camera.lookAt(0.0, 1.35, -2.0);
+    heroBowl.visible = true;
+    heroBowl.position.set(0.0, 0.75, -1.52);
+    chef.setMood('happy', blink);
+  }
+
+  renderer.render(scene, camera);
+};
+
+window.renderAt(0);
+window.__READY = true;
+</script>
+</body>
+</html>

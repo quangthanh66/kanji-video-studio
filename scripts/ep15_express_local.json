@@ -1,98 +1,220 @@
 {
   "id": "ep15",
   "day": 15,
-  "status": "planned",
-  "render_format": "ep3",
+  "status": "built",
+  "render_format": "v3",
   "stakes": "high",
-  "title": "Boarding the Express That Skips Your Station",
-  "title_vi": "Lên nhầm tàu tốc hành không dừng ở ga của mình",
+  "title": "Japan Train Rule: Express vs Local on the Same Track",
+  "title_vi": "Quy tắc tàu Nhật: Lên nhầm tàu tốc hành bỏ qua ga của bạn",
   "output_name": "ep15_express_local_pov3d",
   "scene_html": "pov3d_scenes/ep15_express_train.html",
-  "visual_spec": {
-    "character_module": "pov3d_scenes/style3_char.js",
-    "resolution": [
-      1080,
-      1920
-    ],
-    "fps": 30,
-    "fov_deg": 56,
-    "min_camera_to_npc_m": 2.6,
-    "spacious_room_rule": "wide_airy_non_cramped"
-  },
-  "kanji_pair": [
-    {
-      "kanji": "各停",
-      "kana": "かくてい",
-      "romaji": "kakutei",
-      "meaning": "LOCAL",
-      "mnemonic": "各 = each + 停 = stop → stops at every station"
-    },
-    {
-      "kanji": "特急",
-      "kana": "とっきゅう",
-      "romaji": "tokkyuu",
-      "meaning": "EXPRESS",
-      "mnemonic": "特 = special + 急 = hurry → skips small stations"
-    }
-  ],
   "location": {
-    "venue": "Suburban Train Car at Sunset",
-    "layout": "Wide open commuter car interior, LED door display showing red 特急, long bench seats, big windows with your station platform rushing past",
-    "camera_style": "Relax in seat -> your station's sign blurs past the window -> display says 特急 -> NPC passenger explains -> cut to correct gray 各停 sign on platform board",
-    "lighting": "Golden-orange sunset light streaming across the car",
-    "palette": [
-      "#fff4e6",
-      "#f77f00",
-      "#d62828",
-      "#6c757d"
-    ]
+    "venue": "Tokyo Suburban Train & Sunset Platform",
+    "layout": "Wide airy commuter train interior (3.8m wide, 2.9m ceiling, big windows) + open-air golden-hour platform with overhead LED board, color-coded floor lanes, red Express train passing, green Local train boarding"
   },
-  "cast": [
-    {
-      "role": "Commuter Reading",
-      "outfitStyle": "salaryman",
-      "hatStyle": "beanie",
-      "outfitColor": "#2f3e46",
-      "reaction": "looks up, gently shakes head and points at display"
-    },
-    {
-      "role": "Student Passenger",
-      "outfitStyle": "hoodie",
-      "hairStyle": "f_long",
-      "outfitColor": "#264653",
-      "reaction": "sympathetic wince -> encouraging wave"
-    }
-  ],
-  "story_beats": {
-    "hook_en": "POV: Your train flies past your station and doesn't stop for 40 minutes",
-    "mistake_en": "You hop on the first train — a red 特急 that skips your station!",
-    "mistake_vi": "Nhảy lên chuyến đến đầu tiên — tàu 特急 màu đỏ bỏ qua ga của bạn!",
-    "npc_line": {
-      "jp": "この電車、次の駅には止まりませんよ。",
-      "romaji": "Kono densha, tsugi no eki ni wa tomarimasen yo.",
-      "en": "This train won't stop at the next station.",
-      "vi": "Tàu này không dừng ở ga tiếp theo đâu."
-    }
-  },
-  "voice": {
-    "narrator_voice": "en-US-AvaMultilingualNeural",
-    "npc_voice": "ja-JP-NanamiNeural",
-    "narration_lines": [
-      "POV: you jump on the first train, and your station flies right past the window!",
-      "Check the color! 特急 is special plus hurry — express. 各停 is each plus stop — local!",
-      "Small station? Take the gray 各停 — it stops everywhere!",
-      "Remember: 特急 express, 各停 local!"
+  "facts_checked": "On major Japanese commuter lines (Odakyu, Keio, Tokyu, JR), Local (各停/普通) and Express/Limited Express (急行/特急) share the same platform and tracks. Express skips smaller stations, and Limited Express often requires a surcharge. If you board the wrong one, get off at the next transfer stop, ride Local back, and use the Fare Adjustment machine (精算機) or staff window.",
+  "v2": {
+    "duration": 34.4,
+    "pov_label": "POV: your station just flew past at 100 km/h",
+    "music_stop": 0.25,
+    "wrong_stamp": 1.1,
+    "wrong_stamp_scale": 0.72,
+    "wrong_stamp_x": 740,
+    "wrong_stamp_y": 1310,
+    "rewind": [
+      2.6,
+      3.5
     ],
-    "npc_jp_line": "この電車、次の駅には止まりませんよ。"
+    "right_stamp": 15.5,
+    "right_stamp_end": 17.6,
+    "right_stamp_scale": 0.78,
+    "right_stamp_x": 710,
+    "callouts": [
+      {
+        "t0": 7.0,
+        "t1": 10.3,
+        "text": "Skip RED Express trains!"
+      }
+    ],
+    "bubbles": [
+      {
+        "t0": 0.0,
+        "t1": 2.55,
+        "jp": "That's an Express!",
+        "en": "Next stop: 40 min away!",
+        "voice": "ryan",
+        "tts": "That's an Express! No stops!",
+        "rate": "+16%",
+        "cx": 420,
+        "cy": 500,
+        "tail": "down",
+        "max_w": 620
+      },
+      {
+        "t0": 11.8,
+        "t1": 14.6,
+        "jp": "Local Train · All Stops",
+        "en": "Next stop: Shimokitazawa",
+        "voice": "amy",
+        "tts": "Local train. Next stop, Shimokitazawa.",
+        "rate": "+6%",
+        "cx": 540,
+        "cy": 520,
+        "tail": "up",
+        "max_w": 640
+      },
+      {
+        "t0": 15.1,
+        "t1": 17.6,
+        "jp": "You made it!",
+        "en": "Right station this time!",
+        "voice": "amy",
+        "tts": "You made it! Right station!",
+        "rate": "+8%",
+        "cx": 430,
+        "cy": 490,
+        "tail": "down",
+        "max_w": 580
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0.04,
+        "name": "whoosh",
+        "gain": 0.65
+      },
+      {
+        "t": 0.25,
+        "name": "gate_error_beep",
+        "gain": 0.55
+      },
+      {
+        "t": 3.7,
+        "name": "ding",
+        "gain": 0.45
+      },
+      {
+        "t": 7.4,
+        "name": "whoosh",
+        "gain": 0.75
+      },
+      {
+        "t": 10.9,
+        "name": "door_thud",
+        "gain": 0.5
+      },
+      {
+        "t": 11.5,
+        "name": "ic_card_ping",
+        "gain": 0.45
+      },
+      {
+        "t": 17.6,
+        "name": "whoosh",
+        "gain": 0.4
+      },
+      {
+        "t": 18.8,
+        "name": "pop",
+        "gain": 0.5
+      },
+      {
+        "t": 25.8,
+        "name": "pop",
+        "gain": 0.5
+      },
+      {
+        "t": 31.6,
+        "name": "stamp_slam",
+        "gain": 0.75
+      }
+    ],
+    "explainer": {
+      "t0": 18.8,
+      "t1": 31.6,
+      "tag": "R15",
+      "word": "TRAIN TYPES",
+      "romaji": "express vs local · japan survival",
+      "brand": "JAPAN RULES",
+      "brand_sub": "日本ガイド",
+      "slides": [
+        {
+          "t0": 18.8,
+          "t1": 25.8,
+          "type": "compare",
+          "title": "SAME TRACK · DIFFERENT STOPS",
+          "left": {
+            "tone": "ok",
+            "badge": "LOCAL · 各停",
+            "big": "SAFE",
+            "bullets": [
+              "Stops at every station",
+              "Regular IC card fare",
+              "Best for small stops"
+            ]
+          },
+          "right": {
+            "tone": "ng",
+            "badge": "EXPRESS · 特急",
+            "big": "SKIPS",
+            "bullets": [
+              "Flies past small stops",
+              "30+ km before next stop",
+              "Often needs extra fee"
+            ]
+          },
+          "result": "Always match the color on the board!"
+        },
+        {
+          "t0": 25.8,
+          "t1": 31.6,
+          "type": "steps",
+          "title": "ON THE WRONG TRAIN? DO THIS",
+          "items": [
+            {
+              "head": "Get off at the next big hub",
+              "sub": "Don't ride all the way to the end of the line"
+            },
+            {
+              "head": "Cross over to a Local train",
+              "sub": "Ride back in the opposite direction"
+            },
+            {
+              "head": "Use the Fare Adjustment machine",
+              "sub": "Or show your card to staff at the exit gate"
+            }
+          ],
+          "source": "JR EAST · TOKYO METRO GUIDE"
+        }
+      ]
+    },
+    "narration": [
+      {
+        "t0": 19.0,
+        "voice": "ryan",
+        "rate": "+12%",
+        "text": "In Japan, Express and Local trains share the exact same track. Red Express skips small stops and can cost extra."
+      },
+      {
+        "t0": 25.9,
+        "voice": "ryan",
+        "rate": "+12%",
+        "text": "Boarded the wrong one? Do not panic. Get off at the next hub, take a Local back, and adjust your fare at the gate."
+      }
+    ],
+    "end_card": {
+      "t0": 31.6,
+      "brand": "JAPAN RULES",
+      "badge": "15",
+      "no": "15",
+      "meaning": "Express vs Local",
+      "sub": "Save this before your Japan trip",
+      "cta": "Comment \"TRAIN\""
+    }
   },
-  "sfx": [
-    "gate_error_beep",
-    "pop_card",
-    "ic_card_ping"
-  ],
   "caption": {
-    "en": "POV: Your train flies past your station and doesn't stop for 40 minutes 😭🇯🇵\n\nJapanese trains on the same track can be 特急 (express) or 各停 (local):\n• 各停 (kakutei) = LOCAL: 各 = each + 停 = stop → stops at every station\n• 特急 (tokkyuu) = EXPRESS: 特 = special + 急 = hurry → skips small stations\n\nWould you have noticed in time? Comment below 👇\n\n#learnjapanese #kanji #japantrain #japantravel #japantips",
-    "vi_explanation": "Tiêu đề: Tàu lướt qua ga của bạn và 40 phút sau mới dừng\n- 各停 (かくてい / kakutei) = LOCAL: 各 = mỗi + 停 = dừng → dừng mọi ga\n- 特急 (とっきゅう / tokkyuu) = EXPRESS: 特 = đặc biệt + 急 = gấp → bỏ qua ga nhỏ\n- Thoại NPC: この電車、次の駅には止まりませんよ。 (Kono densha, tsugi no eki ni wa tomarimasen yo.) = Tàu này không dừng ở ga tiếp theo đâu.\n- Câu hỏi cuối caption: \"Would you have noticed in time?\" = Bạn có kịp nhận ra không?",
+    "en": "Ever watched your station fly past at 100 km/h in Japan? 😭🚆\n\nPOV: You jumped on the first train without checking the color — Red Express (特急) skips small stops and can even charge an extra fee, while Local (各停) stops everywhere.\n\nHas a Japanese train ever carried you 30 minutes past your stop? 👇\n\n#japantravel #japantips #japantrain #tokyo #traveljapan",
+    "vi_explanation": "Tiêu đề: Bạn đã bao giờ nhìn ga của mình vút qua ở tốc độ 100 km/h ở Nhật chưa?\n- Giải thích: Tàu Đỏ Express (特急) bỏ qua các ga nhỏ và nhiều tuyến còn thu thêm phụ phí, còn tàu Local (各停) dừng mọi ga.\n- Câu hỏi cuối caption: Đã bao giờ tàu Nhật chở bạn đi quá ga tới 30 phút chưa?\n- 5 hashtag, không gắn URL, không bật nhãn AI.",
     "hashtags_count": 5,
     "ai_label": false
   }

@@ -96,6 +96,23 @@ if ($LASTEXITCODE -ne 0) { throw "pip install -r requirements.txt failed" }
 & $venvPy -c "import PIL, numpy, edge_tts, playwright; print('    OK  imports: pillow', PIL.__version__, '| numpy', numpy.__version__)"
 if ($LASTEXITCODE -ne 0) { throw "Python packages did not import correctly" }
 
+# Local GPU voices (Piper ONNX, run by gpu_tts.py on DirectML / CUDA). Models are not in git (assets/tts/ is ignored).
+$ttsDir = Join-Path $Root "assets\tts"
+New-Item -ItemType Directory -Force $ttsDir | Out-Null
+$hf = "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US"
+foreach ($m in @(@("amy","medium"), @("ryan","high"))) {
+    foreach ($ext in @(".onnx", ".onnx.json")) {
+        $name = "en_US-$($m[0])-$($m[1])$ext"
+        $dst = Join-Path $ttsDir $name
+        if (-not (Test-Path $dst)) {
+            Write-Host "    downloading voice $name ..."
+            Invoke-WebRequest -UseBasicParsing -Uri "$hf/$($m[0])/$($m[1])/$name" -OutFile $dst
+        }
+    }
+}
+& $venvPy -c "import onnxruntime as o; p=o.get_available_providers(); print('    OK  GPU TTS providers:', p); raise SystemExit(0 if ('DmlExecutionProvider' in p or 'CUDAExecutionProvider' in p) else 1)"
+if ($LASTEXITCODE -ne 0) { Write-Warn2 "No GPU ONNX provider: gpu_tts.py will refuse to run (install onnxruntime-directml or onnxruntime-gpu)." }
+
 # ---------------------------------------------------------------- 4. Fonts / Chrome + Playwright GPU Browser
 Write-Step "4/6 Fonts and GPU Browser (Chrome / Playwright Chromium)"
 foreach ($f in @("YuGothB.ttc", "segoeuib.ttf", "segoeui.ttf")) {

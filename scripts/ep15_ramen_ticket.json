@@ -1,0 +1,172 @@
+{
+  "id": "ep15",
+  "day": 15,
+  "status": "built",
+  "render_format": "v3",
+  "stakes": "high",
+  "title": "Japan Ramen Rule: Buy a Ticket at the Machine First (Shokken)",
+  "title_vi": "Quy tắc quán Ramen Nhật: Mua phiếu ở máy vé trước khi ngồi vào quầy",
+  "output_name": "ep15_ramen_ticket_pov3d",
+  "scene_html": "pov3d_scenes/ep15_ramen_ticket.html",
+  "location": {
+    "venue": "Warm Traditional Tokyo Ramen Shop (Single Continuous Room)",
+    "layout": "One cohesive 9m x 10m traditional wooden ramen shop (Ep03 warm plaster/cedar/lantern aesthetic): entrance noren & Shokken ticket machine on the left, wooden L-counter with chef behind it in the center, 2 diners seated on wooden stools, steam rising from ramen bowls, glowing paper lanterns overhead"
+  },
+  "facts_checked": "At many ramen shops in Japan, you buy a meal ticket (食券, shokken) from the vending machine near the entrance before sitting down: insert cash or tap IC card, press your ramen button, take the paper ticket, sit at the counter, and hand the ticket to the chef. Trying to hand cash directly to the chef at the counter is a classic first-time tourist mistake.",
+  "v2": {
+    "duration": 27.6,
+    "pov_label": "POV: your first ramen shop in Japan",
+    "music_stop": 0.25,
+    "wrong_stamp": 1.15,
+    "wrong_stamp_scale": 0.72,
+    "wrong_stamp_x": 740,
+    "wrong_stamp_y": 1310,
+    "rewind": [
+      2.6,
+      3.5
+    ],
+    "right_stamp": 16.0,
+    "right_stamp_end": 18.2,
+    "right_stamp_scale": 0.8,
+    "right_stamp_x": 540,
+    "right_stamp_y": 1360,
+    "callouts": [
+      {
+        "t0": 6.4,
+        "t1": 9.8,
+        "text": "1. Insert ¥1,000 -> Press Tonkotsu"
+      },
+      {
+        "t0": 10.2,
+        "t1": 13.0,
+        "text": "2. Take ticket -> Hand to chef!"
+      }
+    ],
+    "bubbles": [
+      {
+        "t0": 0.0,
+        "t1": 2.55,
+        "jp": "Ticket machine first!",
+        "en": "Buy a ticket by the door!",
+        "voice": "ryan",
+        "tts": "Ticket machine first! Over by the door!",
+        "rate": "+14%",
+        "cx": 520,
+        "cy": 470,
+        "tail": "down",
+        "max_w": 620
+      },
+      {
+        "t0": 15.2,
+        "t1": 18.2,
+        "jp": "One Tonkotsu Ramen!",
+        "en": "Coming right up! Enjoy!",
+        "voice": "ryan",
+        "tts": "One Tonkotsu Ramen! Coming right up!",
+        "rate": "+10%",
+        "cx": 520,
+        "cy": 470,
+        "tail": "down",
+        "max_w": 620
+      }
+    ],
+    "sfx": [
+      {
+        "t": 0.05,
+        "name": "crowd_gasp",
+        "gain": 0.4
+      },
+      {
+        "t": 6.8,
+        "name": "vending_clunk",
+        "gain": 0.65
+      },
+      {
+        "t": 8.4,
+        "name": "ding",
+        "gain": 0.6
+      },
+      {
+        "t": 13.6,
+        "name": "pop",
+        "gain": 0.55
+      },
+      {
+        "t": 18.3,
+        "name": "whoosh",
+        "gain": 0.4
+      },
+      {
+        "t": 19.4,
+        "name": "pop",
+        "gain": 0.5
+      },
+      {
+        "t": 25.2,
+        "name": "stamp_slam",
+        "gain": 0.75
+      }
+    ],
+    "explainer": {
+      "t0": 19.4,
+      "t1": 25.2,
+      "tag": "R01",
+      "word": "RAMEN MACHINE",
+      "romaji": "shokkenki · japan ramen rule",
+      "brand": "JAPAN RULES",
+      "brand_sub": "日本ガイド",
+      "slides": [
+        {
+          "t0": 19.4,
+          "t1": 25.2,
+          "type": "compare",
+          "title": "WHY TICKET MACHINES?",
+          "left": {
+            "tone": "ok",
+            "badge": "TICKET MACHINE",
+            "big": "FIRST",
+            "bullets": [
+              "Right inside the door",
+              "Top-left = #1 signature",
+              "Hand ticket to chef"
+            ]
+          },
+          "right": {
+            "tone": "ng",
+            "badge": "AT COUNTER",
+            "big": "NO CASH",
+            "bullets": [
+              "Chefs don't touch cash",
+              "Clean & fast kitchen",
+              "No ticket = no ramen"
+            ]
+          },
+          "result": "SOURCE · JNTO JAPAN DINING GUIDE"
+        }
+      ]
+    },
+    "narration": [
+      {
+        "t0": 19.6,
+        "voice": "ryan",
+        "rate": "+16%",
+        "text": "Ramen chefs in Japan avoid touching cash to keep the kitchen fast and clean. Always buy your ticket by the door first."
+      }
+    ],
+    "end_card": {
+      "t0": 25.2,
+      "brand": "JAPAN RULES",
+      "badge": "01",
+      "no": "01",
+      "meaning": "Ramen Ticket Machine",
+      "sub": "Save this before your Japan trip",
+      "cta": "Comment \"RAMEN\""
+    }
+  },
+  "caption": {
+    "en": "POV: You tried to hand cash directly to a ramen chef in Japan 😭🍜\n\nMost Japanese ramen shops use a ticket machine (食券機) right inside the door — insert cash first, press your bowl, then hand the paper ticket to the chef!\n\nPro tip: the top-left button is almost always the shop's #1 signature ramen. What's your favorite ramen flavor? 👇\n\n#japantravel #ramen #japantips #tokyo #japanfood",
+    "vi_explanation": "Tiêu đề: Góc nhìn của bạn khi đưa tiền mặt thẳng cho đầu bếp quán ramen ở Nhật\n- Giải thích: Hầu hết quán ramen Nhật dùng máy bán phiếu (食券機) đặt ngay cửa — cho tiền vào trước, bấm chọn tô mì, rồi đặt phiếu giấy lên quầy cho đầu bếp.\n- Mẹo nhỏ: Nút góc trên bên trái gần như luôn là món tủ số 1 của quán.\n- Câu hỏi cuối caption: Vị ramen yêu thích của bạn là gì?\n- 5 hashtag, không gắn URL, không bật nhãn AI.",
+    "hashtags_count": 5,
+    "ai_label": false
+  }
+}

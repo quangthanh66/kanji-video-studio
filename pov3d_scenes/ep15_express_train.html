@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Japan Rules 3D POV — Ep 15: Express vs Local Train</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #f3b57c; width: 100%; height: 100%; }
+    canvas { display: block; width: 100%; height: 100%; }
+  </style>
+  <script type="importmap">
+  { "imports": { "three": "./three.module.js" } }
+  </script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { createStyle3Character } from './style3_char.js';
+import {
+  createStage, JP_FONT, EN_FONT, smooth, lerp, lerp3, seg,
+  makePovHand, restPose, gaspPose, talk, addOutline, sitPose
+} from './v2_kit.js';
+
+// Timeline (scripts/ep15_express_local.json, 33.2s):
+//  0.0-2.6  COLD OPEN inside Red Express: station sign blurs past window, phone "MISSED STOP!",
+//           whip-pan to red LED "EXPRESS · NO STOPS" + 2 shocked passengers looking at camera
+//  2.6-3.5  VHS Rewind (renderer)
+//  3.5-6.8  Sunset open-air platform: push-in to big overhead LED board (RED EXPRESS vs GREEN LOCAL)
+//  6.8-10.6 Floor color lanes -> Red Express train roars past -> POV hand holds back
+// 10.6-14.8 Green Local train arrives -> board cabin -> green LED "LOCAL · Next: Shimokitazawa"
+// 14.8-17.6 Doors open at Shimokitazawa -> step out -> happy commuter waves ("You made it!")
+// 17.6-18.8 Golden-hour Tokyo sunset station beauty shot
+// 18.8-30.2 2D Explainer (renderer) | 30.2-33.2 End card (renderer)
+
+const st = createStage({ bg: 0xf3b57c, fog: [26, 75], exposure: 1.06, fov: 56, hemi: [0xfff0d6, 0x7b697c, 1.3] });
+const { scene, camera, M, box, plane, canvas, tex } = st;
+
+// Golden-hour sunset sky
+{
+  const [c, x] = canvas(16, 512);
+  const g = x.createLinearGradient(0, 0, 0, 512);
+  g.addColorStop(0, '#4a5580');
+  g.addColorStop(0.38, '#d97862');
+  g.addColorStop(0.72, '#f6b376');
+  g.addColorStop(1, '#fae0b8');
+  x.fillStyle = g; x.fillRect(0, 0, 16, 512);
+  scene.background = tex(c);
+}
+
+const sun = new THREE.DirectionalLight(0xffc98b, 1.35);
+sun.position.set(12, 10, -14);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 0.5, far: 50 });
+scene.add(sun);
+
+// ============================================================================
+// ZONE A: TRAIN CAR INTERIOR (centered at x = 0, z = -6..6, wide 3.8m, roof 2.9m)
+// ============================================================================
+const cabinGroup = new THREE.Group();
+scene.add(cabinGroup);
+
+const cabinLight1 = new THREE.PointLight(0xfff6e8, 1.15, 11, 1.3);
+cabinLight1.position.set(0, 2.65, -2.2); cabinGroup.add(cabinLight1);
+const cabinLight2 = new THREE.PointLight(0xfff6e8, 1.05, 11, 1.3);
+cabinLight2.position.set(0, 2.65, 2.4); cabinGroup.add(cabinLight2);
+
+const HW = 1.9, ROOF = 2.9, Z0 = -6.0, Z1 = 6.0;
+const floorT = st.tileTex('#c8cdd2', '#bec4ca', 8, 5);
+plane(HW * 2, Z1 - Z0, M({ map: floorT, roughness: 0.78 }), 0, 0.001, 0, -Math.PI / 2, 0, cabinGroup);
+plane(HW * 2, Z1 - Z0, M({ color: 0xf4f3ef, roughness: 0.9 }), 0, ROOF, 0, Math.PI / 2, 0, cabinGroup);
+
+const wallMat = M({ color: 0xf1eee6, roughness: 0.72 });
+const doorMat = M({ color: 0xd9dde2, roughness: 0.5, metalness: 0.15 });
+const seatMat = M({ color: 0x26547c, roughness: 0.88 });
+const railMat = M({ color: 0xd0d5db, metalness: 0.55, roughness: 0.3 });
+const glassMat = new THREE.MeshStandardMaterial({ color: 0xffe4c4, transparent: true, opacity: 0.14, roughness: 0.1 });
+
+// Left wall (window side where station rushes past) & Right wall (door + LED display side)
+for (const s of [-1, 1]) {
+  // Lower wall
+  box(0.1, 0.95, Z1 - Z0, wallMat, s * HW, 0.475, 0, true, cabinGroup);
+  // Upper wall above windows
+  box(0.1, 0.62, Z1 - Z0, wallMat, s * HW, ROOF - 0.31, 0, false, cabinGroup);
+  // Window glass
+  plane(Z1 - Z0, 1.35, glassMat, s * (HW - 0.03), 1.62, 0, 0, s * -Math.PI / 2, cabinGroup);
+  // Pillars
+  for (let z = -5.2; z <= 5.2; z += 2.6) {
+    box(0.12, 1.45, 0.14, wallMat, s * HW, 1.62, z, false, cabinGroup);
+  }
+}
+// Front & Rear bulkheads
+box(HW * 2, ROOF, 0.12, wallMat, 0, ROOF / 2, Z0, false, cabinGroup);
+box(HW * 2, ROOF, 0.12, wallMat, 0, ROOF / 2, Z1, false, cabinGroup);
+// Center door frames on right wall (s = +1, z = -1.2..0.2)
+box(0.14, 2.25, 0.08, M({ color: 0xe6a825, roughness: 0.5 }), HW - 0.02, 1.12, -1.25, false, cabinGroup);
+box(0.14, 2.25, 0.08, M({ color: 0xe6a825, roughness: 0.5 }), HW - 0.02, 1.12, 0.25, false, cabinGroup);
+const cabinDoorL = box(0.06, 2.2, 0.72, doorMat, HW - 0.03, 1.1, -0.88, false, cabinGroup);
+const cabinDoorR = box(0.06, 2.2, 0.72, doorMat, HW - 0.03, 1.1, -0.12, false, cabinGroup);
+
+// Long benches on both sides (leave door gap on right)
+function bench(s, za, zb) {
+  const zc = (za + zb) / 2, L = zb - za;
+  box(0.54, 0.12, L, seatMat, s * (HW - 0.34), 0.44, zc, true, cabinGroup);
+  box(0.12, 0.52, L, seatMat, s * (HW - 0.1), 0.76, zc, true, cabinGroup);
+  box(0.46, 0.38, L, M({ color: 0x626e7a }), s * (HW - 0.34), 0.19, zc, true, cabinGroup);
+}
+bench(-1, -5.0, 5.0);
+bench(1, -5.2, -1.4);
+bench(1, 0.4, 5.2);
+
+// Overhead grab rails & hanging rings
+for (const rx of [-0.72, 0.72]) {
+  const rail = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 10.6, 10), railMat);
+  rail.rotation.x = Math.PI / 2; rail.position.set(rx, 2.48, 0); cabinGroup.add(rail);
+  for (let z = -4.5; z <= 4.5; z += 0.85) {
+    box(0.025, 0.22, 0.012, M({ color: 0xe6e1d6 }), rx, 2.35, z, false, cabinGroup);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 8, 18), M({ color: 0xf4f1ea }));
+    ring.position.set(rx, 2.19, z); cabinGroup.add(ring);
+  }
+}
+
+// Cabin LED display above the door (switches Red Express <-> Green Local)
+function makeCabinLedTex(isExpress) {
+  const [c, x] = canvas(768, 224);
+  x.fillStyle = '#141922'; x.fillRect(0, 0, 768, 224);
+  x.strokeStyle = isExpress ? '#ef4444' : '#22c55e';
+  x.lineWidth = 10; x.strokeRect(8, 8, 752, 208);
+  // Left colored badge
+  x.fillStyle = isExpress ? '#d62828' : '#16a34a';
+  x.beginPath(); x.roundRect(26, 30, 260, 164, 16); x.fill();
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 64px ${JP_FONT}`;
+  x.fillText(isExpress ? '特急' : '各停', 156, 88);
+  x.font = `bold 34px ${EN_FONT}`;
+  x.fillText(isExpress ? 'EXPRESS' : 'LOCAL', 156, 154);
+  // Right info
+  x.textAlign = 'left';
+  x.fillStyle = isExpress ? '#ff7b72' : '#86efac';
+  x.font = `bold 44px ${EN_FONT}`;
+  x.fillText(isExpress ? 'NO LOCAL STOPS' : 'ALL STOPS', 316, 76);
+  x.fillStyle = '#f8fafc';
+  x.font = `bold 36px ${EN_FONT}`;
+  x.fillText(isExpress ? 'Next: 40 min away!' : 'Next: Shimokitazawa', 316, 148);
+  return tex(c);
+}
+const ledExpressT = makeCabinLedTex(true);
+const ledLocalT = makeCabinLedTex(false);
+const cabinLedMat = new THREE.MeshStandardMaterial({
+  map: ledExpressT, emissive: 0xffffff, emissiveMap: ledExpressT, emissiveIntensity: 0.65, roughness: 0.35
+});
+// Place one big LED on the right wall above doors AND one on front bulkhead facing camera
+const ledSide = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.43), cabinLedMat);
+ledSide.position.set(HW - 0.06, 2.52, -0.5); ledSide.rotation.y = -Math.PI / 2; cabinGroup.add(ledSide);
+const ledFront = new THREE.Mesh(new THREE.PlaneGeometry(1.72, 0.50), cabinLedMat);
+ledFront.position.set(0, 2.46, Z0 + 0.08); cabinGroup.add(ledFront);
+
+// Outside rushing platform scenery (visible through left windows during 0..2.6s)
+const rushGroup = new THREE.Group();
+cabinGroup.add(rushGroup);
+// Ground outside
+plane(18, 90, M({ color: 0x8d8882, roughness: 0.9 }), -9.5, -0.35, 0, -Math.PI / 2, 0, rushGroup);
+// Passing station sign board ("SHIMOKITAZAWA 下北沢")
+function stationSignTex() {
+  const [c, x] = canvas(640, 240);
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, 640, 240);
+  x.fillStyle = '#1d4ed8'; x.fillRect(0, 168, 640, 32);
+  x.strokeStyle = '#1e293b'; x.lineWidth = 10; x.strokeRect(5, 5, 630, 230);
+  x.fillStyle = '#0f172a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 64px ${JP_FONT}`; x.fillText('下北沢', 320, 74);
+  x.font = `bold 36px ${EN_FONT}`; x.fillText('SHIMOKITAZAWA', 320, 136);
+  return tex(c);
+}
+const stSignT = stationSignTex();
+const passingSigns = [];
+for (let i = 0; i < 6; i++) {
+  const g = new THREE.Group();
+  const z = -22 + i * 9.0;
+  g.position.set(-4.3, 0, z);
+  box(0.18, 2.8, 0.18, M({ color: 0x475569 }), 0, 1.4, -1.0, false, g);
+  box(0.18, 2.8, 0.18, M({ color: 0x475569 }), 0, 1.4, 1.0, false, g);
+  const sBoard = new THREE.Mesh(
+    new THREE.PlaneGeometry(2.3, 0.86),
+    new THREE.MeshStandardMaterial({ map: stSignT, emissive: 0xffffff, emissiveMap: stSignT, emissiveIntensity: 0.25 })
+  );
+  sBoard.position.set(0.12, 1.95, 0); sBoard.rotation.y = Math.PI / 2; g.add(sBoard);
+  // Warm sunset building silhouette behind
+  box(4.0, 5.5 + (i % 3) * 1.4, 5.5, M({ color: i % 2 ? 0x6b5c6e : 0x806a72 }), -4.8, 2.6, 0, false, g);
+  rushGroup.add(g);
+  passingSigns.push(g);
+}
+
+// Cabin NPCs (Style 3 characters, facing 3/4 toward camera, NEVER back-turned)
+// 1. Salaryman with beanie (male -> wears approved beanie hat) seated on left bench
+const npcMan = createStyle3Character({
+  gender: 'male', outfitStyle: 'salaryman', hatStyle: 'beanie',
+  outfitColor: 0x2c3e50, hairColor: 0x1e2024
+});
+addOutline(npcMan.root, 0.012);
+sitPose(npcMan);
+npcMan.root.position.set(-1.26, 0.0, -2.55);
+npcMan.root.rotation.y = Math.PI * 0.34;
+cabinGroup.add(npcMan.root);
+
+// 2. Female student with f_long hair (no front bangs) seated next to him
+const npcGirlCabin = createStyle3Character({
+  gender: 'female', outfitStyle: 'hoodie', hairStyle: 'f_long',
+  outfitColor: 0x3b7a8c, hairColor: 0x2b1d16
+});
+addOutline(npcGirlCabin.root, 0.012);
+sitPose(npcGirlCabin);
+npcGirlCabin.root.position.set(-1.26, 0.0, -3.55);
+npcGirlCabin.root.rotation.y = Math.PI * 0.22;
+cabinGroup.add(npcGirlCabin.root);
+
+// ============================================================================
+// ZONE B: OPEN-AIR SUNSET PLATFORM (centered at x = 28, spacious 10m wide, 4.4m canopy)
+// ============================================================================
+const platGroup = new THREE.Group();
+platGroup.position.set(28, 0, 0);
+scene.add(platGroup);
+
+const platLight = new THREE.PointLight(0xffdfb0, 1.1, 18, 1.2);
+platLight.position.set(0, 3.8, -1.5); platGroup.add(platLight);
+
+// Platform floor (x = -4.5..3.5, z = -14..14)
+const platTileT = st.tileTex('#d6cfc4', '#cbc3b6', 10, 8);
+box(8.2, 1.0, 30, M({ map: platTileT, roughness: 0.85 }), -0.4, -0.5, 0, false, platGroup);
+// Yellow tactile safety line along track edge (x = 3.25)
+box(0.32, 0.015, 30, M({ color: 0xf4c430, roughness: 0.6 }), 3.25, 0.008, 0, false, platGroup);
+
+// Color-coded floor boarding lanes (RED Express vs GREEN Local)
+function floorLaneTex(label, jp, col) {
+  const [c, x] = canvas(512, 256);
+  x.fillStyle = col; x.fillRect(0, 0, 512, 256);
+  x.strokeStyle = '#ffffff'; x.lineWidth = 10; x.strokeRect(10, 10, 492, 236);
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 58px ${EN_FONT}`; x.fillText(label, 256, 95);
+  x.font = `bold 52px ${JP_FONT}`; x.fillText(jp, 256, 175);
+  return tex(c);
+}
+plane(1.6, 0.85, M({ map: floorLaneTex('EXPRESS', '特急 · SKIP', '#c82333'), roughness: 0.7 }), 2.05, 0.01, -1.9, -Math.PI / 2, 0, platGroup);
+plane(1.6, 0.85, M({ map: floorLaneTex('LOCAL', '各停 · ALL', '#1e8449'), roughness: 0.7 }), 2.05, 0.01, -0.6, -Math.PI / 2, 0, platGroup);
+
+// Track bed & rails (x = 4.0..8.5)
+plane(8, 56, M({ color: 0x5c5854, roughness: 0.95 }), 6.5, -0.95, 0, -Math.PI / 2, 0, platGroup);
+for (const rx of [4.6, 5.9]) {
+  box(0.08, 0.08, 56, M({ color: 0x9ca3af, metalness: 0.6, roughness: 0.35 }), rx, -0.9, 0, false, platGroup);
+}
+// Distant Tokyo sunset skyline across the tracks
+for (let i = 0; i < 12; i++) {
+  const h = 5 + (i % 4) * 2.5;
+  box(3.5, h, 4.2, M({ color: i % 2 ? 0x6c596f : 0x7d6575 }), 13.5 + (i % 2) * 2.5, h / 2 - 1, -22 + i * 4.2, false, platGroup);
+}
+
+// High spacious canopy roof (y = 4.3m) + steel pillars
+box(8.8, 0.18, 28, M({ color: 0xe6e2da, roughness: 0.75 }), -0.2, 4.3, 0, false, platGroup);
+for (let z = -10; z <= 10; z += 5.0) {
+  box(0.28, 4.3, 0.28, M({ color: 0x4b5563, roughness: 0.5 }), -2.6, 2.15, z, true, platGroup);
+}
+
+// BIG Overhead Platform Departure LED Board (y = 2.65, z = -4.2)
+function makePlatBoardTex() {
+  const [c, x] = canvas(1024, 420);
+  x.fillStyle = '#111827'; x.fillRect(0, 0, 1024, 420);
+  x.strokeStyle = '#64748b'; x.lineWidth = 10; x.strokeRect(6, 6, 1012, 408);
+  // Header bar
+  x.fillStyle = '#1e293b'; x.fillRect(14, 14, 996, 68);
+  x.fillStyle = '#f8fafc'; x.textAlign = 'left'; x.textBaseline = 'middle';
+  x.font = `bold 34px ${EN_FONT}`; x.fillText('TRACK 1 · DEPARTURES', 36, 48);
+  x.textAlign = 'right'; x.fillStyle = '#fbbf24';
+  x.fillText('CHECK COLOR!', 986, 48);
+
+  // Row 1: RED EXPRESS
+  x.fillStyle = '#dc2626';
+  x.beginPath(); x.roundRect(30, 108, 310, 122, 14); x.fill();
+  x.fillStyle = '#ffffff'; x.textAlign = 'center';
+  x.font = `bold 44px ${EN_FONT}`; x.fillText('EXPRESS', 185, 148);
+  x.font = `bold 36px ${JP_FONT}`; x.fillText('特急', 185, 198);
+  x.textAlign = 'left'; x.fillStyle = '#fca5a5';
+  x.font = `bold 44px ${EN_FONT}`; x.fillText('17:42  SKIPS STOPS', 368, 152);
+  x.fillStyle = '#cbd5e1'; x.font = `bold 28px ${EN_FONT}`;
+  x.fillText('Does NOT stop at Shimokitazawa', 368, 202);
+
+  // Row 2: GREEN LOCAL
+  x.fillStyle = '#16a34a';
+  x.beginPath(); x.roundRect(30, 260, 310, 122, 14); x.fill();
+  x.fillStyle = '#ffffff'; x.textAlign = 'center';
+  x.font = `bold 44px ${EN_FONT}`; x.fillText('LOCAL', 185, 300);
+  x.font = `bold 36px ${JP_FONT}`; x.fillText('各停', 185, 350);
+  x.textAlign = 'left'; x.fillStyle = '#86efac';
+  x.font = `bold 44px ${EN_FONT}`; x.fillText('17:45  ALL STOPS', 368, 304);
+  x.fillStyle = '#f8fafc'; x.font = `bold 28px ${EN_FONT}`;
+  x.fillText('Stops at EVERY station (Safe!)', 368, 354);
+  return tex(c);
+}
+const platBoardT = makePlatBoardTex();
+const platBoard = box(2.85, 1.18, 0.16, M({ color: 0x1f2937 }), 0.6, 2.72, -4.4, false, platGroup);
+plane(2.76, 1.12, new THREE.MeshStandardMaterial({ map: platBoardT, emissive: 0xffffff, emissiveMap: platBoardT, emissiveIntensity: 0.55 }), 0.6, 2.72, -4.31, 0, 0, platGroup);
+// Hanging rods
+box(0.06, 1.1, 0.06, M({ color: 0x4b5563 }), -0.4, 3.8, -4.4, false, platGroup);
+box(0.06, 1.1, 0.06, M({ color: 0x4b5563 }), 1.6, 3.8, -4.4, false, platGroup);
+
+// Station name sign on platform ("SHIMOKITAZAWA 下北沢")
+box(2.1, 0.82, 0.12, M({ color: 0x334155 }), -0.5, 2.55, 2.6, false, platGroup);
+plane(2.02, 0.76, new THREE.MeshStandardMaterial({ map: stSignT, emissive: 0xffffff, emissiveMap: stSignT, emissiveIntensity: 0.25 }), -0.5, 2.55, 2.67, 0, 0, platGroup);
+
+// Helper to build a stylized 3D Japanese train exterior
+function buildTrain(stripeColor, badgeText, jpText) {
+  const g = new THREE.Group();
+  const bodyM = M({ color: 0xf1f5f9, roughness: 0.4, metalness: 0.15 });
+  const stripeM = M({ color: stripeColor, roughness: 0.45 });
+  const winM = M({ color: 0x1e293b, roughness: 0.2, metalness: 0.3 });
+  // 2 connected cars
+  box(2.55, 3.05, 18.0, bodyM, 0, 0.7, 0, true, g);
+  box(2.58, 0.36, 18.02, stripeM, 0, 0.55, 0, false, g);
+  box(2.58, 0.14, 18.02, stripeM, 0, 2.02, 0, false, g);
+  // Side windows
+  for (let z = -7.5; z <= 7.5; z += 2.5) {
+    box(2.59, 0.95, 1.45, winM, 0, 1.38, z, false, g);
+  }
+  // Big side LED sign on train body facing platform (-x side)
+  const [c, x] = canvas(512, 160);
+  x.fillStyle = '#0f172a'; x.fillRect(0, 0, 512, 160);
+  x.fillStyle = stripeColor === 0xd62828 ? '#dc2626' : '#16a34a';
+  x.fillRect(10, 10, 492, 140);
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 52px ${EN_FONT}`; x.fillText(badgeText, 256, 56);
+  x.font = `bold 44px ${JP_FONT}`; x.fillText(jpText, 256, 118);
+  const t = tex(c);
+  for (const lz of [-3.5, 0.0, 3.5]) {
+    plane(1.35, 0.42, new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.65 }), -1.30, 1.85, lz, 0, -Math.PI / 2, g);
+  }
+  addOutline(g, 0.015);
+  return g;
+}
+
+const redTrain = buildTrain(0xd62828, 'EXPRESS', '特急 · SKIP');
+redTrain.position.set(5.25, 0, -30);
+platGroup.add(redTrain);
+
+const greenTrain = buildTrain(0x16a34a, 'LOCAL', '各停 · ALL');
+greenTrain.position.set(5.25, 0, -34);
+platGroup.add(greenTrain);
+
+// Happy platform NPC (female student, f_long hair, facing front/3-4 toward camera at Shimokitazawa)
+const npcGirlPlat = createStyle3Character({
+  gender: 'female', outfitStyle: 'hoodie', hairStyle: 'f_long',
+  outfitColor: 0x3b7a8c, hairColor: 0x2b1d16
+});
+addOutline(npcGirlPlat.root, 0.012);
+npcGirlPlat.root.position.set(0.15, 0, 1.25);
+npcGirlPlat.root.rotation.y = 0.25;
+platGroup.add(npcGirlPlat.root);
+
+// ============================================================================
+// POV HANDS (camera child) + Props (Phone with "MISSED STOP!" + Stop Gesture)
+// ============================================================================
+const povHand = makePovHand(st, 0x334155);
+// Phone prop held in cold open
+const phoneGroup = new THREE.Group();
+const phoneBody = box(0.095, 0.175, 0.012, M({ color: 0x1e293b }), 0, 0.06, -0.02, false, phoneGroup);
+function phoneTex() {
+  const [c, x] = canvas(256, 440);
+  x.fillStyle = '#0f172a'; x.fillRect(0, 0, 256, 440);
+  // Map route line
+  x.strokeStyle = '#38bdf8'; x.lineWidth = 10;
+  x.beginPath(); x.moveTo(60, 380); x.lineTo(190, 80); x.stroke();
+  // Red alert banner
+  x.fillStyle = '#dc2626';
+  x.beginPath(); x.roundRect(14, 120, 228, 130, 18); x.fill();
+  x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = `bold 38px ${EN_FONT}`; x.fillText('MISSED', 128, 165);
+  x.fillText('STOP!', 128, 212);
+  x.fillStyle = '#fbbf24'; x.font = `bold 24px ${EN_FONT}`;
+  x.fillText('Next: +40 min', 128, 305);
+  return tex(c);
+}
+plane(0.086, 0.162, new THREE.MeshStandardMaterial({ map: phoneTex(), emissive: 0xffffff, emissiveMap: phoneTex(), emissiveIntensity: 0.85 }), 0, 0.06, 0.008, 0, 0, phoneGroup);
+phoneGroup.rotation.set(0.05, -0.1, 0.0);
+povHand.held.add(phoneGroup);
+
+// ============================================================================
+// RENDER AT TIME t (real seconds)
+// ============================================================================
+window.renderAt = function (t) {
+  const blink = (Math.sin(t * 2.1) > 0.96);
+
+  // Default visibility
+  povHand.group.visible = false;
+  phoneGroup.visible = false;
+  cabinDoorL.position.z = -0.88;
+  cabinDoorR.position.z = -0.12;
+
+  if (t < 3.5) {
+    // ---- 0.0 - 2.6s: COLD OPEN INSIDE RED EXPRESS (and 2.6-3.5 rewind) ----
+    cabinLedMat.map = ledExpressT;
+    cabinLedMat.emissiveMap = ledExpressT;
+    cabinLedMat.emissiveIntensity = 0.6 + 0.25 * Math.sin(t * 10);
+
+    // Station rushes past outside windows at 100 km/h!
+    const speed = 26.0;
+    for (let i = 0; i < passingSigns.length; i++) {
+      let z = ((-22 + i * 9.0) + t * speed) % 54;
+      if (z > 27) z -= 54;
+      passingSigns[i].position.z = z;
+    }
+
+    // Subtle train rumble shake
+    const rumbleY = Math.sin(t * 36) * 0.008;
+    const rumbleX = Math.cos(t * 29) * 0.006;
+
+    // 0.0-1.15: look toward window + phone "MISSED STOP!" then whip-pan to shocked NPCs & red LED
+    const pPan = seg(t, 0.75, 1.35);
+    const pos = lerp3([0.65 + rumbleX, 1.42 + rumbleY, -0.65], [0.58 + rumbleX, 1.38 + rumbleY, -0.82], pPan);
+    const tgt = lerp3([-2.4, 1.55, -2.6], [-0.95, 1.36, -2.95], pPan);
+    camera.position.set(...pos);
+    camera.lookAt(...tgt);
+
+    // POV hand holding phone "MISSED STOP!" facing camera clearly
+    povHand.group.visible = true;
+    phoneGroup.visible = true;
+    povHand.group.position.set(lerp(0.05, 0.22, pPan), lerp(-0.22, -0.32, pPan), -0.44);
+    povHand.group.rotation.set(-0.08, -0.08, 0.04 + Math.sin(t * 14) * 0.025);
+
+    // NPCs shocked & man shaking head + talking
+    gaspPose(npcGirlCabin, t);
+    talk(npcMan, t);
+    npcMan.headRig.rotation.y = Math.sin(t * 10) * 0.22;
+    npcMan.armR.shoulder.rotation.set(-1.1, 0, 0.25);
+    npcMan.armR.elbow.rotation.set(-0.4, 0, 0);
+    npcMan.setMood('surprised', false);
+
+  } else if (t < 6.8) {
+    // ---- 3.5 - 6.8s: SUNSET PLATFORM -> PUSH-IN TO OVERHEAD LED BOARD ----
+    const p = seg(t, 3.5, 6.6);
+    const pos = lerp3([28.4, 1.62, 1.8], [28.6, 2.38, 0.35], p);
+    const tgt = lerp3([28.6, 2.58, -4.4], [28.6, 2.70, -4.4], p);
+    camera.position.set(...pos);
+    camera.lookAt(...tgt);
+    redTrain.position.z = -38;
+    greenTrain.position.z = -38;
+
+  } else if (t < 10.6) {
+    // ---- 6.8 - 10.6s: FLOOR COLOR LANES -> RED EXPRESS ROARS PAST -> POV HAND HOLDS BACK ----
+    const pLook = seg(t, 6.8, 7.6);
+    const pos = lerp3([29.1, 1.56, -0.4], [29.4, 1.52, -0.8], pLook);
+    const tgt = lerp3([30.0, 0.15, -1.35], [33.2, 1.55, -1.5], pLook);
+    camera.position.set(...pos);
+    camera.lookAt(...tgt);
+
+    // Red Express roars past!
+    const pTrain = seg(t, 7.2, 10.2);
+    redTrain.position.z = lerp(-32, 34, pTrain);
+    greenTrain.position.z = -38;
+
+    // POV hand raised in "STOP / HOLD BACK" gesture
+    if (t > 7.4) {
+      const ph = seg(t, 7.4, 7.9);
+      povHand.group.visible = true;
+      povHand.group.position.set(0.16, lerp(-0.55, -0.14, ph), -0.46);
+      povHand.group.rotation.set(0.85, -0.15, -0.1);
+    }
+
+  } else if (t < 14.8) {
+    // ---- 10.6 - 14.8s: GREEN LOCAL ARRIVES (10.6-12.1) -> INSIDE GREEN LOCAL CABIN (12.1-14.8) ----
+    if (t < 12.1) {
+      const pArr = seg(t, 10.6, 11.9);
+      redTrain.position.z = 40;
+      greenTrain.position.z = lerp(-26, -0.8, pArr);
+      camera.position.set(lerp(29.4, 30.8, pArr), 1.52, -0.75);
+      camera.lookAt(33.2, 1.62, -0.8);
+    } else {
+      // Switch to Cabin Interior with GREEN LOCAL LED!
+      cabinLedMat.map = ledLocalT;
+      cabinLedMat.emissiveMap = ledLocalT;
+      cabinLedMat.emissiveIntensity = 0.72;
+      const pCab = seg(t, 12.1, 14.6);
+      // Gentle slow deceleration outside
+      for (let i = 0; i < passingSigns.length; i++) {
+        passingSigns[i].position.z = -18 + i * 9.0 + (t - 12.1) * 3.0;
+      }
+      const pos = lerp3([0.05, 1.48, 0.2], [0.0, 1.56, -2.5], pCab);
+      const tgt = lerp3([0.0, 2.32, -5.9], [0.0, 2.42, -5.9], pCab);
+      camera.position.set(...pos);
+      camera.lookAt(...tgt);
+      restPose(npcMan, blink);
+      restPose(npcGirlCabin, blink);
+    }
+
+  } else if (t < 17.6) {
+    // ---- 14.8 - 17.6s: STEP OUT AT SHIMOKITAZAWA -> HAPPY COMMUTER WAVES ----
+    redTrain.position.z = 40;
+    greenTrain.position.z = -0.8;
+    const p = seg(t, 14.8, 16.0);
+    // Medium close-up (2.0m) with whole head, shoulders & waving hand cleanly in frame
+    const pos = lerp3([30.2, 1.48, 3.3], [28.45, 1.40, 3.35], p);
+    const tgt = lerp3([28.15, 1.32, 1.25], [28.22, 1.32, 1.25], p);
+    camera.position.set(...pos);
+    camera.lookAt(...tgt);
+
+    // Girl waves warmly with palm open toward camera (hand.rotation.y = 0)
+    restPose(npcGirlPlat, blink);
+    npcGirlPlat.setMood('happy', blink);
+    npcGirlPlat.armR.shoulder.rotation.set(-0.3, 0, 2.35 + Math.sin(t * 10) * 0.22);
+    npcGirlPlat.armR.elbow.rotation.set(0, 0, 0.45);
+    npcGirlPlat.armR.hand.rotation.y = 0;
+    npcGirlPlat.headRig.rotation.z = Math.sin(t * 5) * 0.06;
+
+  } else {
+    // ---- 17.6 - 18.8s+: GOLDEN-HOUR BEAUTY SHOT ----
+    const p = seg(t, 17.6, 18.8);
+    redTrain.position.z = 40;
+    greenTrain.position.z = lerp(-0.8, 5.5, p);
+    camera.position.set(lerp(26.2, 27.0, p), 2.35, lerp(5.2, 3.8, p));
+    camera.lookAt(32.5, 1.55, -2.5);
+  }
+
+  st.renderer.render(scene, camera);
+};
+
+window.renderAt(0);
+window.__READY = true;
+</script>
+</body>
+</html>
