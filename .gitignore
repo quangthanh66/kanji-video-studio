@@ -6,3 +6,4 @@ assets/sfx/*.wav
 assets/tts/
 *.tmp
 *.log
+assets/voicevox/

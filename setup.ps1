@@ -110,6 +110,17 @@ foreach ($m in @(@("amy","medium"), @("ryan","high"))) {
         }
     }
 }
+# Japanese voices: VOICEVOX core (DirectML / CUDA). ~1.8 GB into assets\voicevox (ignored by git).
+# The downloader shows the VOICEVOX terms and asks you to agree (type y). Posting needs a credit line,
+# e.g. "VOICEVOX:冥鳴ひまり" (render_pov3d.py prints the exact credit after each render).
+$vvDir = Join-Path $Root "assets\voicevox"
+if (-not (Test-Path (Join-Path $vvDir "models\vvms"))) {
+    $dl = Join-Path $env:TEMP "voicevox-download-windows-x64.exe"
+    Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/VOICEVOX/voicevox_core/releases/download/0.17.1/download-windows-x64.exe" -OutFile $dl
+    $dev = "directml"; if (Get-Command nvidia-smi -ErrorAction SilentlyContinue) { $dev = "cuda" }
+    & $dl --exclude c-api --devices $dev -o $vvDir
+    if ($LASTEXITCODE -ne 0) { Write-Warn2 "VOICEVOX download failed or terms not accepted: Japanese NPC voices will not render." }
+} else { Write-Ok "VOICEVOX voices present" }
 & $venvPy -c "import onnxruntime as o; p=o.get_available_providers(); print('    OK  GPU TTS providers:', p); raise SystemExit(0 if ('DmlExecutionProvider' in p or 'CUDAExecutionProvider' in p) else 1)"
 if ($LASTEXITCODE -ne 0) { Write-Warn2 "No GPU ONNX provider: gpu_tts.py will refuse to run (install onnxruntime-directml or onnxruntime-gpu)." }
 

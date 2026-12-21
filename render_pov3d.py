@@ -34,7 +34,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
-from gpu_tts import synth_gpu_voice, synth_gpu_voice_words
+from gpu_tts import synth_gpu_voice, synth_gpu_voice_words, VOICEVOX_CREDITS
 from sfx_gen import ensure_all_sfx
 
 W, H = 1080, 1920
@@ -1146,6 +1146,8 @@ def render_v2(ep: dict, scene_html: Path, out_dir: Path, sfx_dir: Path, enc_name
         assert final_dur >= speech_end + 0.35, f"QA FAILED: {final_dur:.2f}s < {speech_end + 0.35:.2f}s"
         print(f"QA PASSED! SpeechEnd={speech_end:.2f}s | FinalVideo={final_dur:.2f}s (+{final_dur - speech_end:.2f}s clean tail)")
         print(f"DONE! Video saved to: {out_mp4}")
+        if VOICEVOX_CREDITS:
+            print("CAPTION CREDIT (required): " + " / ".join("VOICEVOX:" + c for c in sorted(VOICEVOX_CREDITS)))
 
 
 def main():
@@ -1449,6 +1451,8 @@ def main():
         assert final_dur >= speech_end + 0.35, f"QA FAILED: {final_dur:.2f}s < {speech_end + 0.35:.2f}s"
         print(f"QA PASSED! SpeechEnd={speech_end:.2f}s | FinalVideo={final_dur:.2f}s (+{final_dur - speech_end:.2f}s clean tail)")
         print(f"DONE! Video saved to: {out_mp4}")
+        if VOICEVOX_CREDITS:
+            print("CAPTION CREDIT (required): " + " / ".join("VOICEVOX:" + c for c in sorted(VOICEVOX_CREDITS)))
 
 
 if __name__ == "__main__":

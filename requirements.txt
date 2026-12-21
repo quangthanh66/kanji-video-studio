@@ -5,3 +5,4 @@ playwright
 onnxruntime-directml; sys_platform == 'win32'
 phonemizer
 espeakng-loader
+voicevox_core @ https://github.com/VOICEVOX/voicevox_core/releases/download/0.17.1/voicevox_core-0.17.1-cp310-abi3-win_amd64.whl ; sys_platform == 'win32'

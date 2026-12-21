@@ -27,8 +27,6 @@ VOICE_FILES = {
     "amy": "en_US-amy-medium.onnx",
     "en-US-AvaMultilingualNeural": "en_US-amy-medium.onnx",
     "en-US-AndrewMultilingualNeural": "en_US-ryan-high.onnx",
-    "ja-JP-NanamiNeural": "en_US-amy-medium.onnx",
-    "ja-JP-KeitaNeural": "en_US-ryan-high.onnx",
 }
 
 _SESSIONS: Dict[str, Tuple[ort.InferenceSession, dict, str]] = {}
@@ -185,6 +183,9 @@ def _estimate_word_timings(text: str, total_dur: float) -> List[Tuple[float, flo
 
 
 def synth_gpu_voice(text: str, voice: str, rate: str | float, out_wav: Path) -> float:
+    vv = _vv_style(voice)
+    if vv is not None:
+        return synth_voicevox(text, vv, rate, out_wav)
     sess, cfg, _ = _load_voice(voice)
     ids = _text_to_ids(text, cfg)
     x = np.array([ids], dtype=np.int64)
@@ -214,3 +215,82 @@ def synth_gpu_voice_words(
     dur = synth_gpu_voice(text, voice, rate, out_wav)
     words = _estimate_word_timings(text, dur)
     return dur, words
+
+
+# ----------------------------------------------------------------------------------------------
+# Japanese voices: VOICEVOX core on DirectML / CUDA (assets/voicevox, fetched by setup.ps1).
+# Credit is required when posting: "VOICEVOX:冥鳴ひまり" / "VOICEVOX:玄野武宏" (see VOICEVOX_CREDITS).
+# ----------------------------------------------------------------------------------------------
+VV_DIR = Path(__file__).resolve().parent / "assets" / "voicevox"
+VV_VOICES = {                     # logical name -> (style_id, credit name)
+    "ja-JP-NanamiNeural": (14, "冥鳴ひまり"),   # calm adult female (staff, announcer)
+    "ja-JP-KeitaNeural": (11, "玄野武宏"),      # natural young male
+    "ja_female": (14, "冥鳴ひまり"),
+    "ja_male": (11, "玄野武宏"),
+    "ja_male_deep": (13, "青山龍星"),
+}
+VOICEVOX_CREDITS: set = set()
+_VV = {"syn": None, "loaded": set(), "style_file": None}
+
+
+def _vv_style(voice: str):
+    if voice in VV_VOICES:
+        return VV_VOICES[voice][0]
+    m = re.match(r"^vv:(\d+)$", str(voice))
+    return int(m.group(1)) if m else None
+
+
+def _vv_synth():
+    if _VV["syn"] is not None:
+        return _VV["syn"]
+    from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
+    if not VV_DIR.exists():
+        raise RuntimeError("VOICEVOX not installed: run setup.ps1 (downloads assets/voicevox).")
+    os.add_dll_directory(str(VV_DIR / "additional_libraries"))
+    # Preload the bundled DirectML.dll by full path: otherwise Windows may hand voicevox the old
+    # System32 copy, which fails with 887A0004 (feature level not supported).
+    import ctypes
+    ctypes.WinDLL(str(VV_DIR / "additional_libraries" / "DirectML.dll"))
+    ort_rt = Onnxruntime.load_once(filename=str(VV_DIR / "onnxruntime" / "lib" / "voicevox_onnxruntime.dll"))
+    dev = ort_rt.supported_devices()
+    if not (dev.dml or dev.cuda):
+        raise RuntimeError(f"VOICEVOX needs a GPU (DirectML/CUDA). Supported: {dev}")
+    ojt = OpenJtalk(str(VV_DIR / "dict" / "open_jtalk_dic_utf_8-1.11"))
+    syn = Synthesizer(ort_rt, ojt, acceleration_mode="GPU")
+    if not syn.is_gpu_mode:
+        raise RuntimeError("VOICEVOX synthesizer did not start in GPU mode.")
+    files = {}
+    for vvm in sorted((VV_DIR / "models" / "vvms").glob("*.vvm")):
+        if vvm.name[0] in "ns":          # skip the generic n*/s* packs, character packs only
+            continue
+        with VoiceModelFile.open(str(vvm)) as m:
+            for c in m.metas:
+                for st in c.styles:
+                    files.setdefault(st.id, vvm)
+    _VV.update(syn=syn, style_file=files, VoiceModelFile=VoiceModelFile)
+    print("    [GPU TTS] VOICEVOX ready on GPU (DirectML/CUDA)")
+    return syn
+
+
+def synth_voicevox(text: str, style_id: int, rate, out_wav: Path) -> float:
+    syn = _vv_synth()
+    vvm = _VV["style_file"].get(style_id)
+    if vvm is None:
+        raise RuntimeError(f"VOICEVOX style {style_id} not found")
+    if vvm not in _VV["loaded"]:
+        with _VV["VoiceModelFile"].open(str(vvm)) as m:
+            syn.load_voice_model(m)
+        _VV["loaded"].add(vvm)
+    q = syn.create_audio_query(text, style_id)
+    q.speed_scale = _parse_rate(rate)
+    q.pre_phoneme_length = 0.05
+    q.post_phoneme_length = 0.08
+    wav_bytes = syn.synthesis(q, style_id)
+    import io
+    with wave.open(io.BytesIO(wav_bytes), "rb") as wf:
+        sr = wf.getframerate()
+        pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32767.0
+    for name, (sid, credit) in VV_VOICES.items():
+        if sid == style_id:
+            VOICEVOX_CREDITS.add(credit)
+    return _save_wav_44k(out_wav, pcm, sr)

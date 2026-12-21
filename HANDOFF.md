@@ -136,3 +136,12 @@ Ep14 detail at ~1 day:
   edamame dish, staff + friend reacting (food + money in frame 1, per the Ep15 lesson). Street at dusk, A-board sign
   お通し代 お一人様 ¥500, walk in through the 居酒屋 noren, otoshi served, kanpai, KANJI BREAKDOWN (お通し + 代, family
   席代 / 電気代 / 食事代), hanko end card 代 No.16. Not posted yet.
+
+## Voice engine update (owner decision 2026-12-21, later the same day)
+- Japanese NPC lines now use **VOICEVOX core 0.17.1 on DirectML** (`gpu_tts.py`, models in `assets/voicevox/`, ~1.8 GB,
+  ignored by git; `setup.ps1` downloads them and asks you to accept the VOICEVOX terms).
+  `ja-JP-NanamiNeural` -> 冥鳴ひまり (style 14), `ja-JP-KeitaNeural` -> 玄野武宏 (style 11). Piper (English) stays for Ava/narration.
+- The bundled DirectML.dll is preloaded by full path (the System32 copy fails with 887A0004).
+- **Every caption needs the credit line** printed after the render, e.g. `Voice: VOICEVOX:冥鳴ひまり / VOICEVOX:玄野武宏`
+  (VOICEVOX terms). It is not a URL, so it fits the caption rules.
+- Ep16 re-rendered with Japanese staff/friend voices (お通し代です！ / いらっしゃいませ！ / お通しです。どうぞ！ / かんぱーい！).
